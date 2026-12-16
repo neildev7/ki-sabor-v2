@@ -1,0 +1,36 @@
+.service-board { background:#fff; border:1px solid var(--hair); border-radius:4px; margin-bottom:18px; overflow:hidden; container-type:inline-size; color:var(--ink); }
+.service-board>header,.service-board>p,.arrival-strip,.arrival-strip button { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+.service-board>header { padding:17px 21px; justify-content:space-between; }
+#root .service-board h2 { margin:0; font:740 20px/1.25 var(--sans); letter-spacing:-.035em; color:var(--ink); }
+.service-board header span { font-size:14px; font-weight:680; color:var(--ok); }
+.service-board>p { margin:0; padding:0 21px 18px; color:var(--muted); font-size:14px; }
+.service-board>p svg { color:var(--ok); }
+.service-scroll { max-height:410px; overflow:auto; }
+.service-scroll table { border-spacing:0; width:100%; font-size:15px; text-align:left; }
+.service-scroll :is(th,td) { padding:12px 18px; border-top:1px solid var(--hair); vertical-align:middle; }
+.service-scroll thead th { position:sticky; top:0; text-align:left; background:#f4f6f0; font-size:13px; font-weight:680; color:var(--muted); }
+.service-scroll tbody th { text-align:left; }
+.service-scroll button,.arrival-strip button { border-radius:7px; background:var(--leaf); border:none; color:var(--ink); padding:9px 13px; font-weight:750; }
+.service-scroll button:hover,.arrival-strip button:hover { text-decoration:underline; }
+.service-scroll td svg { width:17px; height:17px; vertical-align:middle; margin-right:6px; }
+.service-scroll small,.service-lines small { display:block; margin-top:3px; color:var(--muted); font-size:13px; font-weight:500; }
+.service-scroll .priority { color:var(--green); font-weight:720; }
+.service-scroll .can-serve { background:#f1f9f3; }
+.service-scroll .serve-btn { color:white; background:var(--ok); }
+.service-scroll td:last-child { color:var(--muted); font-size:14px; }
+.arrival-strip { background:var(--green); padding:12px 18px; color:white; margin:0 0 16px; border-radius:10px; }
+.arrival-strip button { color:var(--deep); background:var(--paper); }
+#root .service-lines { grid-column:1/-1; flex-basis:100%; list-style:none; margin:6px 0 0; padding:0; width:100%; }
+#root .service-lines li { border-top:1px dashed var(--hair); padding:10px 0; display:flex; gap:8px; justify-content:space-between; color:var(--ink); font-size:14px; }
+#root .service-lines li>span { font-weight:670; text-align:right; color:var(--muted); font-size:14px; }
+#root .service-lines li>.served { color:var(--ok); }
+#root .service-lines strong { color:var(--ink); font-size:15px; }
+@container (max-width:735px) {
+ .service-scroll :is(table,tbody) { display:block; }
+ .service-scroll thead { position:absolute; clip-path:inset(100%); height:1px; overflow:hidden; }
+ .service-scroll tr { padding:12px 15px; border-top:1px solid var(--hair); display:grid; grid-template-columns:auto 1fr; gap:8px 14px; align-items:center; }
+ .service-scroll :is(th,td) { border:none; padding:0; }
+ .service-scroll :is(th,td):first-child { align-self:start; }
+ .service-scroll td:nth-child(3),.service-scroll td:last-child { grid-column:1/-1; font-size:14px; }
+ .service-scroll .serve-btn { width:100%; }
+}

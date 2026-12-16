@@ -1,0 +1,12 @@
+FROM node:24.20.0-alpine AS frontend
+WORKDIR /app
+COPY frontend/package*.json ./
+RUN npm ci
+COPY frontend ./
+RUN npm run build
+FROM caddy:2.11.4-alpine
+COPY ops/Caddyfile /etc/caddy/Caddyfile
+COPY ops/Caddyfile.gate /etc/caddy/Caddyfile.gate
+COPY ops/Caddyfile.local /etc/caddy/Caddyfile.local
+COPY ops/Caddyfile.common /etc/caddy/Caddyfile.common
+COPY --from=frontend /app/dist /srv

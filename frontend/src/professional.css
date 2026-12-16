@@ -1,0 +1,185 @@
+/* KI SABOR PROFESSIONAL UI · camada visual sobre o frontend operacional original.
+   Não sobrescreve lógica de negócio nem dados vindos da API. */
+:root{--verde-kisabor:#607c38;--fundo-app:#f6f8f5;--texto-principal:#263428;--texto-secundario:#7c8a7b;--ks-line:#e1e7dc;--ks-action:#56732e}
+body{font-family:'Inter','Poppins',system-ui,-apple-system,sans-serif;background:#f6f8f5;color:#233023}
+button,input,textarea,select{font-family:inherit}
+.ks-admin button:hover:not(:disabled){filter:brightness(.975)}
+.ks-admin input:focus,.ks-admin textarea:focus,.ks-admin select:focus{outline:2px solid #8eae6a;outline-offset:1px;border-color:#789c5a}
+.ks-admin button:focus-visible,.ks-admin a:focus-visible{outline:3px solid #b6d28e;outline-offset:2px}
+.ks-admin .manager-topbar,.ks-admin .gerencia-topbar,.ks-admin .caixa-topbar,.ks-admin .clientes-header,.ks-admin .np-header{display:none!important}
+.ks-admin .gerencia-main,.ks-admin .clientes-main,.ks-admin .np-main,.ks-admin .manager-main{max-width:1540px;width:100%;margin:0;padding:0}
+.ks-admin .gerencia-heading,.ks-admin .clientes-heading,.ks-admin .np-title{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;gap:12px}
+.ks-admin .gerencia-heading>div>span,.ks-admin .clientes-heading>div>span,.ks-admin .np-title>span{font-size:10px;letter-spacing:.13em;color:#829679;font-weight:820}
+.ks-admin .gerencia-heading h2,.ks-admin .clientes-heading h2,.ks-admin .np-title h2{font-size:21px;color:#283829;letter-spacing:-.04em;margin:5px 0 3px;font-weight:830}
+.ks-admin .gerencia-heading p,.ks-admin .np-title p{font-size:11px;margin:5px 0;color:#9ba697}
+.ks-admin .gerencia-heading button{display:flex;align-items:center;gap:8px;border:1px solid #dce5d6;background:#fff;color:#567048;border-radius:7px;padding:10px 12px;font-size:11px;font-weight:750}
+/* GERÊNCIA */
+.ks-admin .gerencia-screen{color:#243225}
+.ks-admin .gerencia-overview-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:19px}
+.ks-admin .gerencia-overview-stats>div{background:#fff;border:1px solid var(--ks-line);padding:19px;border-radius:9px}
+.ks-admin .gerencia-overview-stats span,.ks-admin .gerencia-overview-stats small{display:block;font-size:11px;color:#899887}
+.ks-admin .gerencia-overview-stats strong{display:block;color:#2b442b;font-size:26px;margin:8px 0 5px;letter-spacing:-.05em}
+.ks-admin .gerencia-overview-stats small{font-size:10px;color:#a1ae9e}
+.ks-admin .gerencia-tabs{display:flex;align-items:center;gap:5px;flex-wrap:wrap;background:#fff;border:1px solid var(--ks-line);border-radius:9px;padding:6px;margin-bottom:18px}
+.ks-admin .gerencia-tabs button{display:flex;align-items:center;gap:8px;padding:10px 14px;background:transparent;border:1px solid transparent;border-radius:6px;color:#879384;font-size:11px;font-weight:750;white-space:nowrap;min-height:40px}
+.ks-admin .gerencia-tabs button.active{background:#edf4e7;color:#557737;border-color:#d8e7cc}.ks-admin .gerencia-tabs button:hover{color:#466735}
+.ks-admin .gerencia-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.ks-admin .gerencia-grid>[hidden]{display:none!important}
+.ks-admin .gerencia-card{border:1px solid var(--ks-line);border-radius:10px;box-shadow:none;padding:23px;color:#273727}
+.ks-admin .gerencia-card h3{font-size:15px;font-weight:820;color:#2b3829;margin:0 0 13px;letter-spacing:-.02em}
+.ks-admin .gerencia-card h4{color:#354d32}
+.ks-admin .gerencia-muted{font-size:11px;color:#94a28f;line-height:1.6}
+.ks-admin .gerencia-toggle{font-size:12px;color:#5d6c5b;border-color:#ecf1e8}
+.ks-admin .gerencia-toggle input{accent-color:#698845}
+.ks-admin .gerencia-primary{background:#5c7936!important;color:#fff!important;border:1px solid #5c7936!important;border-radius:7px!important;box-shadow:none;font-size:11px;font-weight:780;min-height:40px;padding:10px 15px}
+.ks-admin .gerencia-primary:hover{background:#4f672d!important}
+.ks-admin .gerencia-label,.ks-admin .gerencia-search{font-size:11px;color:#60705e}
+.ks-admin .gerencia-product-form{background:#f8faf6;border:1px solid #e4eae0;padding:18px;gap:13px;border-radius:9px}
+.ks-admin .gerencia-product-form input:not([type=checkbox]),.ks-admin .gerencia-product-form select,.ks-admin .gerencia-product-form textarea,.ks-admin .gerencia-search input,.ks-admin .gerencia-team-form input,.ks-admin .gerencia-team-form select,.ks-admin .gerencia-dispatch-actions select{border-color:#dce5d9;border-radius:7px;color:#354b36;background:white;min-height:41px;font-size:12px}
+.ks-admin .gerencia-row{border-color:#ebf0e8;min-height:61px;padding:10px 0;font-size:12px}
+.ks-admin .gerencia-row small{font-size:10px;color:#95a18f;margin-top:6px}
+.ks-admin .gerencia-row>span{flex:1;min-width:0}
+.ks-admin .gerencia-product-row{display:flex;align-items:center;gap:14px}
+.ks-admin .gerencia-product-thumb{width:62px;height:57px;flex-shrink:0;object-fit:cover;border-radius:7px;border:1px solid #dde3d9}
+
+.ks-admin .gerencia-row-actions button:first-child,.ks-admin .gerencia-image-action{background:#f2f5ef;color:#53654e;border-color:#e0e7dc}
+.ks-admin .gerencia-card-title h3{font-size:17px}
+.ks-admin .gerencia-tables,.ks-admin .gerencia-products,.ks-admin .gerencia-grid>.gerencia-card[hidden]{grid-column:1/-1}
+.ks-admin .gerencia-table-grid{grid-template-columns:repeat(auto-fill,minmax(85px,1fr));gap:10px}
+.ks-admin .gerencia-table-grid a{font-size:11px;border:1px solid #e0e8d8;background:#f5f9f0;color:#4c7234;border-radius:7px;padding:14px 4px}
+.ks-admin .gerencia-delivery{grid-column:auto}
+.ks-admin .gerencia-alert,.ks-admin .gerencia-ok{font-size:12px}
+.ks-admin .gerencia-delivery-row{font-size:11px;border:1px solid #e6ece1}
+.ks-admin .gerencia-product-checks label{font-size:11px}
+/* CAIXA */
+.ks-admin .caixa-container{display:block!important;min-height:0!important;max-width:1540px;margin:0 auto;overflow:visible!important}
+.ks-admin .caixa-main{padding:0!important;overflow:visible!important;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;row-gap:16px;align-items:start}
+.ks-admin .caixa-financeiro{background:#fff!important;border:1px solid var(--ks-line)!important;padding:20px!important;border-radius:10px!important;box-shadow:none!important;max-width:none!important;margin:0!important}
+.ks-admin .caixa-financeiro h2{font-size:15px;color:#2a3b28;letter-spacing:-.02em;margin-top:0}
+.ks-admin .caixa-financeiro-title button{background:#f5f8f1;border:1px solid #e2e8dc;border-radius:7px;color:#577142;font-weight:750;font-size:11px}
+.ks-admin .caixa-financeiro p{font-size:11px;color:#97a390}
+.ks-admin .caixa-resumo-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important;gap:9px!important}
+.ks-admin .caixa-resumo-grid>div{background:#f8faf6!important;border:1px solid #edf0e9!important;box-shadow:none!important;border-radius:7px!important;padding:14px!important}
+.ks-admin .caixa-resumo-grid small{font-size:10px;color:#8d9a89}
+.ks-admin .caixa-resumo-grid strong{font-size:17px;letter-spacing:-.035em;color:#37562b}
+.ks-admin .caixa-financeiro-actions{display:flex!important;flex-wrap:wrap!important;gap:7px!important;margin-top:12px!important}
+.ks-admin .caixa-financeiro-actions button{border-radius:7px!important;border:1px solid #dce5d5!important;background:#f1f6eb!important;color:#567440!important;font-size:11px!important;min-height:37px!important;box-shadow:none!important;padding:8px 11px!important}
+.ks-admin .caixa-financeiro-actions .caixa-payment-active,.ks-admin .caixa-financeiro-actions .caixa-close-action{background:#526c34!important;color:#fff!important;border-color:#526c34!important}
+.ks-admin .caixa-movement{font-size:11px;border-bottom-color:#edf1ea}
+.ks-admin .caixa-filtros{grid-column:1/-1;justify-content:flex-start;margin:8px 0 -4px;gap:8px}
+.ks-admin .caixa-filtros button{border-radius:7px;box-shadow:none;font-size:11px;font-weight:720;border:1px solid #e3e8de;padding:10px 15px;background:#fff;color:#6b7966}
+.ks-admin .caixa-filtros button.ativo{background:#557035;color:#fff;border-color:#557035}
+.ks-admin .grid-mesas-caixa{grid-column:1/-1;max-width:none;width:100%;margin:0;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.ks-admin .btn-mesa-caixa{height:135px;border:1px solid #e2e8dd;border-radius:10px;box-shadow:none;transition:border-color .16s,background .16s;background:#fff}
+.ks-admin .btn-mesa-caixa:hover{transform:none;box-shadow:0 4px 12px #274c2610;border-color:#85a26f}
+.ks-admin .numero-caixa{font-size:28px;color:#344432;font-weight:800}
+.ks-admin .nome-cliente-badge{font-size:11px;color:#93a08f}
+.ks-admin .status-caixa{font-size:9px;border-radius:5px;letter-spacing:.02em;padding:6px 9px}
+.ks-admin .mesa-ocupada{border-bottom:3px solid #be8650}
+.ks-admin .mesa-ocupada .status-caixa{background:#fff2e3;color:#a97331}
+.ks-admin .mesa-livre .status-caixa{background:#eef5e9;color:#66884a}
+.ks-admin .drawer-painel{max-width:500px}.ks-admin .drawer-header{border-color:#e4ebdf}.ks-admin .drawer-header-titulos h2{color:#2d422e}
+.ks-admin .btn-encerrar-conta{background:#587336;border-radius:8px;box-shadow:none;font-size:12px;text-transform:none;padding:14px;min-height:44px}
+.ks-admin .caixa-alerta{font-size:12px;border-radius:7px}
+.ks-admin .caixa-sucesso{font-size:12px;border-radius:7px}
+/* KDS COZINHA */
+.ks-admin .kds-container{width:100%!important;min-height:0!important;height:auto!important;display:flex;flex-direction:column;background:transparent!important;color:#29382b;overflow:visible!important}
+.ks-admin .kds-header{padding:0 0 17px;background:transparent;border:0;box-shadow:none;z-index:auto}
+.ks-admin .kds-header h1{font-size:16px;margin:0;color:#344732;letter-spacing:-.02em}
+.ks-admin .kds-subtitulo{font-size:11px;color:#9aa697}
+.ks-admin .kds-controles{gap:9px;flex-wrap:wrap}
+.ks-admin .kds-relogio{font-size:13px;letter-spacing:0;background:#fff;border:1px solid #e1e9dc;color:#567448;box-shadow:none;padding:10px;border-radius:7px}
+.ks-admin .kds-station-switch{display:flex;background:#e9f0e2;border-radius:7px;padding:4px;gap:3px}
+.ks-admin .kds-station-switch button{color:#698360;background:transparent;font-size:11px;padding:9px 11px;border:0;border-radius:5px}
+.ks-admin .kds-station-switch button.ativo{color:#385d2c;background:#fff;box-shadow:0 1px 4px #00000013}
+.ks-admin .btn-visao{font-size:11px;font-weight:750;border:1px solid #dbe6d5;background:#fff;color:#4e6a3d;padding:10px 14px;border-radius:7px}
+.ks-admin .btn-visao.modo-consolidado{background:#526e36;color:#fff}
+.ks-admin .kds-board{padding:0;height:auto!important;min-height:470px;gap:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ks-admin .kds-coluna{background:#f2f5ef;border:1px solid #e1e8db;border-radius:10px;overflow:hidden;min-width:0}
+.ks-admin .kds-coluna-header{background:#e7eee2;color:#4e6747;border:0;font-size:12px;letter-spacing:0;text-transform:none;padding:17px 19px;font-weight:800}
+.ks-admin .kds-coluna-header.coluna-preparo{background:#eff1e5;color:#7c7044}
+.ks-admin .badge-count{background:#fff;padding:5px 9px;color:#53743e;font-size:11px;border-radius:6px}
+.ks-admin .kds-lista{padding:15px;overflow:visible;gap:11px}
+.ks-admin .kds-card{background:#fff;border:1px solid #e0e8da;border-left:4px solid #7da35e;border-top:0!important;box-shadow:none;border-radius:9px;padding:17px;color:#2b3b2c;animation:none!important}
+.ks-admin .kds-card.sla-atencao{border-left-color:#ce9a48;background:#fffaf0}
+.ks-admin .kds-card.sla-atrasado{border-left-color:#c46d55;background:#fff4f1}
+.ks-admin .kds-mesa{font-size:15px;color:#2f4630}
+.ks-admin .kds-tempo{font-family:inherit;font-size:12px;color:#71836a;background:#edf3e7;padding:6px 8px;border-radius:5px}
+.ks-admin .kds-tamanho{font-size:11px;color:#889b7e}
+.ks-admin .kds-sabor{font-size:15px;font-weight:810;color:#293f2b}
+.ks-admin .kds-obs{font-size:11px;color:#7e897a}
+.ks-admin .kds-btn{border-radius:7px!important;box-shadow:none!important;font-size:12px!important;font-weight:760!important;min-height:42px!important}
+.ks-admin .kds-btn.btn-iniciar{background:#5a793c!important}
+.ks-admin .kds-btn.btn-finalizar{background:#5a793c!important}
+.ks-admin .kds-vazio{color:#91a08b;font-size:12px;padding:24px}
+.ks-admin .visao-consolidada{height:auto;min-height:330px;padding:20px;background:#fff;border:1px solid #e0e9db;border-radius:10px}
+.ks-admin .titulo-consolidado{font-size:16px;color:#344936}
+.ks-admin .item-consolidado{background:#f3f7ef;color:#40593e;border:1px solid #e5ebdf}
+.ks-admin .kds-erro{font-size:12px;border-radius:7px;margin-bottom:12px}
+/* CLIENTES */
+.ks-admin .clientes-page{color:#253527}
+.ks-admin .clientes-primary{background:#597538!important;border-radius:7px!important;box-shadow:none!important;color:#fff!important;border:1px solid #597538!important;font-size:11px;font-weight:800;padding:11px 15px}
+.ks-admin .clientes-layout{grid-template-columns:minmax(240px,.85fr) minmax(0,1.6fr);gap:16px;align-items:start}
+.ks-admin .clientes-list,.ks-admin .clientes-detail{background:#fff;border:1px solid var(--ks-line);border-radius:10px;box-shadow:none}
+.ks-admin .clientes-search{margin-bottom:17px}
+.ks-admin .clientes-search>label{font-size:10px;letter-spacing:.07em;color:#7c9175}
+.ks-admin .clientes-search input,.ks-admin .clientes-detail input,.ks-admin .clientes-detail textarea{font-size:12px;background:#fff;border:1px solid #dce7d7;border-radius:7px;color:#2b452d;min-height:42px}
+.ks-admin .clientes-search button,.ks-admin .clientes-actions button{background:#f4f8f0;border:1px solid #dce7d6;border-radius:7px;color:#58743f;font-weight:750;font-size:11px}
+.ks-admin .clientes-list{padding:7px}
+.ks-admin .clientes-item{background:#fff;border-bottom:1px solid #ecf0e9;border-radius:6px;padding:15px;text-align:left}
+.ks-admin .clientes-item strong{color:#3d503a;font-size:12px}
+.ks-admin .clientes-item span,.ks-admin .clientes-item small{color:#94a08d;font-size:10px}
+.ks-admin .clientes-item-selected{background:#edf5e8}
+.ks-admin .clientes-detail{padding:24px;min-height:280px}
+.ks-admin .clientes-detail h3{color:#2f452e;font-size:18px}
+.ks-admin .clientes-detail h4{font-size:12px;color:#526b4c}
+.ks-admin .clientes-detail label{font-size:11px;color:#687d65}
+.ks-admin .clientes-placeholder{display:grid;place-items:center;min-height:190px;color:#91a08c;font-size:12px}
+.ks-admin .clientes-order{border-color:#e8eee5}
+/* NOVO PEDIDO */
+.ks-admin .np-page{color:#283929}
+.ks-admin .np-title{justify-content:flex-start;display:block}.ks-admin .np-title h2{font-size:21px}.ks-admin .np-title p{font-size:11px;color:#9caa96}
+.ks-admin .np-layout{grid-template-columns:minmax(245px,1.2fr) minmax(240px,.9fr) minmax(260px,1fr);gap:14px}
+.ks-admin .np-panel{border:1px solid var(--ks-line);border-radius:10px;padding:21px;box-shadow:none;background:#fff}
+.ks-admin .np-panel h3{font-size:14px;color:#344a32;font-weight:800}
+.ks-admin .np-panel input,.ks-admin .np-panel select,.ks-admin .np-panel textarea{border-color:#dce6d7;border-radius:7px;font-size:12px;color:#334934;min-height:41px}
+.ks-admin .np-menu{max-height:640px;padding:3px}
+.ks-admin .np-menu button{background:#fff;border:1px solid transparent;border-bottom-color:#eef1eb;border-radius:7px;padding:10px;font-size:11px;gap:12px}
+.ks-admin .np-menu button:hover,.ks-admin .np-menu button.np-active{background:#f2f8ee;border-color:#dfead5}
+.ks-admin .np-menu strong{color:#3c5436;font-size:11px}
+.ks-admin .np-menu small{font-size:10px;color:#9aa995}
+.ks-admin .np-product-thumb{height:52px;width:60px;object-fit:cover;border-radius:7px;border:1px solid #e5e8e0;flex-shrink:0}
+.ks-admin .np-menu-product-copy{display:flex;flex-direction:column;gap:5px;flex:1}
+.ks-admin .np-config label,.ks-admin .np-fields label{font-size:11px;color:#697e63}
+.ks-admin .np-primary{background:#587738;border-radius:7px;font-size:12px;font-weight:750;box-shadow:none;padding:13px}
+.ks-admin .np-lookup{font-size:11px;background:#f4f9ef;border-color:#dae6d3;color:#587540}
+.ks-admin .np-items{border-color:#e9eee5}
+.ks-admin .np-total strong{color:#355c2d}
+.ks-admin .np-error,.ks-admin .np-success{font-size:12px;border-radius:7px}
+/* LOGIN */
+.login-container{background:#15251c!important;min-height:100vh;height:auto;position:relative;display:flex;flex-direction:row;justify-content:center;align-items:center;padding:28px;overflow:hidden}
+.login-container::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#15251cf7 0%,#16261ee3 45%,#16261e85 100%),url('/demo/pizza-calabresa.webp') center right/cover;opacity:.92}
+.login-container::after{content:"KI SABOR  •  DESDE 1994";position:absolute;bottom:24px;left:42px;color:#dce8d2;font-weight:750;letter-spacing:.25em;font-size:10px}
+.login-box{position:relative;z-index:1;margin:0 auto 0 8%;max-width:420px;width:100%;text-align:left;border-radius:13px;padding:39px;border:1px solid #e6eadd;box-shadow:0 24px 80px #0d1e173b;animation:none!important}
+.login-box::before{content:"CENTRAL DE OPERAÇÕES";display:block;font-size:10px;font-weight:850;color:#87a55b;letter-spacing:.18em;margin-bottom:12px}
+.login-box h1{font-family:'Great Vibes',Georgia,cursive;font-size:46px;color:#405e27;margin-bottom:5px;letter-spacing:0}
+.login-box p{font-size:12px;color:#95a591;margin-bottom:26px}
+.login-box .login-label{color:#4e654b;font-size:11px}
+.login-box .login-code-input,.login-box .pin-input-wide{border:1px solid #dce5d7;background:#fafbf9;border-radius:7px;box-shadow:none;font-size:13px;height:47px}
+.login-box .btn-login{min-height:47px;background:#5b7738;border-radius:7px;font-size:12px;box-shadow:none;text-transform:none;letter-spacing:.02em}
+.login-box .btn-voltar-cliente{color:#789071;font-size:11px;text-decoration:none;margin-top:17px;padding:0}
+/* CARDÁPIO PÚBLICO, preservação das regras originais, melhoria apenas nas fotos */
+.cardapio-page .produto-imagem{object-fit:cover;filter:saturate(.93)}
+.cardapio-page .modal-imagem-destaque{object-fit:cover;max-height:280px}
+.cardapio-page .card-pizza-button{border-color:#e5e9e0}
+.cardapio-nota-base{font-size:.76rem}
+.cardapio-foto-legal{color:#84947c;font-size:10px;text-align:center;padding:5px 12px 12px}
+@media(max-width:1300px){.ks-admin .gerencia-overview-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.ks-admin .np-layout{grid-template-columns:repeat(2,minmax(0,1fr))}.ks-admin .np-checkout{grid-column:1/-1}}
+@media(max-width:1060px){.ks-admin .caixa-main{grid-template-columns:1fr}.ks-admin .kds-board{grid-template-columns:1fr}}
+@media(max-width:760px){.ks-admin .gerencia-grid{grid-template-columns:1fr}.ks-admin .gerencia-delivery,.ks-admin .gerencia-products,.ks-admin .gerencia-tables{grid-column:auto}.ks-admin .gerencia-tabs{overflow:auto;flex-wrap:nowrap}.ks-admin .clientes-layout{grid-template-columns:1fr}.ks-admin .np-layout{grid-template-columns:1fr}.ks-admin .np-checkout{grid-column:auto}.ks-admin .gerencia-overview-stats>div{padding:13px}.ks-admin .gerencia-product-row{align-items:flex-start}.ks-admin .kds-header{align-items:flex-start;gap:10px;flex-direction:column}.login-box{margin:auto}}
+@media(max-width:480px){.ks-admin .gerencia-overview-stats{gap:8px}.ks-admin .gerencia-grid{gap:10px}.ks-admin .gerencia-card,.ks-admin .np-panel,.ks-admin .clientes-detail{padding:15px}.ks-admin .gerencia-product-row{gap:8px}.ks-admin .gerencia-product-thumb{width:50px;height:50px}.ks-admin .gerencia-row-actions{gap:4px}.ks-admin .np-layout{gap:10px}.login-container{padding:15px}.login-box{padding:29px}.ks-admin .caixa-financeiro{padding:16px!important}.ks-admin .grid-mesas-caixa{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+@media(prefers-reduced-motion:reduce){.login-box{animation:none}}
+
+.ks-admin .caixa-title-actions{display:flex;gap:8px;flex-wrap:wrap}.ks-admin .caixa-status-open,.ks-admin .caixa-status-closed{vertical-align:middle;font-size:9px;font-weight:850;letter-spacing:.08em;padding:5px 8px;border-radius:5px;background:#ecf5e7;color:#51763a;margin-left:6px}.ks-admin .caixa-status-closed{color:#a67a3c;background:#fff3e4}
+
+.ks-admin .ks-kds-stat-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 16px}.ks-admin .ks-kds-stat-strip>div{background:#fff;border:1px solid #e0e8db;border-radius:9px;padding:16px;min-height:87px}.ks-admin .ks-kds-stat-strip span{display:block;color:#8c9a88;font-size:10px}.ks-admin .ks-kds-stat-strip strong{display:block;font-size:22px;font-weight:820;color:#3f6134;margin-top:8px;letter-spacing:-.04em}.ks-admin .ks-kds-stat-strip>div:last-child strong{font-size:15px;margin-top:12px}@media(max-width:630px){.ks-admin .ks-kds-stat-strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ks-admin .ks-kds-stat-strip>div{padding:12px;min-height:78px}.ks-admin .ks-kds-stat-strip strong{font-size:18px}}

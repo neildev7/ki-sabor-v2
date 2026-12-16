@@ -1,0 +1,30 @@
+# Documentos do caixa | Ki-Sabor Chiquinho
+
+Atualização de 15/12/2026. O emissor e o modelo da impressora da casa ainda precisam ser identificados. O conector opcional da Focus NFe foi exercitado com respostas simuladas. A demonstração pública mantém a transmissão fiscal bloqueada. Nenhuma conta foi contratada.
+
+## Durante a apresentação
+
+1. No caixa do salão, entre em **Documentos**. Use uma venda já recebida ou o atalho depois de registrar o pagamento. Cada posto lista os próprios recebimentos.
+2. Confira mesa, horário, itens, pagamento e total. O serviço aparece em linha separada, inclusive quando o cliente prefere retirar os 10%.
+3. Escolha **Via do consumidor** ou **Via do estabelecimento**. A segunda impressão usa a mesma venda. Não registre outro pagamento.
+4. Selecione **58 mm** ou **80 mm**. Use **Baixar PDF** ou **Imprimir comprovante**. Na impressão, escolha a bobina correspondente no driver, escala de 100%, margens mínimas, sem cabeçalho nem rodapé do navegador. Confira na impressora real a última coluna, os acentos, o avanço e o corte. A impressão abre o diálogo do navegador.
+5. Os dois formatos acima são comprovantes sem valor fiscal. Para uma nota autorizada, use o DANFE do emissor para imprimir ou salvar e o XML processado para o arquivo eletrônico. A largura e o QR do DANFE devem ser testados no emissor e na impressora da casa.
+
+A foto de referência mostra duas vias de uma NFC-e em contingência. A situação posterior precisa ser consultada no emissor de origem. Não se deve lançar uma segunda nota a partir da fotografia. A foto, a chave e os dados daquele documento ficaram fora da versão distribuída.
+
+## Antes de operar com documentos fiscais
+
+- Confirme o fornecedor e a série e numeração utilizadas pela casa para evitar conflito com outro sistema. Se o emissor for diferente da Focus NFe, o conector precisa ser adaptado e homologado com o fornecedor correto.
+- Verifique o [credenciamento da NFC-e em São Paulo](https://portal.fazenda.sp.gov.br/servicos/nfce), o certificado e o CSC com o responsável pela empresa. Siga a [Portaria SRE 40/2024 da SEFAZ-SP](https://legislacao.fazenda.sp.gov.br/Paginas/Portaria-SRE-40-de-2024.aspx) e o procedimento do fornecedor. As chaves devem ficar sob controle da empresa. Nunca as envie por mensagem ou coloque no frontend, no repositório ou no ZIP.
+- A contabilidade precisa validar o tratamento do serviço opcional, de cada produto e das formas de pagamento. O conector atende a venda presencial local para consumidor não identificado com itens em unidades. Quando houver serviço cobrado, a implementação o trata como item separado. Se essa classificação não for aplicável, ajuste a integração antes de usá-la. Não use o conector para vendas que exijam outros dados fiscais, identificação do destinatário, entregas ou cartões de tipos diferentes no mesmo recebimento.
+- O PDV reconhece retornos em contingência e permite consultar a situação. Emissão offline pelo próprio PDV, retransmissão automática, cancelamento e inutilização de numeração precisam de fluxo próprio no fornecedor. Mantenha o emissor em uso até validar todo o ciclo.
+
+## Configuração do servidor de homologação
+
+1. Aplique a migração 016 pelo processo de migração da instalação. Registre uma venda nova somente depois de ativar o ambiente de teste. Vendas antigas ou geradas com a emissão desativada não podem ser transmitidas retroativamente pelo painel.
+2. Se a empresa utilizar Focus NFe, configure o ambiente de teste junto ao fornecedor. No servidor defina `NFCE_MODE=homologacao`, `NFCE_FOCUS_TOKEN` do ambiente e `NFCE_PROFILE_PATH` apontando para um arquivo JSON externo ao projeto. Em Docker acrescente `-f ops/compose.fiscal.yml` após `-f ops/compose.yml` e defina `NFCE_PROFILE_HOST_PATH` com o caminho absoluto do JSON no host. O contêiner usa o arquivo somente para leitura. A rede do backend precisa alcançar a API HTTPS do fornecedor.
+3. O perfil deve incluir `cnpj` com 14 dígitos em texto, `natureza_operacao`, `items` e `payments`. Em `items`, as chaves são os códigos dos produtos. Para vários sabores use os IDs na ordem da venda unidos por `+`. Para as pizzas médias acrescente `-M` e para brotinhos `-B` após os sabores. A grande mantém o código anterior. A borda acrescenta `-B` e o ID da borda. O código da taxa, quando aplicável, é `SERVICO`. Cada entrada precisa de `codigo_ncm`, `cfop`, `icms_origem`, `icms_situacao_tributaria`, `pis_situacao_tributaria`, `cofins_situacao_tributaria` e dos demais campos tributários exigidos. Use os dados da contabilidade e o [contrato da API](https://doc.focusnfe.com.br/reference/emitir_nfce). Não reutilize o cadastro fictício dos testes.
+4. Em `payments`, associe os métodos utilizados (`CASH`, `PIX`, `CARD`, `OTHER`) aos campos do emissor, incluindo `forma_pagamento`. No pagamento por cartão o operador deve indicar crédito ou débito. Valide também os dados exigidos para os meios eletrônicos e as integrações do estabelecimento.
+5. Em **Caixa > Documentos**, confira a indicação de teste e os valores. Use **Conferir emissão** e **Confirmar emissão** somente no ambiente de homologação. Confira o retorno no painel do emissor, a referência única, a situação na SEFAZ e os arquivos. Se a comunicação falhar, use **Consultar situação** para a mesma referência. Uma resposta inconclusiva não autoriza nova emissão. Consulte as [operações disponíveis](https://doc.focusnfe.com.br/docs/nfce-operacoes-disponiveis-na-api).
+6. Valide o XML e o protocolo, o DANFE, a leitura do QR impresso em cada bobina e a guarda dos arquivos e eventos. Teste rejeição, indisponibilidade, contingência, reconciliação e recuperação de backup. O XML é arquivado no banco quando o download é bem-sucedido. Se o arquivo não vier, consulte novamente e verifique o emissor. Proteja o banco, o acesso ao painel e os backups.
+7. A liberação em produção deve ocorrer em instalação separada, após homologação e aprovação da empresa. Ela exige `NODE_ENV=production`, `NFCE_MODE=producao`, credenciais de produção, `NFCE_GO_LIVE_CNPJ` idêntico ao cadastro e as opções de demonstração desligadas. A configuração padrão não libera produção.

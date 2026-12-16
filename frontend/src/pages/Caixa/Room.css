@@ -1,0 +1,139 @@
+/* A planta usa a numeração de cinco em cinco dos dois salões. */
+#root .pos-desk {container:desk / inline-size;min-width:0}
+#root .pos-desk .caixa-main {padding:0;display:block;min-width:0;overflow:visible}
+#root .pos-desk .pos-toolbar {padding:12px 0;gap:12px;border-inline:none;border-radius:0;background:transparent}
+#root .pos-desk .pos-toolbar .pos-status {background:transparent;padding-inline:0}
+#root .pos-desk .pos-toolbar .pos-reload {background:transparent;border-color:transparent;color:var(--deep);padding-inline:7px}
+#root .pos-desk .pos-tabs {gap:12px;margin:7px 0 18px;padding-bottom:0}
+#root .pos-desk .pos-tabs button {border:0;border-radius:0;border-bottom:3px solid transparent;background:transparent;color:var(--muted);padding-inline:10px}
+#root .pos-desk .pos-tabs button[aria-pressed=true] {background:var(--deep);color:white;border-bottom-color:var(--deep)}
+.pos-room,.table-order {display:grid;gap:clamp(16px,2vw,34px);grid-template-columns:minmax(0,1.5fr) minmax(325px,1fr);align-items:start;font-variant-numeric:tabular-nums}
+.pos-room>* {min-width:0}
+.room-tools,.room-service-head,.pos-filter,.pos-confirm,.pos-account,.pos-call-row,.table-order>header,.table-ticket h2,.table-total {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.room-tools {margin-bottom:14px}
+#root .pos-room :is(input,button,select),#root .table-order :is(input,select) {font:600 15px/1.3 var(--sans);min-height:44px;color:var(--ink);background:white;border:1px solid #c6cec2;border-radius:4px;padding:8px 12px}
+#root .pos-room input {width:142px;font-size:16px}
+.pos-filter {gap:0}
+#root .pos-filter button {border-radius:0;border-color:var(--hair)}
+#root .pos-filter button:first-child {border-radius:4px 0 0 4px}
+#root .pos-filter button:last-child {border-radius:0 4px 4px 0}
+#root .pos-filter button[aria-pressed=true],#root .pos-room .service-scroll .serve-btn {background:var(--deep);color:white;border-color:var(--deep)}
+.floor-grid {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+#root .floor-grid button {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:clamp(75px,10.3dvh,94px);min-width:0;border:1px solid #cdd4c9;padding:6px 2px;line-height:1.2}
+.floor-grid strong {font-size:24px;letter-spacing:-.04em}
+.floor-grid span {font-size:13px;font-weight:550;color:var(--muted)}
+.floor-grid b {font-size:14px;letter-spacing:-.025em;overflow-wrap:anywhere}
+#root .floor-grid [data-state=busy] {background:#feefd4;border-color:#dbbd83}
+#root .floor-grid [data-state=calling] {background:#fff0e9;border-color:#b34b37}
+#root .floor-grid [data-state=calling] span {color:#972e1b;font-weight:720}
+#root .floor-grid [data-state=ready] {background:#e1efdf;color:var(--forest);border-color:#589872}
+#root .floor-grid [data-state=qr] {background:var(--deep);color:white;border-color:var(--deep)}
+#root .floor-grid [data-state=qr] span {color:white}
+#root .floor-grid button:hover {outline:2px solid var(--deep);outline-offset:-2px}
+.floor-service {border-left:1px solid var(--hair);padding-left:clamp(14px,2vw,30px)}
+#root .floor-service h2 {font:670 21px/1.15 var(--display);letter-spacing:-.035em;margin:0;color:var(--deep)}
+.room-calls {margin:0 0 20px}
+#root .room-calls button {display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;width:100%;margin-top:8px;text-align:left;background:#fff0e9;color:#72281d;border-color:#e1b6a9}
+.room-calls button span {font-size:14px;overflow-wrap:anywhere}
+.room-calls button time {font-size:13px;font-weight:500}
+.room-service-head {padding-bottom:8px;border-bottom:3px double var(--deep)}
+#root .floor-service .service-board {border:none;background:transparent;margin:0}
+#root .floor-service .service-board header {padding:10px 0}
+#root .floor-service .service-board>p {padding:14px 0}
+#root .floor-service .service-scroll tr {padding:13px 6px;gap:8px}
+#root .floor-service .service-scroll th button {background:var(--leaf);color:var(--deep);padding-inline:9px;white-space:nowrap;border:none}
+#root .floor-service .service-scroll {max-height:56dvh}
+#root .floor-service .service-scroll td {overflow-wrap:anywhere}
+#root .pos-account {border-bottom:2px solid var(--deep);padding-bottom:14px}
+.pos-account span,.pos-account strong {display:block}
+.pos-account span {font-size:14px;color:var(--muted)}
+.pos-account strong {font-size:23px}
+#root .pos-account a,#root .pos-confirm .house-action {font-size:15px;border-radius:4px;text-decoration:none;padding:10px 16px}
+.pos-call-row {padding:12px;background:#fff0e9;margin-top:12px}
+.pos-call-row p,.pos-confirm p {margin:0}
+.pos-confirm p {width:100%;color:var(--deep);font-weight:700}
+.pos-call-row button {border:1px solid currentColor;color:var(--deep);padding:8px;background:white;min-height:44px;border-radius:4px;font-weight:650}
+#root .ks-admin .pos-desk .drawer-painel {min-height:0}
+#root .pos-desk .drawer-footer :is(.btn-pagamento,.btn-encerrar-conta) {border-radius:4px;min-height:46px}
+#root .pos-desk .drawer-footer>p {font-size:14px;margin:0 0 5px}
+#root .pos-desk .drawer-footer .btn-encerrar-conta {background:var(--deep);color:white}
+#root .pos-desk .drawer-footer .btn-pagamento.ativo {background:var(--leaf);border-color:var(--green);color:var(--deep)}
+#root .pos-desk .drawer-header-titulos span {color:var(--muted)}
+@container desk (max-width:800px) {
+ .pos-room {grid-template-columns:minmax(0,1fr)}
+ .floor-service {border:0;padding:0}
+ .room-calls {margin-bottom:14px}
+ #root .pos-desk .pos-tabs {gap:3px}
+ #root .pos-desk .pos-tabs button {font-size:14px;padding-inline:7px}
+}
+@container desk (max-width:535px) {
+ #root .pos-desk .pos-toolbar {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}
+ #root .pos-desk .pos-toolbar .pos-summary {order:0;font-size:13px;margin-left:0}
+ #root .pos-desk .pos-toolbar .pos-primary {grid-column:2;grid-row:3}
+ #root .pos-desk .pos-toolbar .pos-reload {grid-column:2;grid-row:2}
+ #root .pos-desk .pos-toolbar label {display:flex;grid-column:1/-1;justify-content:space-between;gap:10px;white-space:nowrap}
+ #root .pos-desk .pos-toolbar select {min-width:0;flex:1;width:auto}
+ #root .pos-desk .pos-toolbar button {padding:6px 8px;min-height:44px}
+ #root .pos-desk .pos-toolbar .pos-status {font-size:13px}
+ #root .pos-desk .pos-tabs {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #root .pos-desk .pos-tabs button {justify-content:center;padding-inline:4px}
+ .floor-grid {gap:5px}
+ #root .floor-grid button {min-height:72px}
+ .floor-grid strong {font-size:21px}
+ .floor-grid span,.floor-grid b {font-size:12px}
+ .room-tools form,.pos-filter {flex:1 0 100%}
+ #root .pos-room input {width:100%}
+ #root .pos-filter button {flex:1;padding:7px 4px}
+}
+@container desk (max-width:379px){
+ .floor-grid {grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+/* Comanda da equipe */
+.table-order>header {grid-column:1/-1;border-block:1px solid var(--hair);padding-block:12px}
+.table-order>header label {display:flex;align-items:center;gap:12px;font-weight:650}
+.table-order .table-catalog {min-width:0}
+.table-search {display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}
+#root .table-search input {flex:1 0 180px;min-width:0;font-size:16px}
+.table-search select {max-width:100%}
+.table-products {max-height:max(340px,calc(100dvh - 345px));overflow-y:auto}
+.table-products button {display:flex;gap:12px;align-items:center;text-align:left;width:100%;border:none;border-bottom:1px solid var(--hair);background:white;padding:14px;color:var(--deep);font:500 16px var(--sans);min-height:52px}
+.table-products button:focus-visible {outline-offset:-3px!important}
+.table-products button:hover {background:var(--leaf)}
+.table-products span {flex:1;display:grid;gap:4px;min-width:0}
+.table-products small,.table-ticket small {color:var(--muted);font-size:14px}
+.table-products b {white-space:nowrap}
+.table-ticket {scroll-margin-top:78px;min-width:0;padding:0 0 20px;overflow-wrap:anywhere}
+.table-ticket h2 {font:650 25px var(--display);color:var(--deep);border-bottom:3px double var(--deep);padding-bottom:12px;margin:0}
+.table-ticket h2 span {font:600 15px var(--sans)}
+.table-ticket article {display:grid;grid-template-columns:1fr auto;gap:6px;padding:13px 0 3px;border-bottom:1px solid var(--hair)}
+.table-ticket article small {grid-column:1/-1}
+.table-ticket article button {grid-column:2;color:var(--danger);font-size:14px}
+.table-ticket .pick-more {display:none}
+.table-ticket .house-action {width:100%;border-radius:4px;font-size:16px}
+.table-total {font-size:18px;padding:18px 0}
+.table-receipt {max-width:560px;border-top:3px double var(--deep);padding-top:16px}
+.table-receipt h2 {font:650 32px/1.2 var(--display);color:var(--deep)}
+@media(max-width:1100px) {
+ .table-order {grid-template-columns:minmax(0,1.2fr) minmax(270px,1fr)}
+}
+@media(max-width:760px){
+ .table-order {grid-template-columns:minmax(0,1fr)}
+ .table-order>header label {flex:1 0 100%}
+ .table-order>header select,.table-search select {flex:1}
+ .table-products {max-height:36dvh}
+ .table-products button {gap:6px;padding:12px 8px;font-size:15px}
+ .table-ticket .pick-more {display:inline-flex}
+}
+#root .ks-admin .pos-desk .drawer-footer .btn-encerrar-conta {font:700 16px/1.3 var(--sans)}
+#root .ks-admin .pos-desk .drawer-footer .btn-pagamento {font:650 15px/1.3 var(--sans)}
+#root .ks-admin .pos-desk .drawer-footer .linha-total {font:650 18px/1.3 var(--sans);color:var(--deep)}
+#root .ks-admin .pos-desk .drawer-header {padding:15px 20px}
+#root .ks-admin .pos-desk .drawer-header h2 {margin-bottom:4px}
+#root .ks-admin .pos-desk .drawer-conteudo {min-height:0}
+#root .ks-admin .pos-desk .pos-toolbar .pos-primary {white-space:nowrap}
+@media(min-width:1100px) and (max-height:810px){
+ #root .ks-admin:has(.pos-desk) .ks-page-subheader {padding-block:12px}
+ #root .ks-admin:has(.pos-desk) .ks-appbar {min-height:56px;height:56px}
+ #root .pos-desk .pos-toolbar {padding-block:7px}
+ #root .pos-desk .pos-tabs {margin:3px 0 10px}
+}

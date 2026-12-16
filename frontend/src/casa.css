@@ -1,0 +1,219 @@
+/* Ki Sabor • salão e carta */
+.casa,.casa-entry,.menu-book {
+ --red:#a33320;
+ --ink:#26241e; --muted:#665e52; --hair:#dcd4c2;
+ background:var(--paper); color:var(--ink); font:400 16px/1.45 var(--sans);
+}
+.casa-bar {display:flex; align-items:center; justify-content:space-between; width:min(90%,1180px); margin:auto; gap:20px; padding-block:18px; color:var(--forest)}
+.casa-bar a { text-decoration:none; color:inherit }
+.casa-bar nav { display:flex; align-items:center; gap:36px }
+.casa-bar :is(button,a) {display:inline-flex;align-items:center;justify-content:center;gap:8px;color:var(--forest);min-height:44px;background:none;border:0;font:650 16px/1.2 var(--sans);padding:0}
+.casa-bar .house-brand {font-size:32px}
+.casa-bar .oven-flame,.menu-book .oven-flame {fill:#c44825}
+.casa-bar nav :is(a,button):hover,footer.casa-bar a:hover {text-decoration:underline;text-underline-offset:5px}
+.casa-bar .casa-team {border:1px solid var(--deep);padding:8px 19px;border-radius:3px;}
+.casa-bar .casa-team:hover {background:var(--deep);color:white}
+footer.casa-bar {border-top:1px solid var(--hair); padding-block:14px max(14px,env(safe-area-inset-bottom)); flex-wrap:wrap}
+footer.casa-bar :is(a,button) {font-size:14px}
+.forno {
+ width:min(90%,1180px);margin-inline:auto;display:grid;
+ grid-template-columns:56% minmax(0,1fr);align-items:center;
+ border-block:3px double var(--deep);min-height:clamp(330px,31vw,440px);
+}
+.forno>img {width:100%;height:100%;min-height:0;max-height:440px;object-fit:cover;object-position:center 53%}
+.forno-content {padding:32px 0 32px clamp(30px,4.4vw,74px);min-width:0}
+.forno h1 {margin:0;color:var(--forest);font:italic 710 clamp(46px,5vw,77px)/1 var(--display);letter-spacing:-.046em;text-wrap:balance;overflow-wrap:anywhere}
+.forno-content p {margin:16px 0 6px;max-width:33ch;color:var(--ink);font:450 clamp(17px,1.42vw,20px)/1.44 var(--sans);text-wrap:pretty}
+.forno-content strong {display:block;font:660 26px/1.25 var(--sans);color:var(--red);letter-spacing:-.03em}
+.forno-actions,.forno-pager {display:flex;align-items:center}
+.forno-actions {justify-content:space-between;margin-top:28px;gap:8px;flex-wrap:wrap}
+.forno-table {background:var(--deep);color:white;min-height:50px;border:none;border-radius:3px;padding:10px 20px;font:680 16px/1.2 var(--sans)}
+.forno-table:hover {background:var(--green)}
+.forno-pager button {display:grid;place-items:center;min-height:46px;min-width:46px;color:var(--deep);background:none;border:none}
+.forno-pager button+button {border-left:1px solid var(--hair)}
+.forno-pager button:hover {background:#f1eadc}
+.forno-pager svg {width:23px;height:23px}
+.casa .showroom {border-block:1px solid var(--hair);background:var(--forest);color:var(--paper)}
+.casa .showroom summary {cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:15px;width:min(90%,1180px);margin:auto;padding:23px 0;font:600 23px/1.24 var(--display)}
+.showroom summary::-webkit-details-marker {display:none}
+.showroom summary:after {content:"+";font:400 28px/1 var(--sans)}
+.showroom[open] summary:after {content:"−"}
+.casa .showroom section[id] {background:var(--paper);color:var(--ink);margin:0;padding:32px var(--gutter);border-top:1px solid var(--hair)}
+.casa .showroom h2 {font-size:32px;letter-spacing:-.03em}
+.casa .showroom .show-filters {margin-top:18px}
+.casa .showroom h3 {font-size:19px}
+.casa .showroom :is(article,.show-filters) button {border-radius:4px}
+#root .menu-preview {padding-bottom:18px;min-height:auto}
+.menu-preview main {scroll-margin-top:8px}
+.menu-book .menu-sign {background:var(--forest)}
+.menu-book .menu-mast {border:none;padding:16px 0}
+.menu-book .menu-mast .oven-flame {fill:#ffd785}
+.menu-book .menu-mast nav a:last-child {border-radius:3px}
+.carta-heading {display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:34px 0 12px;border-bottom:3px double #194a32;color:var(--deep)}
+.carta-heading :is(h1,h2) {margin:0;letter-spacing:-.045em;font:680 clamp(38px,4vw,54px)/1.08 var(--display)}
+.carta-heading span {color:var(--muted);font-weight:550}
+.menu-book .menu-tools {padding-block:12px; border-color:var(--hair)}
+.menu-book .menu-search {border:1px solid #d8cebc;background:#fffdf8;border-radius:4px}
+.menu-book .menu-tabs {gap:22px}
+.menu-book .menu-tabs button {background:transparent;color:#534f45;border-radius:0;padding:10px 2px;min-height:44px;border-bottom:3px solid transparent}
+.menu-book .menu-tabs button[aria-pressed=true] {color:var(--red);border-bottom-color:var(--red)}
+.menu-book .menu-chapter {padding:30px 0 4px}
+.menu-book .menu-chapter h2 {font-weight:650;letter-spacing:-.035em;font-size:30px;color:var(--red)}
+.menu-book .menu-chapter:after {display:none}
+.menu-book .menu-rows {column-gap:6%}
+.menu-book .menu-item {padding:19px 0;gap:16px;border-bottom:1px solid var(--hair);align-items:center}
+.menu-book .menu-description {display:block;min-width:0;}
+.menu-book .menu-description>span:not(.carta-price) {display:block;line-height:1.45;margin-top:5px;text-wrap:pretty}
+.menu-book .carta-price {display:flex;align-items:baseline;gap:9px;justify-content:space-between;}
+.menu-book .carta-price:after {content:"";border-bottom:2px dotted #cac0ac;flex:1;min-width:4px}
+.menu-book .carta-price b {order:1;color:var(--deep);font:700 17px/1.25 var(--sans);letter-spacing:-.025em;white-space:nowrap;margin:0}
+.menu-book .carta-price strong {font:680 21px/1.18 var(--display);letter-spacing:-.025em;color:var(--ink)}
+.menu-book .menu-pick {background:none;width:25px;height:36px;color:var(--deep);border-radius:0}
+.menu-book .menu-item:hover .menu-pick {background:none;color:var(--red)}
+.menu-book .menu-item:hover .carta-price strong {color:var(--red)}
+.menu-book .product-photo {border-radius:3px;width:87px;height:84px}
+.menu-book .product-photo img {transform:scale(1.08)}
+.menu-book .menu-notice {margin:22px 0}
+.menu-book .menu-dock {border-radius:4px;box-shadow:none}
+.menu-book .menu-dock.assisted {background:var(--paper);border-top:1px solid var(--hair);padding:10px 0 max(10px,env(safe-area-inset-bottom));bottom:0;color:var(--ink);width:min(100%,540px);border-radius:0}
+.menu-book .menu-dock.assisted .house-action {background:var(--deep);color:white;margin-inline:15px;width:calc(100% - 30px)}
+.menu-book .menu-dock.assisted .house-action:hover:not(:disabled) {color:white;background:var(--green)}
+.menu-book .menu-dock.assisted p {padding-inline:15px;color:var(--ink)}
+.menu-book .menu-dock.assisted p[role=alert] {color:var(--danger)}
+.menu-book .ks-menu-details-body>small {display:block;padding-right:46px}
+@media(min-width:761px){
+ .menu-book .menu-dock.assisted {flex-direction:column;gap:5px}
+ .menu-book .menu-dock.assisted p {margin:0}
+}
+.menu-book .house-action,.casa-entry .house-action {border-radius:4px}
+.menu-book .menu-dialog.consultation {height:fit-content;background:var(--paper)}
+.menu-preview .ks-menu-details-body h2 {padding-right:44px}
+.menu-preview .ks-menu-details-close {display:grid;place-items:center}
+.casa-entry .casa-bar {margin-block:0}
+.casa-entry {min-height:100svh;display:flex;flex-direction:column}
+.casa-room {display:grid;grid-template-columns:50% minmax(0,1fr);width:min(90%,1180px);margin:auto;align-items:stretch;border-block:3px double var(--deep);}
+.casa-picture {min-height:clamp(385px,62svh,735px);position:relative;overflow:hidden}
+.casa-picture img {position:absolute;inset:0;height:100%;width:100%;object-fit:cover;transform:scale(1.055)}
+.casa-room section {align-self:center;padding:40px 0 40px clamp(35px,6vw,94px)}
+.casa-room h1 {font:690 clamp(38px,4vw,62px)/1.07 var(--display);color:var(--deep);letter-spacing:-.046em;margin:6px 0 30px;text-wrap:balance}
+.casa-room .house-choice {padding:22px 0;gap:18px}
+.casa-room .choice-title strong {font:650 23px/1.2 var(--display);letter-spacing:-.028em;color:var(--ink)}
+.casa-room .choice-symbol,.casa-room .choice-next {color:var(--red)}
+.casa-room .choice-next {background:none;width:26px}
+.casa-room .house-choice:hover:not(:disabled) .choice-next {color:var(--red);background:none}
+.casa-room .house-choice:hover:not(:disabled) strong {color:var(--red)}
+.casa-entry footer.casa-bar {border-top:0}
+.casa-room .house-tables button {border-radius:3px}
+.casa-entry:is(.floor-baixo,.floor-cima,.floor-equipe) .casa-room {grid-template-columns:1fr;max-width:620px}
+.casa-entry.floor-equipe .casa-room {max-width:448px}
+.casa-entry.floor-equipe .house-form input {border-radius:3px;border-color:#aaa391}
+.casa-entry:is(.floor-baixo,.floor-cima,.floor-equipe) .casa-room section {padding-inline:0}
+.casa-entry.floor-equipe h1 {font-size:clamp(34px,4vw,46px)}
+.casa-entry:is(.floor-baixo,.floor-cima,.floor-equipe) .casa-room h1 {margin-bottom:24px}
+@media(min-width:761px) and (max-width:920px) {
+ .forno {grid-template-columns:50% minmax(0,1fr)}
+ .forno-table {padding-inline:12px;font-size:15px}
+}
+@media(max-width:900px){
+ .menu-book .menu-tabs {gap:13px}
+ .casa-bar nav {gap:18px}
+ .casa-room {grid-template-columns:44% minmax(0,1fr)}
+ .casa-room section {padding-left:32px}
+ .casa-room .choice-symbol {display:none}
+}
+@media(max-width:760px){
+ .casa-bar {width:calc(100% - 36px);padding:10px 0;gap:12px}
+ .casa-bar .house-brand {font-size:24px;gap:5px}
+ .casa-bar .house-brand small {font-size:8px}
+ .casa-bar :is(a,button) {font-size:14px}
+ .casa-bar nav {margin-left:auto;gap:14px}
+ .casa-bar nav button:first-of-type {display:none}
+ .casa-bar .casa-team {border:0;padding:0;gap:5px}
+ .casa-team svg {display:none}
+ .forno {width:100%;grid-template-columns:minmax(0,1fr);min-height:0;border:0}
+ .forno>img {height:clamp(146px,49vw,275px)}
+ .forno-content {margin:0 auto;padding:17px 0 14px;width:calc(100% - 32px);border-bottom:1px solid var(--hair)}
+ .forno-content [aria-live] {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:baseline}
+ .forno h1 {font-size:clamp(31px,8.2vw,47px)}
+ .forno-content strong {font-size:19px}
+ .forno-content p {grid-row:2;grid-column:1/-1;font-size:16px;margin:0;max-width:none}
+ .forno-actions {margin-top:14px}
+ .forno-table {font-size:15px;min-height:46px;padding:10px 14px}
+ .casa-room {width:100%;grid-template-columns:1fr;align-content:start;border:none;margin:0 auto auto}
+ .casa-picture {min-height:0;height:clamp(148px,28svh,300px)}
+ .casa-entry:is(.floor-baixo,.floor-cima,.floor-equipe) .casa-room {width:calc(100% - 40px);border-top:3px double var(--deep)}
+ .casa-room section {width:min(100%,550px);margin:auto;padding:24px 20px;}
+ .casa-room h1 {font-size:clamp(33px,8.5vw,45px);margin:0 0 22px}
+ .casa-room .house-choice {gap:14px;padding:19px 0}
+ .casa-room .choice-title strong {font-size:21px}
+ .casa-room .choice-title small {font-size:15px}
+ .casa-entry footer.casa-bar {border-top:1px solid var(--hair)}
+ .casa-entry .house-tables {gap:7px}
+ .casa-entry .house-tables button {min-height:49px}
+
+ .carta-heading {padding:21px 0 11px;align-items:center}
+ .carta-heading :is(h1,h2) {font-size:34px}
+ .carta-heading span {font-size:14px}
+ .menu-book .menu-mast {padding:10px 0}
+ .menu-book .menu-tools {padding:9px 0 0}
+ .menu-book .menu-tabs {gap:5px}
+ .menu-book .menu-chapter {padding:21px 0 0}
+ .menu-book .menu-chapter h2 {font-size:25px}
+ .menu-book .menu-item {padding:16px 0;gap:9px}
+ .menu-book .carta-price {gap:7px}
+ .menu-book .carta-price strong {font-size:18px}
+ .menu-book .carta-price b {font-size:16px}
+ .menu-book .menu-description>span:not(.carta-price) {font-size:14px;}
+ .menu-book .product-photo {width:64px;height:78px}
+ .menu-book .menu-pick {width:20px}
+ .menu-book .menu-item:has(.product-photo) .carta-price {flex-wrap:wrap;gap:4px 8px}
+ .menu-book .menu-item:has(.product-photo) .carta-price:after {display:none}
+}
+@media(max-width:420px){
+ .casa-bar nav {gap:9px}
+ .casa-bar {width:calc(100% - 24px);gap:8px}
+ .casa-bar :is(a,button) {font-size:13px}
+ .casa-bar .house-brand {font-size:clamp(20px,5.65vw,23px)}
+}
+@media(max-width:358px){
+ .casa-bar .house-brand svg {display:none}
+ .casa-bar .house-brand {font-size:21px}
+}
+@media(max-width:388px){
+ .casa .showroom summary {font-size:19px}
+ .forno-table {padding:9px;font-size:14px}
+ .forno-content {width:calc(100% - 32px)}
+ .forno-content strong {font-size:17px}
+ .carta-heading span {font-size:12px}
+}
+@media(max-width:345px){
+ .forno-content {width:calc(100% - 24px)}
+ .menu-book .carta-price {flex-wrap:wrap;gap:4px 6px}
+ .menu-book .carta-price:after {display:none}
+ .casa-bar .casa-team {font-size:13px}
+}
+.casa-entry .casa-room:not(:has(.casa-picture)){grid-template-columns:minmax(0,1fr);max-width:620px}
+.casa-entry.floor-equipe .casa-room {max-width:448px}
+@media(min-width:761px){
+ .casa-entry .casa-room:not(:has(.casa-picture)) section {padding-inline:0}
+}
+.menu-entry{width:min(90%,1180px);margin:0 auto 12px;border-top:3px double var(--deep);padding-top:16px}
+.menu-entry button{display:flex;align-items:center;justify-content:center;gap:18px}
+.menu-entry svg{width:19px;height:19px}
+@media(max-width:760px){.menu-entry{width:calc(100% - 32px);padding-top:12px;margin-bottom:0}.menu-entry button{width:100%}}
+.menu-recipe{font:500 15px/1.4 var(--sans);color:var(--muted);margin:0 0 10px}
+#root .menu-book .menu-tabs{gap:clamp(8px,1.3vw,18px);flex-wrap:wrap;justify-content:flex-start}
+#root .menu-book .menu-tabs button{font-size:15px;flex:0 0 auto}
+@media(max-width:1050px){
+ #root .menu-book .menu-tools{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px}
+ #root .menu-book .menu-search{width:100%;max-width:none;grid-column:1/-1}
+ #root .menu-book .menu-tools:has(.menu-to-top) .menu-search{grid-column:1}
+ #root .menu-book .menu-tabs{grid-column:1/-1;gap:0 12px}
+}
+@media(max-width:610px){
+ #root .menu-book .menu-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 4px}
+ #root .menu-book .menu-tabs button{font-size:clamp(13px,3.6vw,15px);padding:6px 0;min-height:42px}
+ #root .menu-book .menu-tabs button:last-child{grid-column:span 2}
+ .menu-book .menu-anchor{scroll-margin-top:12px}
+}
+@media(max-height:520px){#root .menu-book .menu-tools{position:static}}

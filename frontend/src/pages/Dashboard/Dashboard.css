@@ -1,0 +1,45 @@
+.ledger {font-variant-numeric:tabular-nums;padding-bottom:40px}
+.ledger-grid {display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(32px,5cqi,72px)}
+.ledger-grid>* {min-width:0}
+.ledger section {border-top:3px double var(--deep);padding-top:15px}
+.ledger section+section {margin-top:32px}
+.ledger-tools,.ledger-head,.ledger h3,.ledger-line {display:flex;justify-content:space-between;gap:12px;align-items:center}
+.ledger-tools {color:var(--muted);font-size:14px;margin:0 0 10px}
+.ledger-tools button,.ledger-head a {display:inline-flex;align-items:center;justify-content:center;background:none;border:0;font:650 15px var(--sans);color:var(--deep);min-height:44px;padding:0;text-decoration:underline;text-underline-offset:4px}
+.ledger-tools button:disabled {opacity:.65}
+.ledger h2 {font:660 clamp(23px,2.6cqi,31px)/1.12 var(--display);margin:0;color:var(--deep);letter-spacing:-.035em}
+.ledger h3 {font:720 17px/1.3 var(--sans);margin:25px 0 5px;color:var(--ink)}
+.ledger h3 span {color:var(--deep);font-size:15px}
+.ledger p,.ledger caption {font:450 15px/1.45 var(--sans);margin:10px 0;color:var(--muted);text-align:left}
+.ledger-head {flex-wrap:wrap}
+.ledger :is(select,input) {border-radius:3px;border:1px solid var(--hair);padding:8px 10px;background:white}
+.ledger-dates {display:flex;flex-wrap:wrap;gap:12px;margin:15px 0}
+.ledger-dates label {display:grid;gap:5px;flex:1 0 155px;font-size:15px}
+.ledger-total {margin:20px 0;padding:0 0 14px;border-bottom:1px solid var(--deep)}
+.ledger-total span {font-size:15px;color:var(--muted)}
+.ledger-total strong {display:block;font:660 clamp(32px,5cqi,62px)/1.25 var(--sans);letter-spacing:-.055em;color:var(--deep);overflow-wrap:anywhere}
+.ledger dl {margin:0}
+.ledger-line {border-bottom:1px solid var(--hair);padding:9px 0;font:480 15px/1.35 var(--sans)}
+.ledger-line dt {overflow-wrap:anywhere}
+.ledger-line dd {margin:0;font-weight:690;text-align:right}
+.ledger-line .attention {color:var(--danger)}
+.ledger-line .opened {color:var(--ok)}
+.ledger-line.daily dd {display:flex;align-items:center;gap:20px;flex:1;min-width:0;white-space:nowrap}
+.ledger-line.daily svg {height:8px;flex:1;min-width:0;color:var(--green);background:#dee6da}
+.ledger table {width:100%;border-collapse:collapse;text-align:left;font-size:15px}
+.ledger :is(td,th) {border-bottom:1px solid var(--hair);padding:12px 6px 12px 0}
+.ledger th span {display:block;font-weight:450}
+.ledger :is(th,td):last-child {text-align:right;white-space:nowrap;padding-right:0}
+@container management (max-width:670px) {
+ .ledger-grid {grid-template-columns:minmax(0,1fr)}
+ #root .ks-admin .ledger .ledger-head select {flex:1;max-width:176px}
+ .ledger-head h2 {font-size:23px}
+ .ledger-tools {font-size:13px}
+ .ledger-total {margin:14px 0}
+ .ledger-line {font-size:15px}
+ .ledger section+section {margin-top:22px}
+}
+@container management (max-width:355px) {
+ #root .ks-admin .ledger .ledger-head select {flex-basis:100%;max-width:none}
+ .ledger table {font-size:14px}
+}

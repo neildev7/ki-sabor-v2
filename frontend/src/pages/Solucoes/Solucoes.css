@@ -1,0 +1,27 @@
+.showroom { --gutter:max(5%,(100% - 1180px)/2); background:var(--paper); color:var(--ink); }
+.showroom :is(.show-filters,.show-filters>div) { display:flex; align-items:center; justify-content:space-between; gap:18px; flex-wrap:wrap; }
+.showroom h2 { font:650 clamp(43px,5.8vw,83px)/1.02 var(--display); letter-spacing:-.06em; margin:18px 0; text-wrap:balance; }
+.showroom h2 { font-size:clamp(33px,4vw,55px); }
+.showroom p { color:var(--muted); line-height:1.58; font-size:18px; max-width:750px; }
+.showroom section[id] { border-top:2px solid var(--ink); padding:54px 0; }
+.showroom .show-filters { margin-top:32px; }
+.showroom .show-filters>div { gap:6px; justify-content:start; }
+.showroom .show-filters button,.showroom article button { font-size:15px; font-weight:680; padding:10px 14px; min-height:44px; border:1px solid var(--hair); background:transparent; border-radius:3px; color:var(--ink); }
+.showroom .show-filters button[aria-pressed=true] { background:var(--deep); color:white; }
+.showroom .show-summary { font-size:15px; }
+.showroom article { display:grid; grid-template-columns:minmax(0,1fr) 24% 152px; gap:23px; align-items:center; padding:24px 0; border-top:1px solid var(--hair); }
+.showroom h3 { font-size:22px; letter-spacing:-.03em; margin:0; }
+.showroom article p { margin:4px 0 0; font-size:16px; }
+.showroom article small { display:block; color:var(--muted); margin-top:4px; }
+.showroom article button { display:inline-flex; align-items:center; justify-content:center; gap:6px; }
+.showroom article button[aria-pressed=true] { background:var(--leaf); color:var(--green); }
+@media(max-width:780px) {
+ .showroom .show-filters>div { display:grid; grid-template-columns:1fr 1.2fr; width:100%; }
+ .showroom .show-filters button { padding:8px; font-size:14px; }
+ .showroom article { grid-template-columns:1fr auto; gap:15px; }
+ .showroom article>div:first-of-type { grid-column:1/-1; }
+ .showroom article button { font-size:14px; }
+ .showroom article strong { font-size:15px; }
+ .showroom section[id] { padding:32px 0; }
+ .showroom p { font-size:16px; }
+}

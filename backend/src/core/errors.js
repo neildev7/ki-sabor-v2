@@ -1,0 +1,57 @@
+export class AppError extends Error {
+  constructor(code, status, message, details = undefined) {
+    super(message);
+    this.name = 'AppError';
+    this.code = code;
+    this.status = status;
+    this.details = details;
+  }
+}
+
+const MESSAGES = {
+  PRESENCE_INVALID: 'Liberação inválida ou vencida. Peça uma nova ao garçom.',
+  PRICE_CHANGED: 'O preço mudou. Confira os valores no cardápio antes de enviar.',
+  INVALID_INPUT: 'Confira os dados informados.',
+  UNAUTHORIZED: 'Sua sessão expirou. Entre novamente.',
+  FORBIDDEN: 'Você não tem permissão para esta ação.',
+  INVALID_PIN: 'PIN inválido.',
+  WEAK_PIN: 'Escolha um PIN sem sequências nem blocos repetidos.',
+  RATE_LIMITED: 'Muitas tentativas. Aguarde um pouco e tente novamente.',
+  TABLE_NOT_FOUND: 'Acesso à mesa encerrado ou inválido. Leia o QR da mesa novamente.',
+  TABLE_QR_PAUSED: 'Pedidos pelo QR estão temporariamente pausados. Chame a equipe.',
+  MENU_CLOSED: 'A pizzaria está fechada para este canal no momento.',
+  PRODUCT_UNAVAILABLE: 'Um item do pedido está indisponível.',
+  HALF_HALF_INCOMPATIBLE: 'Essa combinação não é permitida no meio a meio.',
+  SIZE_UNAVAILABLE: 'O tamanho escolhido não está disponível para os dois sabores.',
+  INVALID_QUOTE: 'A cotação de entrega não é mais válida. Calcule novamente.',
+  QUOTE_USED: 'Esta cotação de entrega já foi utilizada.',
+  DELIVERY_OUT_OF_RANGE: 'O endereço está fora da área de entrega.',
+  DELIVERY_CITY: 'No momento, entregamos somente em Lorena-SP.',
+  ACCOUNT_CHANGED: 'A conta ou o serviço mudou. Confira o total novamente.',
+  ORDER_NOT_PAYABLE: 'Este pedido não está disponível para pagamento.',
+  ORDER_CHANNEL_INVALID: 'Este pedido deve ser concluído pelo fluxo correto do canal.',
+  EXPEDITION_REQUIRED: 'Confira e libere o pedido no caixa antes da entrega.',
+  KDS_DEPENDENCY: 'Esta tarefa depende de outra etapa da produção.',
+  REGISTER_REQUIRED: 'Selecione o posto de caixa.',
+  WRONG_REGISTER: 'Use o caixa responsável pelas mesas ou pelo balcão deste pedido.',
+  SHIFT_CHANGED: 'O turno mudou. Atualize o caixa e confira os valores antes de continuar.',
+  CASH_SHIFT_REQUIRED: 'Abra o caixa antes de registrar pagamentos.',
+  CASH_SHIFT_BLOCKED: 'Existem pendências operacionais que impedem o fechamento do caixa.',
+  IDEMPOTENCY_CONFLICT: 'Esta operação já foi enviada com dados diferentes.',
+  DUPLICATE: 'Este registro já existe.',
+  MIGRATION_NOT_READY: 'O banco de dados não está compatível com esta versão.',
+  INVALID_JSON: 'O conteúdo enviado não é um JSON válido.',
+  PAYLOAD_TOO_LARGE: 'O conteúdo enviado ultrapassa o limite permitido.',
+  UNSUPPORTED_BODY: 'O formato do conteúdo enviado não é suportado.',
+  INTERNAL: 'Não foi possível concluir a operação. Tente novamente ou chame o responsável.'
+};
+
+export function fail(code, status = 400, details) {
+  throw new AppError(code, status, MESSAGES[code] ?? MESSAGES.INVALID_INPUT, details);
+}
+
+export function asPublicError(err) {
+  if (err instanceof AppError) return { status: err.status, body: { error: err.code, message: err.message, details: err.details } };
+  if(err?.code==='ER_DUP_ENTRY')return{status:409,body:{error:'DUPLICATE',message:MESSAGES.DUPLICATE}};
+  return { status: 500, body: { error: 'INTERNAL', message: MESSAGES.INTERNAL } };
+}

@@ -1,0 +1,25 @@
+{
+  "name": "ki-sabor-backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js",
+    "check": "node scripts/check-source.js && node scripts/check-migrations.js && node scripts/check-contracts.js && node scripts/check-frontend.js && node scripts/check-ops.js",
+    "migrate": "node scripts/migrate.js",
+    "seed": "node scripts/seed.js",
+    "ready": "node scripts/readiness.js",
+    "reencrypt": "node scripts/reencrypt.js",
+    "key:requirements": "node scripts/key-requirements.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "mysql2": "^3.23.3"
+  }
+}

@@ -1,0 +1,12 @@
+.floor-site .casa-room>section{width:100%;max-width:38rem;margin-inline:auto}
+.floor-site .house-label{display:block;color:#92361e;margin-block-end:8px}
+.floor-site .entry-choices{margin-top:22px}
+.floor-site .entry-choices .house-choice{min-height:95px;padding-block:17px;text-align:left}
+.floor-site .entry-choices .choice-title small{line-height:1.45}
+.floor-site .entry-track,.floor-site .entry-visit{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:16px 0;min-height:48px;color:#144e38;font-weight:700}
+.floor-site .entry-visit{border-bottom:1px solid #cfc3b3}
+.entry-form{display:grid;gap:16px}
+.entry-form p{line-height:1.55;margin:0}
+.entry-form label{font-weight:650}
+.entry-pin{display:block;width:100%;height:60px;font-size:24px;letter-spacing:.3em;padding:10px;border:1px solid #8f8479;border-radius:5px;background:#fffdf7;margin-top:6px;color:#16382b}
+@media(max-width:440px){.floor-site .entry-choices .house-choice{gap:12px;padding-inline:0}.floor-site .entry-choices{margin-top:12px}}

@@ -1,0 +1,24 @@
+#root .pc-configurator .pizza-formats, #root .pizza-price-list {
+  padding:0; margin:0; color:var(--deep); list-style:none;
+  border-block:1px solid var(--hair); font-variant-numeric:tabular-nums;
+}
+#root .pc-configurator .pizza-formats button, #root .pizza-price-list li {
+  display:grid; grid-template-columns:18px minmax(76px,1fr) minmax(50px,1fr) auto;
+  align-items:center; width:100%; gap:10px; min-height:50px; margin:0; padding:9px 12px;
+  border:0; border-radius:0; background:none; text-align:left;
+  font:500 15px/1.25 var(--sans); color:var(--ink);
+}
+#root .pc-configurator .pizza-formats button+button, #root .pizza-price-list li+li {border-top:1px solid var(--hair)}
+#root .pc-configurator .pizza-formats button[aria-pressed=true] {background:#e4efe2; color:var(--deep)}
+#root .pc-configurator .pizza-formats button:focus-visible {outline:2px solid var(--green); outline-offset:-2px}
+#root .pizza-formats .format-radio {border:1.5px solid #737f73; border-radius:50%; width:18px; height:18px; box-sizing:border-box; background:white}
+#root .pizza-formats [aria-pressed=true] .format-radio {border:5px solid var(--deep)}
+#root .pizza-formats button span:last-of-type,#root .pizza-price-list li span {color:#4f5b50;font:500 14px/1.2 var(--sans)}
+#root .pizza-price-list {margin-block:14px}
+#root .pizza-price-list li {padding-inline:0;grid-template-columns:1fr 1fr auto;min-height:40px}
+#root .pizza-price-list li strong, #root .pizza-price-list li b, #root .pizza-formats button :is(strong,b) {font:700 15px/1.3 var(--sans); color:inherit; margin:0; white-space:nowrap}
+@media(max-width:390px){
+ #root .pc-configurator .pizza-formats button {gap:6px; padding-inline:6px; grid-template-columns:18px 1fr 1fr auto}
+ #root .pizza-price-list li strong,#root .pizza-price-list li b,#root .pizza-formats button :is(strong,b){font-size:14px}
+ #root .pizza-formats button span:last-of-type,#root .pizza-price-list li span {font-size:13px}
+}

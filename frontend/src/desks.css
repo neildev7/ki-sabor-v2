@@ -1,0 +1,100 @@
+/* Operação por posto */
+#root .pos-desk [hidden] { display:none!important }
+#root .pos-desk .caixa-main { grid-template-columns: minmax(0,1fr); gap:16px; }
+#root .pos-desk,.pos-dispatch>*,.pos-card,.rider-grid>* { min-width:0; }
+#root :is(.pos-toolbar,.pos-dialog,.pos-card,.rider,.ks-floor-tabs,.pos-tabs,.pos-calls) :is(button,input,select,a) {
+ font:inherit; font-weight:650; border-radius:4px; min-height:46px; touch-action:manipulation;
+}
+#root :is(.pos-toolbar,.pos-dialog,.pos-card,.rider,.ks-floor-tabs,.pos-tabs,.pos-calls) button {
+ padding:10px 15px; border:1px solid var(--hair); background:white; color:var(--forest); cursor:pointer;
+}
+#root :is(.pos-toolbar,.pos-dialog,.pos-card,.rider,.ks-floor-tabs,.pos-tabs,.pos-calls) button:disabled { opacity:.52;cursor:default; }
+#root :is(.pos-toolbar,.pos-dialog,.pos-card,.rider) label {
+ display:grid; gap:6px; color:var(--muted);font-size:14px;font-weight:650;min-width:0;
+}
+#root :is(.pos-toolbar,.pos-dialog,.pos-card,.rider) :is(input,select) {
+ width:100%; border:1px solid #bbc6b9; background:white; padding:9px 12px; color:var(--ink); font-size:16px; min-width:0;
+}
+#root .pos-toolbar {
+ display:flex; align-items:center; flex-wrap:wrap; gap:16px; padding:16px 20px; background:white;
+ border:1px solid var(--hair); border-radius:4px;
+}
+#root .pos-toolbar label { display:flex; align-items:center; gap:12px; white-space:nowrap; }
+#root .pos-toolbar select { min-width:182px; }
+.pos-status,.rider-meta span { display:inline-flex; align-items:center; gap:8px; padding:7px 11px;border-radius:4px; background:#f5eee0;color:#795113; font-weight:700; font-size:14px; }
+.pos-status.open,.rider-meta span { background:var(--leaf);color:var(--deep) }
+.pos-status:before { content:"";width:8px;height:8px;border-radius:50%;background:currentColor; }
+.pos-summary { margin-left:auto;color:var(--muted);font-weight:550; }
+#root .pos-tabs { display:flex; flex-wrap:wrap; gap:6px; margin:14px 0 20px; padding:0 0 10px; border-bottom:1px solid var(--hair); }
+#root .pos-tabs button { display:flex; align-items:center; justify-content:center; gap:9px; background:transparent; border-color:transparent; font-size:16px; }
+#root :is(.pos-tabs,.ks-floor-tabs) button[aria-pressed=true] { color:white; background:var(--forest); }
+.pos-tabs b,.pos-card h2 span { font:700 14px var(--sans); display:inline-grid; place-items:center; min-width:26px; height:26px; background:#f8dfaa; border-radius:4px; color:var(--ink); }
+#root :is(.pos-toolbar,.pos-dialog,.pos-card,.rider) button.pos-primary { background:var(--green);color:white;border:1px solid transparent; min-height:48px; }
+#root .pos-calls { display:flex;flex-wrap:wrap;align-items:center;gap:10px; }
+#root .pos-calls button { background:#fff2d9;color:#704417;border-color:#efd59e; }
+#root .pos-sub,#root .pos-sub :is(.dispatch-app,.kds-container,.kds-board) { margin:0; min-height:0!important; height:auto!important; padding:0!important; background:transparent!important; width:100%;overflow:visible; }
+#root .pos-sub :is(.dispatch-toolbar,.dispatch-board) { width:100%;max-width:none; margin-inline:0; padding-inline:0; }
+#root .pos-sub .dispatch-board { grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr)); }
+#root .pos-sub .dispatch-empty { grid-column:1/-1; }
+.ks-drink-time { color:var(--deep); font-weight:750; font-size:16px; margin-top:7px; }
+#root .pos-dialog { width:min(430px,94vw); padding:24px; border:0; border-radius:7px; margin:auto;color:var(--ink);background:white; }
+.pos-dialog::backdrop { background:#0423158a; }
+#root .pos-dialog form { display:grid; gap:18px; }
+.pos-dialog footer { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; }
+#root .pos-dialog small,.rider-heading small { color:var(--green); font:750 13px var(--sans);text-transform:uppercase;letter-spacing:.08em; }
+.pos-dispatch,.rider-grid { display:grid;grid-template-columns:1.12fr 1fr; align-items:start;gap:18px; }
+.pos-dispatch>p { grid-column:1/-1; }
+#root .pos-card { background:white; border-radius:4px; border:1px solid var(--hair); padding:22px; display:grid; gap:14px;overflow-wrap:anywhere; }
+.pos-card+.pos-card {margin-top:16px}
+#root :is(.pos-card,.pos-dialog) h2 { color:var(--ink); font:720 21px/1.2 var(--sans);letter-spacing:-.035em; margin:0; }
+#root .pos-card h2 span { margin-left:6px;vertical-align:middle;background:var(--leaf); }
+#root :is(.pos-card,.pos-dialog) p,.pos-quiet,.pos-nothing { font:500 15px/1.5 var(--sans); margin:0; color:var(--muted); }
+.pos-quiet { padding:28px 15px; border-radius:10px; background:var(--paper);text-align:center; }
+#root .pos-card .pos-line { display:flex;align-items:center;gap:12px;justify-content:space-between;padding:12px 0;border-top:1px solid var(--hair);text-align:left; }
+#root .pos-card button.pos-line { padding:12px; }
+#root .pos-card button.pos-line[aria-pressed=true] {background:var(--leaf);border-color:var(--green);}
+.pos-line span {flex:1;min-width:0}
+.pos-line small {display:block;font-size:14px;color:var(--muted);margin-top:4px}
+.ks-floor-tabs { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:12px 0; }
+#root .ks-floor-tabs button { font-size:14px; min-height:46px;padding:6px 2px; }
+#root .rider { color:var(--ink); font:16px var(--sans); background:var(--paper); min-height:100dvh; padding-bottom:calc(24px + env(safe-area-inset-bottom)); }
+.rider>header { background:var(--forest);color:white;display:flex;align-items:center; gap:16px;padding:14px max(5vw,calc((100vw - 1050px)/2)); }
+#root .rider .house-brand { color:var(--paper);font-size:25px; }
+#root .rider .house-brand small { color:#f5d99e; }
+.rider>header>span:not(.house-brand) { margin-left:auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+#root .rider>header button { border-color:#ffffff54; background:transparent; color:white; }
+.rider main {width:min(1050px,92%);margin:26px auto 0}
+#root .rider h1 { font:580 36px/1.15 var(--display); letter-spacing:-.04em;margin:3px 0;color:var(--forest); }
+.rider-meta {display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px;font-weight:650;}
+#root .rider-next h2 {font-size:26px;}
+#root .rider a {color:var(--green);display:flex;align-items:center;justify-content:center;text-align:center;}
+#root .rider .rider-maps {background:var(--leaf); text-decoration:none; color:var(--deep); padding:10px;}
+.rider iframe {width:100%;height:255px;border:0;border-radius:12px}
+#root .rider .rider-empty {padding:42px 22px;text-align:center;justify-items:center;gap:16px;}
+.rider-empty p {max-width:40ch}
+.rider-empty svg {color:var(--green)}
+@media (min-width:700px) {
+ #root .station-app .kds-board { grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+ #root .station-app .kds-recent-column { grid-column:1/-1; min-height:0; }
+ #root .station-app .kds-recent-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+}
+@media (min-width:700px) and (max-width:1180px){
+ #root .station-app .ks-kds-stat-strip {grid-template-columns:repeat(4,minmax(0,1fr))}
+ #root .station-app .ks-kds-stat-strip>div {padding:12px}
+ #root .station-app .kds-btn {min-height:56px;touch-action:manipulation}
+ #root .station-app .kds-coluna {min-width:0}
+}
+@media(max-width:1030px){.pos-dispatch {grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){
+ #root .pos-toolbar {display:grid;grid-template-columns:minmax(0,1fr) auto; padding:12px; gap:10px;}
+ #root .pos-toolbar label { grid-column:1/-1;display:grid;gap:3px;white-space:normal; }
+ .pos-summary {order:3;flex-basis:100%;margin-left:0;font-size:14px}
+ #root .pos-tabs {gap:4px; margin:12px 0;}
+ #root .pos-tabs button { min-height:46px;flex:1 1 auto;gap:6px;padding:8px;font-size:15px; }
+ #root .pos-card {padding:16px;gap:12px;}
+ .rider-grid {grid-template-columns:minmax(0,1fr)}
+ .rider main {margin-top:16px;}
+ .rider>header {gap:10px;font-size:14px;}
+ #root .rider h1 {font-size:30px;}
+ #root .rider .pos-primary {min-height:54px;}
+}

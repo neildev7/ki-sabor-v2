@@ -1,0 +1,4 @@
+import /etc/caddy/Caddyfile.common
+{$DEPLOY_DOMAIN} {
+  import kisabor_common
+}

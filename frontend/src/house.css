@@ -1,0 +1,178 @@
+@import '@fontsource-variable/dm-sans/wght.css';
+@import '@fontsource-variable/fraunces/wght.css';
+@import '@fontsource-variable/fraunces/wght-italic.css';
+
+@font-face {
+ font-family:"Great Vibes";
+ src:url('/fonts/great-vibes-latin-400-normal.woff2') format('woff2');
+ font-style:normal;
+ font-weight:400;
+ font-display:swap;
+}
+:root {
+ --green:#176342; --deep:#154431; --forest:#103e2d; --gold:#f2b544;
+ --paper:#fffaf0; --cream:#f4ebdd; --ink:#242820; --hair:#d9dbcf;
+ --muted:#586155; --leaf:#e4efe2; --ok:#056235; --danger:#a53322;
+ --sans:"DM Sans Variable",Arial,sans-serif;
+ --display:"Fraunces Variable",Georgia,serif;
+ --ease:cubic-bezier(.2,.72,.25,1);
+ --verde-kisabor:var(--green); --fundo-app:var(--paper); --texto-principal:var(--ink);
+ --texto-secundario:var(--muted); --ks-line:var(--hair); --ks-action:var(--green);
+}
+body { background:var(--paper); color:var(--ink); font:400 16px/1.46 var(--sans); }
+button,a,input,select,textarea { -webkit-tap-highlight-color:transparent; }
+button { cursor:pointer; }
+button:disabled { cursor:not-allowed; }
+#root :focus-visible { outline:3px solid #bd7610; outline-offset:2px; }
+#root input,#root textarea,#root select { font-family:var(--sans); }
+#root :is(button,a) { touch-action:manipulation; }
+::selection { background:#f7cf81; color:var(--forest); }
+.house-icon { width:1.33em; height:1.33em; flex:none; }
+.house-brand { display:inline-flex; align-items:center; gap:9px; color:var(--deep); white-space:nowrap; vertical-align:middle; font:400 30px/1 'Great Vibes',cursive; letter-spacing:normal; }
+.ki-signature {font:400 32px/1 'Great Vibes',cursive;letter-spacing:0;text-transform:none;-webkit-text-stroke:.016em currentColor}
+.house-brand .ki-signature {display:block;font-size:1.24em;line-height:.92;padding:.08em .08em 0 0}
+.house-brand svg { width:1.5em; height:1.42em; }
+.house-brand small { display:block; margin:4px 0 0 .26em; font:800 9px/1 var(--sans); letter-spacing:.46em; text-transform:uppercase; }
+.oven-flame { fill:#ce8108; }
+.house-label { display:flex; align-items:center; gap:10px; color:var(--green); font:780 12px/1.4 var(--sans); letter-spacing:.14em; text-transform:uppercase; }
+.house-label::before { content:""; width:26px; height:3px; background:var(--gold); }
+.house-action,.house-link { display:inline-flex; align-items:center; justify-content:center; gap:8px; border:0; font-weight:730; text-decoration:none; }
+.house-action { padding:14px 22px; border-radius:8px; background:var(--green); color:white; }
+.house-link { color:var(--deep); padding:0; font-size:14px; background:transparent; min-height:44px; }
+.house-link:hover { color:var(--green); text-decoration:underline; text-underline-offset:4px; }
+.house-action:hover:not(:disabled) { background:var(--deep); }
+.house-action:disabled,.house-choice:disabled { opacity:.6; }
+.house-error,.house-notice { background:#ffebe4; padding:12px 15px; color:var(--danger); border-left:3px solid currentColor; border-radius:5px; margin:12px 0; font-size:15px; }
+.house-notice { background:#fbefd8; color:#765006; }
+.house-check { background:repeating-conic-gradient(var(--green) 0 25%,var(--cream) 0 50%) 0 0 / 20px 20px; height:20px; }
+.oven-loading { display:grid; gap:20px; place-items:center; align-content:center; min-height:60svh; font-size:15px; color:var(--muted); }
+
+/* Fachada e placa da casa */
+.house-front { display:grid; grid-template-columns:minmax(0,1.02fr) minmax(490px,1fr); min-height:100vh; min-height:100svh; }
+.house-poster {
+ position:sticky; top:0; height:100vh; height:100svh; min-height:520px; display:flex; flex-direction:column;
+ align-items:center; background:var(--deep); color:var(--cream); overflow:hidden; isolation:isolate;
+}
+.house-poster::before { content:""; position:absolute; inset:18px; border:1px solid #f4ebdd55; pointer-events:none; z-index:-1; }
+.poster-name { text-align:center; padding:clamp(36px,6vh,90px) 0 clamp(28px,5.5vh,76px); color:var(--cream); }
+.poster-name>div,.poster-name small { display:flex; align-items:center; justify-content:center; text-transform:uppercase; font:720 clamp(11px,min(1.1vw,1.9vh),20px)/1.2 var(--sans); letter-spacing:.32em; }
+.poster-name>div { gap:.85em; }
+.sprig { color:var(--gold); width:4.5em; height:2em; }
+.sprig.reverse { transform:scaleX(-1); }
+.poster-name strong { display:block; font:italic 890 clamp(70px,min(9.15vw,15vh),166px)/1.07 var(--display); letter-spacing:-.059em; word-spacing:.05em; padding:0 .1em .09em 0; white-space:nowrap; }
+.poster-name small { font-weight:760; letter-spacing:.49em; gap:1.1em; color:#ffdb8f; }
+.poster-name small::before,.poster-name small::after { content:""; height:1px; background:currentColor; width:3em; }
+.poster-window { position:relative; width:85%; max-width:94svh; flex:1; min-height:0; border:1px solid #f4c86d; border-bottom:0; border-radius:50% 50% 0 0 / 42% 42% 0 0; }
+.poster-photo { position:absolute; inset:8px 8px 0; overflow:hidden; border-radius:inherit; background:var(--forest); }
+.poster-photo img { display:block; width:100%; height:100%; object-fit:cover; object-position:50% 53%; transform:scale(1.055); }
+.house-poster .house-check { position:absolute; bottom:0; width:100%; background-size:18px 18px; height:18px; }
+.house-seal { width:clamp(98px,min(10.8vw,17vh),160px); aspect-ratio:1; color:var(--gold); display:grid; place-items:center; transform:rotate(11deg); position:absolute; top:-1%; right:-2%; container-type:inline-size; }
+.house-seal>svg { width:100%; height:100%; position:absolute; inset:0; }
+.house-seal>span { color:var(--forest); position:relative; padding-bottom:7%; text-align:center; font:820 9.7cqw/1.4 var(--sans); text-transform:uppercase; letter-spacing:.18em; }
+.house-seal b { display:block; font:italic 780 26cqw/1.07 var(--display); letter-spacing:-.065em; }
+.house-leaf { width:100%; max-width:730px; padding:clamp(22px,4vh,60px) clamp(34px,5.4vw,95px) 22px; margin-inline:auto; display:flex; flex-direction:column; justify-content:space-between; gap:clamp(26px,5vh,75px); }
+.house-leaf header,.house-leaf footer,.house-leaf header>span { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+.house-leaf header>span { color:var(--muted); font-size:14px; gap:7px; font-weight:560; }
+.house-leaf header>span svg { color:var(--green); }
+.house-leaf footer { border-top:1px solid var(--hair); padding-top:13px; flex-wrap:wrap; color:var(--muted); font-size:14px; }
+.house-leaf h1,.house-help h2 { font:620 clamp(39px,4.4vw,68px)/1.06 var(--display); letter-spacing:-.057em; text-wrap:balance; margin:15px 0 31px; color:var(--forest); }
+.house-leaf em { color:var(--green); font-weight:650; }
+.house-choice {
+ display:flex; width:100%; align-items:center; gap:20px; text-align:left; border:0; border-top:1px solid var(--hair);
+ padding:25px 3px; background:transparent; color:var(--ink); min-height:104px;
+}
+.house-choice:last-child { border-bottom:1px solid var(--hair); }
+.choice-symbol { color:var(--green); display:grid; place-items:center; flex:none; }
+.choice-symbol svg { width:32px; height:32px; stroke-width:1.6; }
+.choice-title { flex:1; }
+.choice-title strong { display:block; font-size:22px; line-height:1.22; letter-spacing:-.035em; color:var(--deep); font-weight:760; }
+.choice-title small { display:block; color:var(--muted); font-size:16px; line-height:1.45; margin-top:5px; }
+.choice-next { flex:none; display:grid; place-items:center; width:44px; height:44px; background:var(--green); color:white; border-radius:50%; }
+.house-choice:hover:not(:disabled) .choice-next { background:var(--gold); color:var(--forest); }
+.house-choice:hover:not(:disabled) .choice-title strong { color:var(--green); }
+.house-tables { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
+.house-tables button { min-width:0; min-height:54px; border:1px solid #c4d2c4; border-radius:7px; background:white; color:var(--deep); font-size:20px; font-weight:730; font-variant-numeric:tabular-nums; }
+.house-tables button:hover:not(:disabled) { border-color:var(--deep); color:white; background:var(--green); }
+.house-help { color:var(--ink); background:var(--paper); border:0; border-radius:13px; max-width:min(445px,92vw); padding:28px; }
+.house-help::backdrop,.menu-dialog::backdrop { background:rgb(6 26 15 / .62); }
+body:has(dialog[open]) { overflow:hidden; }
+.house-help h2 { font-size:34px; margin-bottom:12px; }
+.house-help p { color:var(--muted); line-height:1.6; }
+.house-help div { display:flex; justify-content:space-between; margin-top:25px; }
+.house-form label { display:grid; gap:7px; font-size:15px; font-weight:680; }
+.house-form label+label { margin-top:18px; }
+.house-form input { width:100%; padding:14px; color:var(--ink); font-weight:480; font-size:16px; background:#fff; border:1px solid #bbcabc; border-radius:7px; }
+.house-form .house-action { width:100%; margin-top:26px; }
+.pin-secret { position:relative; margin-top:7px; }
+.pin-secret input { padding-right:56px; }
+.pin-secret button { position:absolute; right:3px; top:3px; bottom:3px; display:grid; place-items:center; border:0; background:none; color:var(--deep); width:46px; }
+
+@media (max-width:880px) {
+ .house-front { display:flex; flex-direction:column; }
+ .house-poster { position:relative; flex:none; min-height:0; height:clamp(146px,24svh,248px); flex-direction:row; }
+ .house-poster::before { inset:10px; }
+ .poster-name { width:50%; margin-left:1.4%; padding:0 0 10px; }
+ .poster-name strong { font-size:clamp(30px,9.8vw,78px); }
+ .poster-name>div,.poster-name small { font-size:clamp(8px,1.9vw,14px); }
+ .poster-name .sprig { width:3.1em; }
+ .poster-window { align-self:stretch; margin:17px -6% 0 1%; border-radius:60% 0 0 0 / 86% 0 0 0; border-right:0; }
+ .poster-photo { inset:5px 0 0 5px; }
+ .house-seal { width:clamp(58px,16vw,92px); top:auto; right:auto; left:-6%; bottom:10%; transform:rotate(-10deg); }
+ .house-poster .house-check { height:12px; background-size:12px 12px; }
+ .house-leaf { flex:1; max-width:575px; padding:12px clamp(20px,6vw,38px) 14px; gap:22px; }
+ .house-leaf h1 { font-size:clamp(36px,9.9vw,48px); margin:9px 0 21px; }
+ .house-choice { gap:14px; padding:20px 2px; min-height:90px; }
+ .choice-title strong { font-size:19px; }
+ .choice-title small { font-size:15px; }
+ .choice-next { width:37px; height:37px; }
+ .choice-symbol svg { width:27px; height:27px; }
+ .house-leaf footer { font-size:13px; padding-top:5px; border:0; gap:4px; }
+ .house-tables { gap:7px; }
+ .house-tables button { min-height:48px; }
+ .house-brand { font-size:25px; }
+}
+@media(min-width:600px) and (max-width:880px) and (min-height:900px) {
+ .house-poster { height:min(33svh,385px); }
+ .house-leaf { max-width:625px; flex:0 1 auto; gap:clamp(42px,7svh,85px); padding-block:22px; }
+ .house-leaf h1 { font-size:53px; }
+ .house-choice { padding:25px 0; gap:20px; }
+ .choice-title strong { font-size:22px; }
+ .choice-title small { font-size:16px; }
+}
+@media(max-width:880px) and (max-height:700px) {
+ .house-poster { height:130px; }
+ .house-leaf { gap:13px; padding-block:8px; }
+ .house-leaf h1 { font-size:34px; margin:8px 0 16px; }
+ .house-choice { padding:15px 0; min-height:76px; }
+ .house-form .house-action { margin-top:16px; }
+ .house-tables button { min-height:44px; }
+}
+@media(max-width:365px) {
+ .house-choice { gap:11px; }
+ .choice-symbol svg { width:22px; height:22px; }
+ .choice-title small,.house-link { font-size:14px; }
+ .house-leaf footer { font-size:12px; }
+ .choice-next { width:32px; height:32px; }
+}
+@media(min-width:881px) and (max-height:660px) {
+ .house-leaf { padding-block:12px; gap:14px; }
+ .house-choice { padding-block:18px; min-height:88px; }
+ .house-leaf h1 { font-size:41px; margin:6px 0 18px; }
+ .house-tables button { min-height:45px; }
+}
+/* A marca é a arte original fornecida pela pizzaria. */
+#root .house-brand img{display:block;width:var(--brand-size,68px);height:var(--brand-size,68px);max-width:none;object-fit:contain;border-radius:50%;background:#022b11}
+#root .house-brand{flex:none;line-height:1}
+#root .ks-brand {height:auto;min-height:110px;justify-content:center;padding-block:10px}
+#root .ks-brand .house-brand{--brand-size:96px}
+#root .casa-bar .house-brand{--brand-size:96px}
+#root footer.casa-bar .house-brand{--brand-size:74px}
+#root .oven-loading .house-brand{--brand-size:94px}
+#root .guest-slip header .house-brand,#root .menu-mast .house-brand{--brand-size:62px}
+#root .casa-entry.floor-equipe header .house-brand{--brand-size:112px}
+@media(max-width:760px){
+ #root .casa-bar .house-brand{--brand-size:75px}
+ #root .house-brand{--brand-size:54px}
+ #root .casa-entry.floor-equipe header .house-brand{--brand-size:86px}
+}
+@media(max-width:360px){#root .casa-bar .house-brand{--brand-size:62px}}

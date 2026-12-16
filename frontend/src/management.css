@@ -1,0 +1,152 @@
+/* A gerência usa o espaço da coluna principal, já descontado o menu lateral. */
+#root .ks-admin :is(.gerencia-main,.clientes-main,.ks-dashboard-page) {
+ max-width:1540px; margin-inline:auto; container:management / inline-size; min-width:0;
+}
+#root .ks-admin .ks-page-subheader { max-width:1604px; margin-inline:auto; }
+#root .ks-admin :is(.gerencia-main,.clientes-main,.ks-dashboard-page) :is(input,select,textarea) {
+ min-width:0; max-width:100%; font:500 16px/1.35 var(--sans); border-color:#bdcbbf; color:var(--ink);
+}
+#root .ks-admin :is(.gerencia-main,.clientes-main,.ks-dashboard-page) :is(button,select,input:not([type=checkbox],[type=file])) { min-height:44px; }
+#root .ks-admin :is(.gerencia-main,.clientes-main,.ks-dashboard-page) :is(h3,h4,label,small,strong,p) { overflow-wrap:anywhere; }
+#root .ks-admin .gerencia-main :is(.gerencia-card,.gerencia-product-form,.gerencia-team-form,.gerencia-size-settings)>* { min-width:0; }
+#root .ks-admin .gerencia-tabs button.active { background:var(--deep); border-color:var(--deep); }
+#root .ks-admin .gerencia-tabs { display:flex; flex-wrap:wrap; }
+#root .ks-admin .gerencia-tabs button { white-space:normal; }
+#root .ks-admin .section-chooser,.back-to-customers.house-link,.sales-days { display:none; }
+#root .ks-admin :is(.operation-fields,.team-fields) {
+ display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); align-items:start; gap:clamp(22px,3vw,56px);
+}
+#root .ks-admin .operation-fields h4 { margin:0 0 7px; font:680 15px var(--sans); }
+#root .ks-admin .operation-fields .gerencia-label { margin:0; font:680 15px var(--sans); }
+#root .ks-admin .operation-fields textarea { width:100%; min-height:144px; padding:12px; resize:vertical; margin-top:7px; }
+#root .ks-admin .gerencia-toggle { gap:16px; min-height:52px; cursor:pointer; font-size:16px; }
+#root .ks-admin .gerencia-toggle input { flex:none; width:22px; height:22px; }
+#root .ks-admin .team-fields .gerencia-team-form { margin:0; border:0; background:#f4f7f2; padding:20px; gap:16px; border-radius:9px; }
+#root .ks-admin .team-fields .gerencia-team-form label { display:grid; align-content:start; gap:6px; font-weight:650; }
+#root .ks-admin .team-fields .gerencia-team-form :is(select,input) { width:100%; }
+#root .ks-admin .team-fields .gerencia-row span { min-width:0; flex:1; }
+#root .ks-admin .gerencia-product-form { background:#f4f7f2; gap:16px; scroll-margin-top:14px; outline-offset:2px; }
+#root .ks-admin .gerencia-product-form :is(textarea,select,input:not([type=checkbox])) { background:white; }
+#root .ks-admin .gerencia-product-checks { gap:6px 18px; }
+#root .ks-admin .gerencia-product-checks label { min-height:44px; cursor:pointer; }
+#root .ks-admin .gerencia-product-checks input { width:19px; height:19px; flex:none; }
+#root .ks-admin .gerencia-card-title { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; }
+#root .ks-admin .gerencia-card-title :is(h3,p,button) { margin:0; }
+#root .ks-admin .size-disclosure { margin:16px 0; border-block:1px solid var(--hair); }
+#root .ks-admin .size-disclosure summary { padding:13px 0; color:var(--deep); font-size:15px; font-weight:680; cursor:pointer; }
+#root .ks-admin .size-disclosure .gerencia-size-settings { margin:0 0 15px; }
+#root .ks-admin .catalog-search { display:flex; align-items:end; justify-content:space-between; gap:16px; margin-bottom:14px; }
+#root .ks-admin .catalog-search .gerencia-search { width:min(100%,500px); margin:0; }
+.catalog-search>span { flex:none; color:var(--muted); font-size:14px; padding-bottom:11px; }
+.catalog-table { width:100%; border-spacing:0; border-collapse:separate; font-size:15px; text-align:left; }
+.catalog-table thead th { position:sticky; top:0; z-index:1; background:#ecf3e9; padding:12px 9px; color:var(--deep); font-size:14px; }
+.catalog-table tbody :is(th,td) { border-bottom:1px solid var(--hair); padding:10px 9px; font-weight:500; }
+.catalog-table tbody tr:hover { background:#fafbf7; }
+.catalog-table :is(th,td):nth-child(3) { text-align:right; font-variant-numeric:tabular-nums; font-weight:700; white-space:nowrap; }
+.catalog-table :is(th,td):nth-child(4) { padding-left:20px; }
+.catalog-table td:nth-child(2) { max-width:17ch; overflow-wrap:anywhere; color:var(--muted); }
+.catalog-table thead th:last-child,.catalog-table tbody td:last-child { text-align:right; width:248px; }
+.catalog-table .catalog-name { display:flex; align-items:center; gap:10px; color:var(--ink); font-weight:700; overflow-wrap:anywhere; }
+.catalog-name img { border-radius:7px; object-fit:cover; }
+.catalog-name small { display:block; font-weight:450; }
+.catalog-live,.catalog-off { display:inline-flex; align-items:center; gap:6px; color:var(--deep); font-weight:650; font-size:14px; }
+.catalog-off { color:#965210; }
+.catalog-live::before,.catalog-off::before { content:""; width:7px; height:7px; background:currentColor; border-radius:50%; }
+#root .ks-admin .catalog-table .gerencia-row-actions { display:flex; justify-content:flex-end; gap:6px; flex-wrap:nowrap; }
+#root .ks-admin .catalog-table :is(.gerencia-image-action,button) { display:flex; align-items:center; justify-content:center; border:1px solid var(--hair); background:white; color:var(--deep); font:670 14px var(--sans); padding:8px; border-radius:7px; min-height:44px; }
+#root .ks-admin .catalog-table button:first-child { background:var(--leaf); border-color:var(--leaf); }
+#root .ks-admin .catalog-table button.danger-soft { color:var(--danger); }
+#root .ks-admin .catalog-table :is(button,.gerencia-image-action):hover { border-color:currentColor; }
+#root .ks-admin .clientes-detail { scroll-margin-top:10px; }
+#root .ks-admin .clientes-main :is(.clientes-list,.clientes-detail,.clientes-search,.clientes-search>div,.clientes-item) { min-width:0; overflow-wrap:anywhere; }
+#root .ks-admin .clientes-main .clientes-list { max-height:73dvh; overflow:auto; }
+#root .ks-admin .clientes-item[aria-pressed=true] { background:var(--leaf); color:var(--deep); }
+#root .ks-admin .ks-period-controls label { display:flex; align-items:center; gap:6px; min-width:0; }
+#root .ks-admin .ks-dashboard-page :is(.ks-report-head,.ks-chart-footer,.ks-section-title) { flex-wrap:wrap; gap:8px; }
+#root .ks-admin .ks-dashboard-page .ks-kpi { display:flex; flex-direction:column; gap:8px; }
+#root .ks-admin .ks-dashboard-page .ks-kpi>* { margin:0; }
+#root .ks-admin .ks-dashboard-page .ks-kpi-top { align-items:flex-start; }
+#root .ks-admin .ks-dashboard-page .ks-kpi small { margin-top:auto; }
+#root .ks-admin .ks-dashboard-page .ks-chart-footer { font-size:14px; }
+@container management (min-width:1080px) {
+ #root .ks-admin .ks-analytics-grid { grid-template-columns:minmax(0,1.55fr) minmax(0,1fr); }
+ #root .ks-admin .gerencia-product-form { grid-template-columns:repeat(6,minmax(0,1fr)); }
+ #root .ks-admin .gerencia-product-form>label { grid-column:span 2; }
+ #root .ks-admin .gerencia-product-form>label:nth-of-type(4),#root .ks-admin .gerencia-product-form>label:nth-of-type(5) { grid-column:span 3; }
+}
+@container management (max-width:910px) {
+ #root .ks-admin .team-fields .gerencia-team-form { grid-template-columns:minmax(0,1fr); }
+ #root .ks-admin :is(.team-fields,.operation-fields) { gap:18px; }
+ #root .ks-admin .gerencia-main .gerencia-tabs button { padding-inline:9px; font-size:14px; }
+ #root .ks-admin .gerencia-main .gerencia-tabs button svg { display:none; }
+ #root .ks-admin .ks-dashboard-page :is(.ks-analytics-grid,.ks-operation-grid) { grid-template-columns:minmax(0,1fr); }
+}
+@container management (max-width:790px) {
+ #root .ks-admin .gerencia-main .gerencia-tabs { display:none; }
+ #root .ks-admin .gerencia-main .section-chooser {
+   display:flex; align-items:center; gap:12px; font-weight:690; color:var(--deep); padding:12px 0;
+ }
+ #root .ks-admin .section-chooser select { flex:1; background:white; color:var(--deep); font-weight:700; padding:8px; border:1px solid var(--hair); border-radius:7px; }
+ #root .ks-admin .catalog-table,#root .ks-admin .catalog-table tbody { display:block; }
+ .catalog-table thead { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+ .catalog-table tbody tr { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:6px 10px; padding:15px 0; border-top:1px solid var(--hair); }
+ .catalog-table tbody tr>:is(th,td) { display:block; padding:0; border:0; font-size:14px; }
+ .catalog-table tbody tr th { grid-column:1/-1; font-size:17px; }
+ .catalog-table tbody tr td:nth-child(2) { max-width:none; }
+ .catalog-table tbody tr td:nth-child(3) { font-size:16px; }
+ .catalog-table tbody tr td:nth-child(4) { grid-column:1/-1; padding-left:0; }
+ .catalog-table tbody tr td:last-child { grid-column:1/-1; width:100%; margin-top:5px; }
+ #root .ks-admin .catalog-table :is(button,.gerencia-image-action) { flex:1; }
+ #root .ks-admin .gerencia-main :is(.team-fields,.operation-fields) { grid-template-columns:minmax(0,1fr); }
+ #root .ks-admin .clientes-main .clientes-layout { grid-template-columns:minmax(0,1fr); }
+ #root .ks-admin .clientes-main .clientes-list { max-height:44dvh; }
+}
+@media(max-width:900px) {
+ #root .ks-admin .back-to-customers.house-link { display:inline-flex; margin-bottom:8px; }
+ #root .ks-admin .ks-logout { width:44px; height:44px; }
+}
+@container management (max-width:580px) {
+ #root .ks-admin .gerencia-main .gerencia-overview-stats { margin-bottom:0; }
+ #root .ks-admin .gerencia-main .gerencia-overview-stats>div { padding:10px 11px; min-height:0; display:flex; flex-direction:column; justify-content:space-between; gap:4px; }
+ #root .ks-admin .gerencia-main .gerencia-overview-stats small { display:none; }
+ #root .ks-admin .gerencia-main .gerencia-overview-stats strong { margin:0; font-size:24px; line-height:1.17; }
+ #root .ks-admin .gerencia-main .gerencia-heading { margin-bottom:12px; gap:6px; }
+ #root .ks-admin .gerencia-main .gerencia-heading>span { font-size:15px; letter-spacing:0; text-transform:none; }
+ #root .ks-admin .gerencia-main .gerencia-heading button { padding-inline:8px; }
+ #root .ks-admin .gerencia-main .gerencia-card-title { align-items:stretch; }
+ #root .ks-admin .gerencia-main .gerencia-card-title>button { flex:auto; }
+ #root .ks-admin .gerencia-main .gerencia-card { padding:15px; }
+ #root .ks-admin .gerencia-main :is(.gerencia-product-form,.gerencia-team-form,.gerencia-size-settings) { padding:12px; grid-template-columns:minmax(0,1fr); }
+ #root .ks-admin .catalog-search { flex-direction:column; align-items:stretch; gap:6px; }
+ .catalog-search>span { padding:0; }
+ #root .ks-admin .ks-dashboard-page .ks-sales-chart { display:none; }
+ .sales-days { display:grid; gap:10px; padding:16px 0; }
+ .sales-days>div { display:grid; grid-template-columns:auto 1fr auto; gap:10px; align-items:center; font-size:14px; }
+ .sales-days svg { border-radius:4px; }
+ #root .ks-admin .ks-dashboard-page .ks-period-controls { display:grid; width:100%; grid-template-columns:minmax(0,1fr); }
+ #root .ks-admin .ks-dashboard-page .ks-period-controls label { justify-content:space-between; }
+ #root .ks-admin .ks-dashboard-page .ks-period-controls :is(select,input) { width:100%; flex:1; }
+ #root .ks-admin .clientes-main :is(.clientes-detail-header,.clientes-order,.clientes-search>div,.clientes-actions) { flex-wrap:wrap; gap:9px; }
+ #root .ks-admin .clientes-main .clientes-fields { grid-template-columns:minmax(0,1fr); }
+ #root .ks-admin .clientes-main .clientes-search input { flex:1 1 140px; }
+}
+@container management (max-width:350px) {
+ #root .ks-admin .gerencia-main .section-chooser { display:grid; grid-template-columns:minmax(0,1fr); gap:4px; }
+ #root .ks-admin .gerencia-main .gerencia-card { padding:12px; }
+ #root .ks-admin .catalog-table :is(button,.gerencia-image-action) { padding:7px 4px; font-size:13px; }
+}
+#root .ks-admin .gerencia-product-form .gerencia-form-actions { scroll-margin-top:10px; }
+#root .ks-admin .gerencia-product-form :is(input,select,textarea) { scroll-margin-block:30px; }
+#root .ks-admin .gerencia-main .gerencia-alert { scroll-margin-top:18px; overflow-wrap:anywhere; }
+@container management (min-width:791px) {
+ #root .ks-admin .catalog-table tbody :is(th,td) { padding-block:6px; }
+}
+@container management (max-width:350px) {
+ #root .ks-admin .gerencia-main .gerencia-heading>span { font-size:14px; }
+ #root .ks-admin .gerencia-main .gerencia-heading button { font-size:13px; gap:5px; }
+}
+#root .ks-admin .gerencia-main .gerencia-overview-stats {border-radius:0;border-inline:none;border-block:1px solid var(--hair)}
+#root .ks-admin .gerencia-main .gerencia-overview-stats>div {min-height:auto;padding:12px;border-radius:0}
+#root .ks-admin .gerencia-main .gerencia-overview-stats strong {margin:4px 0 0}
+#root .ks-admin .gerencia-main .gerencia-heading span {letter-spacing:normal;text-transform:none}
+#root .ks-admin .gerencia-tabs {border-radius:3px;box-shadow:none}

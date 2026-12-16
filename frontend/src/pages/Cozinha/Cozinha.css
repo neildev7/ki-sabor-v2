@@ -1,0 +1,255 @@
+/* --- FUNDO E CABEÇALHO --- */
+.kds-container {
+    width: 100vw;
+    height: 100vh;
+    background-color: #0f172a; /* Azul muito escuro, quase preto */
+    color: #e2e8f0;
+    display: flex;
+    flex-direction: column;
+    font-family: 'Poppins', sans-serif;
+    overflow: hidden; /* Não tem scroll na página toda, só nas colunas */
+}
+
+.kds-header {
+    background-color: #1e293b;
+    padding: 1rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #334155;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+    z-index: 10;
+}
+
+.kds-controles {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.btn-visao {
+    background: #3b82f6;
+    color: white;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: background 0.2s;
+}
+
+.btn-visao.modo-consolidado {
+    background: #8b5cf6;
+}
+
+.kds-relogio {
+    font-size: 1.8rem;
+    font-weight: 800;
+    color: #10b981;
+    font-family: monospace;
+    letter-spacing: 2px;
+    background: #0f172a;
+    padding: 5px 15px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+}
+
+/* --- KANBAN BOARD --- */
+.kds-board {
+    display: flex;
+    flex: 1;
+    padding: 1rem;
+    gap: 1rem;
+    height: calc(100vh - 80px);
+    box-sizing: border-box;
+}
+
+.kds-coluna {
+    flex: 1;
+    background-color: #1e293b;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid #334155;
+}
+
+.kds-coluna-header {
+    background: #334155;
+    padding: 1rem;
+    font-size: 1.2rem;
+    font-weight: 800;
+    text-align: center;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    display: flex;
+    justify-content: space-between;
+}
+
+.badge-count {
+    background: #0f172a;
+    padding: 2px 10px;
+    border-radius: 12px;
+    font-size: 1rem;
+}
+
+.kds-lista {
+    padding: 1rem;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+/* --- CARDS DE PEDIDO (SLA COLORS) --- */
+.kds-card {
+    background-color: #f8fafc;
+    color: #0f172a;
+    border-radius: 12px;
+    padding: 1rem;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+    border-top: 8px solid #cbd5e1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Regras de Cores de Tempo (SLA) */
+.kds-card.sla-ok { border-top-color: #10b981; } /* Verde - Até 15 min */
+.kds-card.sla-atencao { border-top-color: #f59e0b; background-color: #fffbeb; } /* Amarelo - 15 a 25 min */
+.kds-card.sla-atrasado { 
+    border-top-color: #ef4444; 
+    background-color: #fef2f2;
+    animation: piscarCard 2s infinite; 
+} /* Vermelho - Passou de 25 */
+
+@keyframes piscarCard {
+    0%, 100% { border-color: #ef4444; }
+    50% { border-color: #991b1b; }
+}
+
+.card-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px dashed #cbd5e1;
+    padding-bottom: 0.8rem;
+    margin-bottom: 0.8rem;
+}
+
+.kds-mesa {
+    font-size: 1.8rem;
+    font-weight: 900;
+}
+
+.kds-tempo {
+    font-size: 1.5rem;
+    font-weight: bold;
+    font-family: monospace;
+}
+.kds-tempo.atrasado { color: #ef4444; }
+
+.kds-item {
+    margin-bottom: 1rem;
+}
+
+.kds-tamanho {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: #475569;
+    text-transform: uppercase;
+}
+
+.kds-sabor {
+    font-size: 1.4rem;
+    font-weight: 900;
+    line-height: 1.2;
+    margin: 4px 0;
+}
+
+.kds-obs {
+    background: #fef08a;
+    color: #854d0e;
+    padding: 8px;
+    border-radius: 8px;
+    font-weight: bold;
+    font-size: 1rem;
+    border: 1px solid #fde047;
+}
+
+.kds-btn {
+    margin-top: auto;
+    padding: 1.2rem;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.2rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: transform 0.1s;
+}
+
+.kds-btn:active { transform: scale(0.98); }
+.btn-iniciar { background: #3b82f6; color: white; }
+.btn-finalizar { background: #10b981; color: white; }
+
+/* --- VISÃO CONSOLIDADA (A INOVAÇÃO) --- */
+.visao-consolidada {
+    background: #1e293b;
+    margin: 1rem;
+    border-radius: 16px;
+    padding: 2rem;
+    flex: 1;
+    overflow-y: auto;
+}
+
+.titulo-consolidado {
+    font-size: 2rem;
+    color: #38bdf8;
+    margin: 0 0 2rem 0;
+    border-bottom: 2px solid #334155;
+    padding-bottom: 1rem;
+}
+
+.grid-consolidada {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    gap: 1.5rem;
+}
+
+.item-consolidado {
+    background: #334155;
+    padding: 1.5rem;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-left: 6px solid #38bdf8;
+}
+
+.item-consolidado span {
+    font-size: 1.4rem;
+    font-weight: bold;
+}
+
+.qtd-consolidada {
+    background: #38bdf8;
+    color: #0f172a;
+    width: 45px;
+    height: 45px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-size: 1.5rem;
+    font-weight: 900;
+}.kds-centralizado { align-items: center; justify-content: center; font-size: 1.4rem; color: #cbd5e1; }
+.kds-titulo-principal { margin: 0; color: #38bdf8; font-size: 1.6rem; }.kds-subtitulo { color: #94a3b8; font-size: .88rem; }
+.kds-station-switch { display: flex; background: #0f172a; border: 1px solid #334155; border-radius: 9px; padding: 3px; }.kds-station-switch button { border: 0; background: transparent; color: #94a3b8; padding: 8px 10px; border-radius: 7px; font-weight: 700; }.kds-station-switch button.ativo { background: #334155; color: #fff; }
+.coluna-novos { color: #60a5fa; }.coluna-preparo { color: #fbbf24; }
+.kds-vazio { text-align: center; color: #64748b; margin: 2rem 0; }.kds-dependencia { padding: 12px; border-radius: 8px; background: #e2e8f0; color: #475569; font-weight: 700; text-align: center; }
+.kds-erro { background: #7f1d1d; color: #fff; padding: 10px 18px; text-align: center; }
+@media(max-width:900px){.kds-header{padding: .8rem 1rem;align-items:flex-start;gap:10px}.kds-controles{flex-wrap:wrap;justify-content:flex-end}.kds-board{flex-direction:column;overflow-y:auto}.kds-coluna{min-height:420px;overflow:visible}.kds-relogio{font-size:1.2rem}.kds-container{height:auto;min-height:100vh;overflow:visible}}

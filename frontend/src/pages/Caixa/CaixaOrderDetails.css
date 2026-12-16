@@ -1,0 +1,6 @@
+.order-detailed{flex-wrap:wrap;gap:8px}
+.order-detailed .drawer-order-actions{width:100%;margin-top:0}
+.order-service-items{width:100%;display:grid;gap:5px;list-style:none;margin:0;padding:9px 10px;background:#f8fafc;border-left:3px solid #cbd5e1}
+.order-service-items li{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:.79rem;color:#334155}
+.order-service-items small{color:#64748b;white-space:nowrap}
+@media(max-width:700px){.order-service-items li{align-items:flex-start;flex-direction:column;gap:2px}}

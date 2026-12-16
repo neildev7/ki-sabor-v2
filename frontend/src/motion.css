@@ -1,0 +1,20 @@
+/* As transições ficam desativadas por padrão para quem reduz o movimento. */
+@media screen and (prefers-reduced-motion:no-preference) {
+ @keyframes ks-arrive { from { opacity:0; transform:translateY(9px); } to { opacity:1; transform:translateY(0); } }
+ @keyframes ks-panel { from { transform:translateX(26px); opacity:.5; } }
+ .drawer-overlay[open] .drawer-painel { animation:ks-panel .22s var(--ease); }
+ @keyframes ks-dissolve { from { opacity:.32; } to { opacity:1; } }
+ @keyframes ks-flame { from { opacity:.5; scale:.82; } to { opacity:1; scale:1; } }
+ @keyframes ks-new { from { background-color:#f6d792; } }
+ @keyframes ks-mark { from { opacity:0; scale:.78; } to { opacity:1; scale:1; } }
+ .house-help,.menu-dialog,.table-print,.menu-dock,.arrival-strip { animation:ks-arrive .24s var(--ease); }
+ .menu-dialog::backdrop,.house-help::backdrop,.table-print::backdrop { animation:ks-dissolve .17s; }
+ .cart-count,.feedback-ok,.dispatch-check::after { animation:ks-mark .22s var(--ease); }
+ .service-scroll tr.can-serve { animation:ks-new .8s ease-out; }
+ .house-error,.house-notice,.caixa-sucesso,.waiter-message,.dispatch-message,.ks-menu-details-call,.item-added { animation:ks-arrive .2s var(--ease); }
+ .oven-loading .oven-flame { transform-box:fill-box; transform-origin:center bottom; animation:ks-flame .72s alternate infinite ease-in-out; }
+ #root :is(button,a) { transition:background-color .16s,color .16s,border-color .16s,box-shadow .16s; }
+}
+@media (prefers-reduced-motion:reduce) {
+ #root *,#root *::before,#root *::after { animation:none!important; transition:none!important; scroll-behavior:auto!important; }
+}

@@ -1,0 +1,8 @@
+.waiter-table-state.new-qr{color:#9a3412}
+.waiter-table.new-qr{border-color:#f0b54a;background:#fff9eb}
+.waiter-order-row{flex-wrap:wrap}
+.waiter-order-origin{font-size:9px;color:#9a5a20}
+.waiter-order-items{width:100%;display:grid;gap:5px;list-style:none;margin:0;padding:9px 10px;background:#f8faf7;border-left:3px solid #d4ddcf}
+.waiter-order-items li{display:flex;justify-content:space-between;gap:10px;font-size:10px}
+.waiter-order-items small{color:#6c756b;white-space:nowrap}
+@media(max-width:430px){.waiter-order-items li{align-items:flex-start;flex-direction:column;gap:2px}}

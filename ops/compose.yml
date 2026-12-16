@@ -1,0 +1,161 @@
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ki_sabor
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    command: ["mysqld","--character-set-server=utf8mb4","--collation-server=utf8mb4_0900_ai_ci"]
+    volumes: ["mysql_data:/var/lib/mysql"]
+    healthcheck: {test: ["CMD-SHELL",'MYSQL_PWD="$${MYSQL_ROOT_PASSWORD}" mysql -h 127.0.0.1 -uroot -e "SELECT 1" >/dev/null'], interval: 10s, timeout: 5s, retries: 20}
+    networks: [internal]
+  db-prepare:
+    profiles: ["admin"]
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_APP_PASSWORD: ${MYSQL_APP_PASSWORD}
+      MYSQL_MIGRATOR_PASSWORD: ${MYSQL_MIGRATOR_PASSWORD}
+    volumes: ["./db-prepare.sh:/ops/db-prepare.sh:ro"]
+    entrypoint: ["/bin/sh","/ops/db-prepare.sh"]
+    depends_on: {mysql: {condition: service_healthy}}
+    networks: [internal]
+  migrate:
+    profiles: ["admin"]
+    build: {context: .., dockerfile: ops/Dockerfile.backend}
+    environment:
+      NODE_ENV: production
+      DEPLOY_DOMAIN: ${DEPLOY_DOMAIN}
+      APP_ORIGIN: ${APP_ORIGIN}
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ki_sabor
+      DB_USER: ki_sabor_migrator
+      DB_PASSWORD: ${MYSQL_MIGRATOR_PASSWORD}
+      SESSION_SECRET: ${SESSION_SECRET}
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY}
+      DATA_ENCRYPTION_KEY_PREVIOUS: ${DATA_ENCRYPTION_KEY_PREVIOUS:-}
+      TRUST_PROXY: 1
+    command: ["node","scripts/migrate.js"]
+    depends_on: {mysql: {condition: service_healthy}}
+    networks: [internal]
+  db-restrict:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes: ["./db-restrict.sh:/ops/db-restrict.sh:ro"]
+    entrypoint: ["/bin/sh","/ops/db-restrict.sh"]
+    depends_on: {mysql: {condition: service_healthy}}
+    networks: [internal]
+  seed:
+    profiles: ["admin"]
+    build: {context: .., dockerfile: ops/Dockerfile.backend}
+    environment:
+      NODE_ENV: production
+      DEPLOY_DOMAIN: ${DEPLOY_DOMAIN}
+      APP_ORIGIN: ${APP_ORIGIN}
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ki_sabor
+      DB_USER: ki_sabor_app
+      DB_PASSWORD: ${MYSQL_APP_PASSWORD}
+      SESSION_SECRET: ${SESSION_SECRET}
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY}
+      DATA_ENCRYPTION_KEY_PREVIOUS: ${DATA_ENCRYPTION_KEY_PREVIOUS:-}
+      INITIAL_MANAGER_CODE: ${INITIAL_MANAGER_CODE:-}
+      INITIAL_MANAGER_PIN: ${INITIAL_MANAGER_PIN:-}
+      INITIAL_MANAGER_NAME: ${INITIAL_MANAGER_NAME:-Gerente}
+      INITIAL_WAITER_CODE: ${INITIAL_WAITER_CODE:-}
+      INITIAL_WAITER_PIN: ${INITIAL_WAITER_PIN:-}
+      INITIAL_WAITER_NAME: ${INITIAL_WAITER_NAME:-Garçom}
+      INITIAL_CASHIER_CODE: ${INITIAL_CASHIER_CODE:-}
+      INITIAL_CASHIER_PIN: ${INITIAL_CASHIER_PIN:-}
+      INITIAL_CASHIER_NAME: ${INITIAL_CASHIER_NAME:-Caixa}
+      INITIAL_KITCHEN_CODE: ${INITIAL_KITCHEN_CODE:-}
+      INITIAL_KITCHEN_PIN: ${INITIAL_KITCHEN_PIN:-}
+      INITIAL_KITCHEN_NAME: ${INITIAL_KITCHEN_NAME:-Cozinha}
+      INITIAL_PIZZAIOLO_CODE: ${INITIAL_PIZZAIOLO_CODE:-}
+      INITIAL_PIZZAIOLO_PIN: ${INITIAL_PIZZAIOLO_PIN:-}
+      INITIAL_PIZZAIOLO_NAME: ${INITIAL_PIZZAIOLO_NAME:-Pizzaiolo}
+      INITIAL_BAR_CODE: ${INITIAL_BAR_CODE:-}
+      INITIAL_BAR_PIN: ${INITIAL_BAR_PIN:-}
+      INITIAL_BAR_NAME: ${INITIAL_BAR_NAME:-Bar}
+      INITIAL_EXPEDITION_CODE: ${INITIAL_EXPEDITION_CODE:-}
+      INITIAL_EXPEDITION_PIN: ${INITIAL_EXPEDITION_PIN:-}
+      INITIAL_EXPEDITION_NAME: ${INITIAL_EXPEDITION_NAME:-Expedição}
+      INITIAL_COURIER_CODE: ${INITIAL_COURIER_CODE:-}
+      INITIAL_COURIER_PIN: ${INITIAL_COURIER_PIN:-}
+      INITIAL_COURIER_NAME: ${INITIAL_COURIER_NAME:-Motoboy}
+      SYNC_PHOTO_MENU: ${SYNC_PHOTO_MENU:-0}
+      DEMO_OPERATION_READY: ${DEMO_OPERATION_READY:-0}
+      TRUST_PROXY: 1
+    command: ["node","scripts/seed.js"]
+    depends_on: {mysql: {condition: service_healthy}}
+    networks: [internal]
+  backend:
+    build: {context: .., dockerfile: ops/Dockerfile.backend}
+    restart: unless-stopped
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    pids_limit: 160
+    tmpfs: ["/tmp:size=64m,noexec,nosuid,nodev"]
+    environment:
+      NODE_ENV: production
+      DEPLOY_DOMAIN: ${DEPLOY_DOMAIN}
+      APP_ORIGIN: ${APP_ORIGIN}
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ki_sabor
+      DB_USER: ki_sabor_app
+      DB_PASSWORD: ${MYSQL_APP_PASSWORD}
+      SESSION_SECRET: ${SESSION_SECRET}
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY}
+      DATA_ENCRYPTION_KEY_PREVIOUS: ${DATA_ENCRYPTION_KEY_PREVIOUS:-}
+      GOOGLE_ROUTES_API_KEY: ${GOOGLE_ROUTES_API_KEY:-}
+      PRIVACY_CONTACT: ${PRIVACY_CONTACT:-}
+      UPLOAD_DIR: /data/uploads
+      TRUST_PROXY: 1
+    volumes: ["uploads_data:/data/uploads"]
+    depends_on: {mysql: {condition: service_healthy}, db-restrict: {condition: service_completed_successfully}}
+    healthcheck: {test: ["CMD","node","-e","fetch('http://127.0.0.1:3000/api/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"], interval: 15s, timeout: 5s, retries: 12}
+    networks: [internal, edge]
+  maintenance:
+    build: {context: .., dockerfile: ops/Dockerfile.backend}
+    restart: unless-stopped
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    pids_limit: 160
+    tmpfs: ["/tmp:size=64m,noexec,nosuid,nodev"]
+    environment:
+      NODE_ENV: production
+      DEPLOY_DOMAIN: ${DEPLOY_DOMAIN}
+      APP_ORIGIN: ${APP_ORIGIN}
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_NAME: ki_sabor
+      DB_USER: ki_sabor_app
+      DB_PASSWORD: ${MYSQL_APP_PASSWORD}
+      SESSION_SECRET: ${SESSION_SECRET}
+      DATA_ENCRYPTION_KEY: ${DATA_ENCRYPTION_KEY}
+      DATA_ENCRYPTION_KEY_PREVIOUS: ${DATA_ENCRYPTION_KEY_PREVIOUS:-}
+      UPLOAD_DIR: /data/uploads
+      TRUST_PROXY: 1
+    volumes: ["uploads_data:/data/uploads"]
+    command: ["sh","-lc","while true; do node scripts/maintenance.js; sleep 86400; done"]
+    depends_on: {mysql: {condition: service_healthy}, db-restrict: {condition: service_completed_successfully}}
+    networks: [internal]
+  caddy:
+    build: {context: .., dockerfile: ops/Dockerfile.caddy}
+    restart: unless-stopped
+    command: ["caddy","run","--config","/etc/caddy/${CADDY_CONFIG:-Caddyfile}","--adapter","caddyfile"]
+    environment:
+      DEPLOY_DOMAIN: ${DEPLOY_DOMAIN}
+    ports: ["${HTTP_PORT:-80}:80","${HTTPS_PORT:-443}:443"]
+    volumes: ["uploads_data:/uploads:ro","caddy_data:/data","caddy_config:/config"]
+    depends_on: {backend: {condition: service_healthy}}
+    security_opt: ["no-new-privileges:true"]
+    networks: [edge]
+networks: {internal: {driver: bridge}, edge: {driver: bridge}}
+volumes: {mysql_data: {}, uploads_data: {}, caddy_data: {}, caddy_config: {}}

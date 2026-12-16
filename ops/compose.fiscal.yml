@@ -1,0 +1,16 @@
+# Opcional. Usar com compose.yml somente no servidor configurado para o emissor.
+services:
+  backend:
+    environment:
+      NFCE_MODE: ${NFCE_MODE:-off}
+      NFCE_FOCUS_TOKEN: ${NFCE_FOCUS_TOKEN:-}
+      NFCE_PROFILE_PATH: /run/config/ki-fiscal.json
+      NFCE_GO_LIVE_CNPJ: ${NFCE_GO_LIVE_CNPJ:-}
+      DEMO_OPERATION_READY: ${DEMO_OPERATION_READY:-0}
+    volumes:
+      - type: bind
+        source: ${NFCE_PROFILE_HOST_PATH:?Informe o arquivo fiscal externo}
+        target: /run/config/ki-fiscal.json
+        read_only: true
+        bind:
+          create_host_path: false

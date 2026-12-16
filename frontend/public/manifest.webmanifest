@@ -1,0 +1,31 @@
+{
+  "name": "Pizzaria Ki-Sabor Chiquinho",
+  "short_name": "Ki-Sabor",
+  "description": "Atendimento e produção da Ki Sabor em Lorena, SP",
+  "lang": "pt-BR",
+  "start_url": "/login",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#faf9f5",
+  "theme_color": "#064d2c",
+  "icons": [
+    {
+      "src": "/ki-sabor-chiquinho.jpg",
+      "sizes": "1254x1254",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "/chiquinho-192.svg",
+      "type": "image/svg+xml",
+      "sizes": "192x192",
+      "purpose": "any"
+    },
+    {
+      "src": "/chiquinho-512.svg",
+      "type": "image/svg+xml",
+      "sizes": "512x512",
+      "purpose": "any"
+    }
+  ]
+}

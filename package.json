@@ -1,0 +1,16 @@
+{
+  "name": "ki-sabor",
+  "private": true,
+  "version": "9.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "demo": "node scripts/demo.mjs",
+    "demo:rota": "node scripts/demo-route.mjs",
+    "dev:down": "node scripts/dev-down.mjs",
+    "demo:down": "node scripts/demo-down.mjs",
+    "dev:reset-db": "node scripts/dev-reset-db.mjs",
+    "test:service": "node scripts/check-service.mjs",
+    "test": "npm --prefix backend test && node --test frontend/test/*.test.js && npm --prefix backend run check && npm --prefix frontend run build"
+  }
+}

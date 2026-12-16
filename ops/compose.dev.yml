@@ -1,0 +1,11 @@
+services:
+  mysql:
+    ports:
+      - "127.0.0.1:${DEV_MYSQL_PORT:-3307}:3306"
+  migrate:
+    volumes:
+      - "../backend/migrations:/app/migrations:ro"
+      - "../backend/scripts/migrate.js:/app/scripts/migrate.js:ro"
+  seed:
+    volumes:
+      - "../backend/scripts/seed.js:/app/scripts/seed.js:ro"

@@ -1,0 +1,15 @@
+.site-details{padding:20px 0 14px;border-top:1px solid #d6cdbd;display:grid;gap:12px;color:#204537}
+.site-details h2{font:700 1.45rem/1.15 Fraunces,Georgia,serif;margin:0}
+.site-details p{line-height:1.5;margin:0}
+.site-details fieldset,.site-details label{border:0;padding:0;display:grid;gap:7px;margin:0;min-width:0}
+.site-details fieldset{gap:16px}
+.site-details label{font-size:14px;font-weight:650}
+.site-details :is(input,select){width:100%;min-width:0;min-height:47px;padding:9px 12px;font-weight:400;line-height:1.4;font-family:inherit;font-size:16px;color:#203b30;background:#fffefa;border:1px solid #9f9a8d;border-radius:5px}
+.site-details :focus-visible{outline:3px solid #9d4927;outline-offset:2px}
+.site-address{display:grid;grid-template-columns:3fr 2fr;gap:12px}
+.site-destination,.site-sample{padding:12px 14px;background:#e4ebde;border-left:3px solid #246243}
+.site-details .site-sample{background:#fbedd8;border-color:#a34728;color:#71351f;font-size:14px}
+.guest-slip.site-checkout main.lista-carrinho{padding-bottom:48px;overflow:visible}
+.guest-slip.site-checkout .rodape-finalizar{position:static;transform:none;width:100%;margin-top:0}
+.site-checkout .review-actions .house-action{padding-inline:12px}
+@media(max-width:400px){.site-checkout .review-actions{gap:8px}.site-checkout .review-actions .house-action{font-size:14px}.site-checkout .review-more{font-size:13px}}

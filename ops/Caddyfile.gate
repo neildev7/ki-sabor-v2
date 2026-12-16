@@ -1,0 +1,5 @@
+import /etc/caddy/Caddyfile.common
+https://gate.kisabor.test {
+  tls internal
+  import kisabor_common
+}

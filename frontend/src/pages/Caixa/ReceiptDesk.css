@@ -1,0 +1,29 @@
+#root .pos-desk .caixa-sucesso{flex-wrap:wrap;align-items:center}
+#root .pos-desk .last-receipt{font:700 15px/1.3 var(--sans);text-decoration:underline;min-height:40px}
+.receipt-desk{display:grid;grid-template-columns:minmax(270px, .85fr) minmax(320px,1.15fr);gap:clamp(20px,3vw,50px);padding:10px 0 28px;color:var(--ink);font-variant-numeric:tabular-nums}
+.receipt-desk>*{min-width:0}
+#root .receipt-desk :is(h2,h3){font:680 22px/1.25 var(--display);color:var(--deep);margin:0}
+.receipt-desk header,.receipt-controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.receipt-desk header{justify-content:space-between}
+#root .receipt-desk :is(select,button,a){border-radius:4px;background:var(--paper);border:1px solid #9cad9d;color:var(--deep);font:650 15px/1.3 var(--sans);min-height:44px;cursor:pointer;padding:10px 12px}
+#root .receipt-desk button.primary{background:var(--deep);color:#fff}
+.receipt-desk label{display:grid;font-size:14px;font-weight:650;gap:4px;min-width:0}
+.receipt-desk .receipt-controls{margin-top:14px}
+.receipt-scroll{margin-top:12px;max-height:60dvh;overflow:auto}
+#root .receipt-scroll button{display:grid;grid-template-columns:1fr auto;gap:4px 10px;width:100%;border:0;border-block-end:1px solid var(--hair);border-radius:0;text-align:left;padding:14px;background:none}
+#root .receipt-scroll button[aria-pressed=true]{background:#dfeee1;box-shadow:inset 3px 0 var(--deep)}
+.receipt-scroll small{grid-column:1/-1;font-weight:450;font-size:14px}
+.receipt-fiscal{border-top:3px double var(--deep);margin-top:20px;padding-top:14px;overflow-wrap:anywhere;font-size:15px}
+.receipt-fiscal>strong,.receipt-fiscal small{display:block;margin-top:8px}
+.receipt-fiscal p{margin:6px 0;line-height:1.42}
+.ticket-preview{font:clamp(9px,1.96cqw,14px)/1.45 Consolas,'Courier New',monospace;background:white;color:#202620;white-space:pre;padding:16px;margin:14px 0 0;border:1px solid var(--hair);overflow:auto;max-height:48vh}
+.thermal-slip{display:none}
+@container desk (max-width:800px){.receipt-desk{grid-template-columns:minmax(0,1fr)}.receipt-scroll{max-height:220px}.receipt-detail{scroll-margin-top:75px}}
+@container desk (max-width:480px){.ticket-preview{padding:8px 4px;font-size:clamp(9px,3.6cqw,14px)}.receipt-controls button{width:100%}#root .receipt-desk select{font-size:14px;padding-inline:6px}}
+@page kiReceipt{margin:0}
+@media print{
+ body:has(.thermal-slip)>:not(.thermal-slip){display:none!important}
+ html:has(.thermal-slip),body:has(.thermal-slip){background:white!important;padding:0!important;margin:0!important;overflow:visible!important;height:auto!important}
+ body>.thermal-slip{display:block!important;page:kiReceipt;font:7.6pt/1.3 'Courier New',monospace;white-space:pre;color:black;margin:0 auto;width:72mm;overflow:visible;padding:2mm 0 5mm}
+ body>.roll-58{width:48mm;font-size:7pt}
+}

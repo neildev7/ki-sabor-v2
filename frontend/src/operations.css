@@ -1,0 +1,382 @@
+/* Bases compartilhadas pelas estações de trabalho */
+#root :is(.ks-admin,.station-app,.dispatch-app,.waiter-app,.tracking-map-screen) {
+ --ks-olive:var(--green); --ks-olive-dark:var(--deep); --ks-ink:var(--ink); --ks-muted:var(--muted);
+ --ks-border:var(--hair); --wa-canvas:#f5f6f0; --wa-ink:var(--ink); --wa-muted:var(--muted);
+ --wa-line:var(--hair); --wa-red:var(--green); --st-accent:var(--green); --st-pale:#e5f1e7;
+ background:#f5f6f0; color:var(--ink); font-family:var(--sans); font-variant-numeric:tabular-nums;
+}
+#root :is(.ks-admin,.station-app,.dispatch-app,.waiter-app,.tracking-map-screen) :where(button,input,select,textarea) { font-family:var(--sans); }
+#root :is(.ks-sidebar,.station-appbar,.dispatch-header,.waiter-header,.tracking-map-header) { background:var(--forest); color:var(--paper); box-shadow:none; }
+#root :is(.ks-sidebar,.station-appbar,.dispatch-header,.waiter-header) .house-brand { color:var(--paper); font-size:25px; }
+#root :is(.ks-sidebar,.station-appbar,.dispatch-header,.waiter-header) .house-brand small { color:#f5d99e; letter-spacing:.35em; font-size:9px; }
+#root :is(.ks-admin,.station-app,.dispatch-app,.waiter-app) button:hover:not(:disabled) { filter:brightness(.95); }
+#root .ks-admin-body { min-width:0; }
+#root .ks-brand { padding:20px 25px; }
+.ks-unit { color:#e3eade; font-size:14px; margin:12px 26px; }
+#root .ks-sidebar-divider { background:#326046; }
+#root .ks-menu-label { font-size:11px; letter-spacing:.13em; color:#b3cab7; }
+#root .ks-menu-link { min-height:46px; font-weight:600; font-size:15px; color:#ecf3e9; }
+#root .ks-menu-link:hover { background:#115536; }
+#root .ks-menu-link.active { background:var(--cream); color:var(--forest); border-color:transparent; font-weight:750; }
+#root .ks-sidebar-bottom { border-top:1px solid #376849; }
+#root .ks-sidebar-bottom button { color:#f5efdc; }
+#root :is(.ks-breadcrumb,.ks-clock,.ks-profile strong,.ks-logout,.ks-hamburger) { color:var(--ink); font-size:14px; }
+#root .ks-profile small { color:var(--muted); font-size:12px; }
+#root .ks-avatar,#root .ks-logout { color:var(--green); background:var(--leaf); border:none; }
+#root .ks-page-subheader h1 { font:670 clamp(27px,3vw,40px)/1.12 var(--display); letter-spacing:-.045em; color:var(--ink); margin-top:4px; }
+#root .ks-overline { font-size:11px; color:var(--green); letter-spacing:.12em; }
+#root .ks-primary-link { background:var(--green); font-size:14px; min-height:44px; }
+#root .ks-page-content :is(.caixa-container,.np-page,.gerencia-screen,.clientes-page,.ks-dashboard-page) { font-family:var(--sans); background:transparent!important; color:var(--ink); }
+#root .ks-page-content :is(input,select,textarea) { color:var(--ink); font-size:15px; border-color:#c7d3c6; }
+#root .ks-page-content :is(input,select,textarea):focus { outline:2px solid var(--green); border-color:transparent; }
+#root .ks-page-content :is(.gerencia-card,.clientes-list,.clientes-detail,.np-v9-panel,.ks-kpi,.ks-report-card,.ks-period-toolbar) { border:1px solid var(--hair); border-radius:12px; box-shadow:none; background:white; }
+#root .ks-page-content :is(.gerencia-heading,.clientes-heading,.np-title,.gerencia-card,.clientes-detail,.np-v9-panel,.ks-report-card,.ks-period-toolbar,.ks-section-title,.np-v9-intro) :is(h2,h3,h4) { color:var(--ink); font-size:19px; letter-spacing:-.035em; }
+#root .ks-page-content :is(.gerencia-heading,.gerencia-card,.clientes-heading,.clientes-placeholder,.clientes-detail,.ks-report-head,.ks-period-toolbar,.ks-section-title,.np-v9-panel,.np-v9-intro) :is(p,small) { font-size:14px; color:var(--muted); }
+#root .ks-page-content :is(.gerencia-card,.clientes-detail,.np-v9-panel) label { color:var(--ink); font-size:14px; }
+#root .ks-page-content :is(.gerencia-tabs button,.gerencia-card button,.clientes-actions button,.np-v9-panel button,.ks-greeting-actions button) { font-size:14px; }
+#root .ks-page-content :is(.gerencia-primary,.gerencia-tabs button.ativo,.clientes-primary,.np-primary,.ks-greeting-actions button:last-child) { background:var(--green)!important; color:white!important; border-color:var(--green)!important; font-size:14px; min-height:44px; }
+#root .ks-page-content :is(.gerencia-tabs,.gerencia-row,.gerencia-card,.gerencia-grid,.clientes-layout,.np-v9-grid,.np-v9-panel,.ks-period-toolbar,.ks-period-controls,.ks-report-card) { min-width:0; }
+#root .ks-page-content :is(.gerencia-tabs,.ks-period-controls,.ks-period-toolbar,.ks-dashboard-greeting,.ks-greeting-actions) { flex-wrap:wrap; gap:10px; }
+#root .ks-dashboard-greeting { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; }
+#root .ks-dashboard-greeting p { font-size:15px; color:var(--muted); margin:0; }
+#root .ks-greeting-actions button { background:white; color:var(--ink); border-color:var(--hair); min-height:44px; }
+#root .ks-update-status { color:var(--ok); font-size:13px; }
+#root .ks-period-toolbar strong { font-size:19px; color:var(--ink); }
+#root .ks-period-toolbar span { font-size:14px; color:var(--muted); }
+#root .ks-kpi .ks-kpi-top>span { font-size:14px; color:var(--muted); }
+#root .ks-kpi>strong { font-size:clamp(23px,2.2vw,34px); letter-spacing:-.04em; color:var(--ink); word-break:break-word; }
+#root .ks-kpi small { font-size:13px; color:var(--muted); }
+#root .ks-kpi .ks-kpi-icon { background:var(--leaf); color:var(--green); }
+#root .ks-kpi.emphasis { background:var(--green); border-color:var(--green); }
+#root .ks-kpi.emphasis :is(strong,small,.ks-kpi-top span) { color:var(--paper); }
+#root .ks-kpi.emphasis .ks-kpi-icon { background:var(--forest); }
+#root .ks-chart-empty { background:var(--paper); color:var(--muted); }
+
+/* Caixa e mapa de mesas */
+#root .ks-admin .caixa-container { height:auto; }
+#root .caixa-main>.service-board { grid-column:1/-1; margin:0; }
+#root .ks-admin .caixa-financeiro { border-radius:12px!important; height:100%; margin:0; }
+#root .caixa-financeiro h2,#root .caixa-filtros h2 { font-size:19px; color:var(--ink); margin:0; letter-spacing:-.035em; }
+#root .caixa-financeiro :is(p,.caixa-movement,small,summary) { color:var(--muted); font-size:14px; }
+#root .caixa-financeiro :is(.caixa-financeiro-actions,.caixa-title-actions) button,#root .ks-admin .caixa-filtros button { color:var(--ink)!important; background:#f6f7f2!important; border:1px solid var(--hair)!important; font-size:14px; min-height:42px; }
+#root .caixa-financeiro .caixa-financeiro-actions .caixa-payment-active,#root .ks-admin .caixa-filtros button.ativo { background:var(--ink)!important; color:white!important; border-color:var(--ink)!important; }
+#root .caixa-financeiro .caixa-title-actions button:first-child:not(:only-child) { background:var(--green)!important; color:white!important; }
+#root .caixa-financeiro-title,#root .caixa-title-actions { flex-wrap:wrap; gap:9px; }
+#root .caixa-filtros { display:flex; align-items:center; gap:8px; margin:8px 0 0; flex-wrap:wrap; }
+#root .caixa-filtros h2 { margin-right:auto; }
+#root .ks-admin .grid-mesas-caixa { grid-template-columns:repeat(auto-fill,minmax(118px,1fr)); gap:10px; }
+#root .ks-admin .btn-mesa-caixa { min-width:0; border-radius:10px; border:1px solid var(--hair); height:107px; justify-content:center; gap:4px; }
+#root .ks-admin .btn-mesa-caixa:hover { border-color:var(--green); box-shadow:none; }
+#root .ks-admin .btn-mesa-caixa .numero-caixa { font-size:26px; color:var(--ink); }
+#root .ks-admin .btn-mesa-caixa .nome-cliente-badge:empty { display:none; }
+#root .ks-admin .btn-mesa-caixa :is(.status-caixa,.nome-cliente-badge) { color:var(--muted); font-size:13px; background:none; }
+#root .ks-admin .btn-mesa-caixa.mesa-ocupada { background:#fff6df; border-color:#d4ab54; }
+#root .ks-admin .btn-mesa-caixa.mesa-novo-pedido { color:white; background:var(--green); border-color:var(--green); }
+#root .ks-admin .btn-mesa-caixa.mesa-novo-pedido span { color:white; }
+#root .ks-admin .drawer-painel { width:min(100%,540px); max-width:none; }
+#root .ks-admin .drawer-header-titulos h2 { font-size:26px; color:var(--ink); }
+#root .ks-admin .drawer-header { background:var(--paper); }
+#root .ks-admin .drawer-conteudo { padding:18px; }
+#root .ks-admin .drawer-footer { padding:16px; max-height:44dvh; overflow:auto; }
+#root .ks-admin .btn-encerrar-conta { background:var(--green); }
+#root .ks-admin .btn-pagamento.ativo { border-color:var(--green); color:var(--green); background:var(--paper); }
+#root .ks-admin dialog.drawer-overlay {
+ margin:0; padding:0; border:0; width:100%; height:100%; max-width:none; max-height:none; overflow:hidden; color:var(--ink);
+}
+#root .ks-admin dialog.drawer-overlay[open] { opacity:1; pointer-events:auto; visibility:visible; }
+#root .ks-admin dialog.drawer-overlay::backdrop { background:transparent; }
+#root .ks-admin .drawer-painel.aberto { right:0; }
+#root .ks-admin .btn-fechar-drawer { min-width:44px; min-height:44px; color:var(--deep); background:var(--leaf); font-size:24px; }
+#root .ks-admin .btn-mesa-caixa[aria-busy=true] { outline:2px solid var(--green); }
+@media(max-width:640px) {
+ #root .ks-admin .caixa-filtros h2 { width:100%; }
+ #root .ks-admin .caixa-filtros button { flex:1; padding:8px 5px; font-size:13px; white-space:nowrap; }
+ #root .caixa-financeiro { padding:15px!important; }
+ #root .ks-admin .grid-mesas-caixa { grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; }
+ #root .ks-admin .btn-mesa-caixa { padding:5px; }
+ #root .ks-page-content :is(input,select,textarea) { font-size:16px; max-width:100%; }
+ #root .ks-page-subheader { flex-wrap:wrap; }
+ #root .ks-page-content :is(.gerencia-grid,.clientes-layout,.ks-analytics-grid,.ks-operation-grid,.np-v9-grid) { grid-template-columns:1fr; }
+ #root .ks-admin .ks-kpi-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr)); }
+}
+@media(max-width:365px) {
+ #root .ks-admin .grid-mesas-caixa { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+
+/* Salão, produção, conferência e entrega */
+#root .waiter-header,#root .dispatch-header { min-height:72px; height:auto; padding:12px 22px; gap:16px; }
+#root .waiter-header-right { margin-left:auto; }
+#root .waiter-station { font-size:16px; color:#ffdc94; }
+#root :is(.waiter-header-right,.dispatch-header-info,.station-app-actions) :is(.waiter-user,.dispatch-live,.station-user,.waiter-connection.online) { color:#e8f2e6; font-size:14px; }
+#root :is(.station-app-actions,.waiter-header-right,.dispatch-header-info) button { color:var(--paper); background:#174d33; border:1px solid #508363; font-size:14px; min-height:40px; }
+#root .waiter-app .arrival-strip { margin:12px 16px; }
+#root .waiter-empty { min-height:220px; background:transparent; border:1px dashed #bdcdbb; color:var(--muted); }
+#root .waiter-panel-title h1,#root .waiter-empty h2,#root .waiter-table-heading h2,#root .dispatch-toolbar h1,#root .kds-titulo-principal { font:680 clamp(25px,2.35vw,37px)/1.15 var(--display); color:var(--ink); letter-spacing:-.045em; }
+#root .waiter-order-row,#root .waiter-section-head { flex-wrap:wrap; }
+#root .waiter-order-row>div { min-width:0; }
+#root .waiter-app :is(.waiter-menu,.waiter-order-history,.waiter-table-heading,.waiter-cart,.waiter-product-list,.waiter-table-grid,.waiter-config-dialog) small { font-size:13px; color:var(--muted); }
+#root .waiter-app :is(.waiter-product-list,.waiter-cart-items) strong { font-size:16px; }
+#root .waiter-app :is(.waiter-search input,.waiter-table-heading button,.waiter-order-row button,.waiter-panel-title button,.waiter-cart-footer button) { font-size:15px; min-height:44px; }
+#root .waiter-app .waiter-table { min-height:65px; font-size:15px; }
+#root .waiter-app .waiter-table-state { font-size:12px; }
+#root .waiter-app .waiter-table.selected { background:var(--green); color:white; }
+#root .waiter-app .waiter-table.selected :is(strong,span) { color:white; }
+#root .waiter-app .waiter-product-list { max-height:55dvh; overflow:auto; }
+#root .waiter-cart-footer button:not(:disabled) { background:var(--green); }
+#root .dispatch-toolbar { background:white; color:var(--ink); border-bottom:1px solid var(--hair); }
+#root .dispatch-empty { color:var(--muted); border:1px dashed #bccbb9; background:transparent; padding:50px 22px; }
+#root .dispatch-ticket { border-color:var(--hair); box-shadow:none; }
+#root .dispatch-ticket.ready { border-color:var(--ok); }
+#root .dispatch-items small { color:var(--muted); font-size:14px; }
+#root .station-app .kds-container { height:auto; width:100%; overflow:visible; font-family:var(--sans); }
+#root .station-app .station-role span,#root .station-app .station-time span { color:#efdaa8; }
+#root .station-app .kds-header { gap:12px; flex-wrap:wrap; }
+#root .station-app .kds-subtitulo,#root .station-app .kds-vazio { color:var(--muted); font-size:15px; }
+#root .station-app .btn-visao { background:white; border-color:#bccbb9; color:var(--green); font-size:15px; min-height:44px; }
+#root .station-app .kds-board { display:grid; height:auto; padding:0; align-items:stretch; overflow:visible; }
+#root .station-app .kds-coluna { border-color:var(--hair); min-height:260px; }
+#root .station-app .kds-coluna-header { font-size:17px; background:var(--forest)!important; color:var(--paper)!important; }
+#root .station-app .kds-coluna-header.coluna-novos { background:var(--green)!important; }
+#root .station-app .kds-coluna-header.coluna-preparo { background:#87550a!important; }
+#root .station-app .badge-count { color:var(--ink); background:var(--paper); }
+#root .station-app .kds-lista { min-height:130px; height:auto; max-height:none; overflow:visible; }
+#root .station-app .kds-card { border-color:var(--hair); }
+#root .station-app .kds-btn { min-height:52px; color:white; font-size:17px; }
+#root .station-app .btn-iniciar { background:var(--green); }
+#root .station-app .btn-finalizar { background:var(--ok); }
+#root .station-app .ks-kds-stat-strip { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1px; background:var(--hair); border:1px solid var(--hair); border-radius:10px; overflow:hidden; margin-bottom:18px; }
+#root .station-app .ks-kds-stat-strip>div { border:0; background:white; border-radius:0; padding:16px; }
+#root .station-app .ks-kds-stat-strip span { color:var(--muted); font-size:14px; }
+#root .station-app .ks-kds-stat-strip strong { color:var(--ink); font-size:23px; }
+#root .tracking-map-header h1,#root .tracking-map-header p { color:var(--paper); }
+#root .tracking-map-frame,#root .tracking-map-waiting,#root .tracking-map-card { background:white; border-color:var(--hair); box-shadow:none; }
+#root .tracking-action { background:var(--green); color:white; }
+@media(max-width:800px) {
+ #root .station-app .ks-kds-stat-strip { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ #root .station-app .ks-kds-stat-strip>div { padding:12px; }
+ #root .station-app .ks-kds-stat-strip strong { font-size:20px; }
+ #root :is(.station-appbar,.dispatch-header,.waiter-header) { padding:12px 14px; flex-wrap:wrap; gap:10px; }
+ #root :is(.station-appbar,.dispatch-header,.waiter-header) .house-brand { font-size:21px; }
+ #root .waiter-station { display:none; }
+ #root .waiter-app .waiter-user,#root .station-user { display:none; }
+ #root .waiter-table-heading { flex-wrap:wrap; }
+ #root .waiter-app .waiter-table-grid { max-width:100%; }
+ #root .station-app .kds-coluna { min-height:150px; }
+ #root .station-app .kds-board { grid-template-columns:1fr; }
+ #root .waiter-app .waiter-product-list { max-height:45dvh; }
+ #root .waiter-app :is(.waiter-table-heading,.waiter-section-head,.waiter-cart-head) { gap:8px; }
+}
+@media(max-width:420px) {
+ #root .station-app .station-time { display:none; }
+ #root .waiter-header-right .waiter-connection { font-size:12px; }
+ #root .waiter-header-right { gap:7px; }
+ #root .waiter-app .waiter-product-list button { display:flex; flex-wrap:wrap; }
+ #root .waiter-product-list button span { flex:1; min-width:120px; }
+}
+#root .dispatch-app { --dispatch-panel:white; --dispatch-line:var(--hair); }
+#root .dispatch-toolbar { flex-wrap:wrap; }
+#root .dispatch-board { padding-top:20px; }
+#root .dispatch-ticket { border-radius:10px; border-top-color:var(--green); }
+#root .dispatch-ticket.ready { border-top-color:var(--ok); }
+#root .dispatch-app :is(.dispatch-toolbar p,.dispatch-ticket header small,.dispatch-counts span,.dispatch-ticket footer span,.dispatch-empty span,.dispatch-items em) { color:var(--muted); font-size:14px; }
+#root .dispatch-app :is(.dispatch-toolbar>div:first-child>span,.dispatch-overline) { color:var(--green); font-size:12px; }
+#root .dispatch-counts b,#root .dispatch-empty strong { color:var(--ink); font-size:18px; }
+#root .dispatch-counts span { border:none; padding:0; }
+#root .dispatch-counts { gap:16px; }
+#root .dispatch-counts button,#root .dispatch-ticket footer button { background:var(--ok); border:none; border-radius:7px; min-height:44px; font-size:14px; color:white; }
+#root .dispatch-counts button { color:var(--green); background:var(--leaf); }
+#root .dispatch-ticket footer button:disabled { background:#e9ece5; color:var(--muted); }
+#root .dispatch-items strong { font-size:17px; }
+#root .dispatch-items li { border-color:var(--hair); }
+#root .dispatch-items label { flex:1; min-height:44px; padding:6px 0; }
+#root .dispatch-check { width:24px; height:24px; border-radius:5px; border-color:#779881; }
+#root .dispatch-ticket footer { flex-wrap:wrap; }
+#root .dispatch-ticket footer button { flex:auto; }
+#root .dispatch-header-info { font-size:14px; }
+#root .waiter-app .waiter-empty { padding:32px 16px; margin:30px auto; min-height:0; width:100%; border:none; }
+#root .waiter-app :is(.waiter-call span,.waiter-call small,.waiter-cart-empty,.waiter-call,.waiter-empty p) { font-size:14px; }
+#root .waiter-app .waiter-cart,.waiter-tables-panel { max-height:100dvh; position:sticky; top:0; overflow:auto; }
+#root .np-v9-product-list button { display:flex; align-items:center; gap:10px; }
+#root .np-v9-product-list button span { flex:1; }
+#root .np-v9-product-list button strong,#root .np-v9-product-list button b { font-size:15px; color:var(--ink); }
+#root .np-v9-product-list button b { color:var(--green); }
+#root .np-v9-product-list button.selected { background:var(--leaf); border-color:var(--green); }
+#root .guest-slip .linha-total { color:var(--ink); }
+#root .ks-admin .drawer-overlay { backdrop-filter:none; background:rgb(6 26 15 / .58); }
+#root .ks-admin .drawer-conteudo { background:white; }
+@media(max-width:930px){
+ #root .waiter-app .waiter-cart,.waiter-tables-panel { max-height:none; position:static; }
+}
+@media(min-width:1001px) and (max-width:1249px) {
+ #root .station-app .kds-recent-column { grid-column:1/-1; }
+}
+@media(max-width:540px) {
+ #root .dispatch-live { display:none; }
+ #root .dispatch-header-info { gap:8px; }
+ #root .dispatch-header-info time { padding-left:0; border:none; }
+ #root .dispatch-counts { gap:8px; }
+}
+#root .ks-admin .ks-period-toolbar { padding:16px 19px; }
+#root .ks-admin :is(.gerencia-heading,.clientes-heading)>span { font-size:17px; color:var(--ink); font-weight:670; }
+#root .ks-admin :is(.gerencia-heading,.clientes-heading) { flex-wrap:wrap; }
+#root .ks-admin :is(.gerencia-heading button,.clientes-search button) { font-size:14px; color:var(--green); background:white; border:1px solid var(--hair); }
+#root .ks-admin .gerencia-overview-stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(168px,100%),1fr)); gap:12px; }
+#root .ks-admin .gerencia-overview-stats>div { border-color:var(--hair); border-radius:10px; padding:16px; }
+#root .ks-admin .gerencia-overview-stats :is(span,small),#root .ks-admin .clientes-search label { color:var(--muted); font-size:14px; }
+#root .ks-admin .gerencia-overview-stats strong { color:var(--ink); font-size:28px; }
+#root .ks-admin .gerencia-tabs { border-color:var(--hair); gap:4px; }
+#root .ks-admin .gerencia-tabs button { color:var(--muted); flex:auto; padding:10px 12px; }
+#root .ks-admin .gerencia-tabs button.active { background:var(--ink); color:white; border-color:var(--ink); }
+#root .ks-admin input[type=checkbox] { accent-color:var(--green); }
+#root .ks-admin .gerencia-grid:not(:has(>.gerencia-card:not([hidden])~.gerencia-card:not([hidden]))) { grid-template-columns:1fr; }
+#root .ks-admin :is(.gerencia-row,.gerencia-team-form,.gerencia-form-actions,.clientes-actions) { flex-wrap:wrap; gap:9px; }
+#root .ks-admin .gerencia-row small,#root .ks-admin .clientes-placeholder { color:var(--muted); font-size:14px; }
+#root .ks-menu-link.active::before { background:var(--green); }
+#root .ks-admin .btn-mesa-caixa.mesa-novo-pedido { background:var(--green)!important; border-color:var(--green)!important; }
+#root .ks-admin .btn-mesa-caixa.mesa-novo-pedido span { color:white!important; }
+#root .waiter-order-row button { margin-left:8px; }
+#root .waiter-table-heading { scroll-margin-top:16px; }
+#root .waiter-product-list { overscroll-behavior:auto; }
+#root .ks-admin .caixa-sucesso { font-size:15px; display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
+@media(max-width:570px) {
+ #root .ks-admin .gerencia-overview-stats { grid-template-columns:1fr 1fr; gap:8px; }
+ #root .ks-admin .gerencia-overview-stats>div { padding:12px; }
+ #root .ks-admin .gerencia-overview-stats :is(span,small) { font-size:13px; }
+ #root .ks-admin .ks-greeting-actions { justify-content:flex-start; }
+ #root .ks-admin .ks-update-status { order:3; }
+ #root .ks-admin .ks-dashboard-greeting { justify-content:flex-start; }
+ #root .ks-admin .np-v9-checkout form { grid-template-columns:1fr; }
+ #root .ks-admin .gerencia-tabs button { font-size:13px; padding:8px; }
+}
+#root .service-board>p { flex-wrap:nowrap; }
+#root .np-v9-checkout .more-products { display:none; }
+@media(max-width:850px) {
+ #root .np-v9-checkout .more-products { display:inline-flex; color:var(--green); }
+ #root .np-v9-checkout .np-v9-panel-head { flex-wrap:wrap; }
+ #root .np-v9-editor:not(:has(.pc-configurator)) { min-height:0; height:auto; }
+ #root .np-v9-editor .np-v9-select-product { min-height:0; padding:18px; }
+ #root .np-v9-panel { scroll-margin-top:10px; }
+}
+
+/* Navegação e leitura rápida das comandas */
+.staff-close { display:none; }
+#root .caixa-filtros h2 small { display:inline-block; margin-left:6px; font:600 13px/1.5 var(--sans); color:var(--muted); }
+#root .waiter-app :is(.waiter-cart,.waiter-menu) { scroll-margin-top:88px; }
+#root .waiter-jump { min-height:44px; padding:10px 14px; border:0; border-radius:8px; font-weight:740; background:var(--deep); color:white; }
+#root .waiter-return { min-height:44px; color:var(--green); }
+#root .waiter-app .waiter-product-list button { display:flex; align-items:center; }
+#root .waiter-product-list button span { flex:1; min-width:min(100%,125px); overflow-wrap:anywhere; }
+#root .waiter-product-list button b { margin-left:auto; white-space:nowrap; }
+#root .ks-admin :is(.ks-kpi-grid,.gerencia-overview-stats) {
+ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); background:var(--hair); border:1px solid var(--hair);
+ border-radius:12px; overflow:hidden; gap:1px;
+}
+#root .ks-admin :is(.ks-kpi-grid,.gerencia-overview-stats)>div {
+ background:#fff; border:0; border-radius:0; min-width:0; padding:clamp(14px,1.5vw,24px); overflow-wrap:anywhere;
+}
+#root .ks-admin .ks-kpi-grid .ks-kpi.emphasis { background:var(--deep); }
+#root .ks-admin .ks-kpi .ks-kpi-icon { display:none; }
+#root .ks-admin .ks-kpi.emphasis .ks-kpi-top>span { color:var(--cream); }
+@media(max-width:1130px) {
+ #root .ks-admin :is(.ks-kpi-grid,.gerencia-overview-stats) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:900px) {
+ #root .ks-sidebar:not(.open) { visibility:hidden; }
+ #root .ks-sidebar .staff-close { position:absolute; top:15px; right:10px; display:grid; place-items:center; width:44px; height:44px; background:transparent; font:400 30px/1 var(--sans); border:1px solid #477c5f; color:var(--paper); border-radius:8px; }
+ #root .ks-hamburger { min-width:44px; min-height:44px; }
+}
+@media(max-width:540px) {
+ #root .ks-admin :is(.ks-kpi-grid,.gerencia-overview-stats)>div { padding:12px; }
+ #root .ks-admin .ks-kpi>strong { font-size:clamp(18px,5.1vw,24px); }
+ #root .waiter-product-list button { flex-wrap:wrap; }
+}
+#root .gerencia-product-thumb.no-photo { display:grid; place-items:center; font-size:12px; line-height:1.1; background:var(--leaf); color:var(--deep); text-align:center; }
+#root .waiter-cart-items article>div:first-child { display:block; overflow-wrap:anywhere; }
+#root .waiter-cart-items article>div:last-child { align-items:center; }
+#root .waiter-cart-items article b { font-size:15px; }
+#root .waiter-cart-items button { min-height:44px; color:var(--danger); font-size:14px; font-weight:680; padding-inline:8px; }
+#root .waiter-cart-footer small { font-size:13px; }
+
+/* O número e o estado da mesa continuam legíveis na planta compacta. */
+.waiter-count-short,.waiter-service-link {display:none}
+#root .waiter-app .waiter-table-state {color:#4a584d}
+#root .waiter-app .waiter-table-state.busy {color:#803119}
+#root .waiter-app .waiter-table.selected .waiter-table-state {color:white}
+#root .waiter-app :is(.ks-floor-tabs button,.waiter-table,.waiter-panel-title button,.waiter-search input) {border-radius:3px}
+#root .ks-admin :is(.ks-menu-link,.ks-primary-link,.ks-logout,.ks-hamburger,.gerencia-tabs button,.gerencia-product-form,.gerencia-card,.clientes-list,.clientes-detail) {border-radius:4px;box-shadow:none}
+#root .ks-admin .ks-menu-label {margin-block:15px 6px}
+@media(max-width:930px){
+ .waiter-service-link {display:flex;align-items:center;min-height:44px;font-weight:650;font-size:15px;color:var(--deep);text-underline-offset:4px}
+ #servico-mesas {scroll-margin-top:74px}
+ #root .waiter-app .waiter-table-grid {
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;
+  margin:12px 0 0;padding:0;overflow:visible;
+ }
+ #root .waiter-app .waiter-table-grid>p {grid-column:1/-1}
+ #root .waiter-app .waiter-table {min-width:0;min-height:55px;padding:6px 1px}
+ #root .waiter-app .waiter-table-state {font-size:12px;margin-top:2px}
+ #root .waiter-app .waiter-table:focus-visible {outline-offset:-3px}
+ #root .waiter-app .waiter-cart[data-empty=true],#root .waiter-app .waiter-empty {display:none}
+}
+@media(min-width:530px) and (max-width:930px){
+ #root .waiter-app .waiter-table-grid {grid-template-columns:repeat(auto-fit,minmax(74px,1fr))}
+}
+@media(max-width:435px){
+ #root .waiter-app .waiter-count-short {display:inline}
+ #root .waiter-app .waiter-count-text {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+}
+
+/* Monitores de produção. O painel incorporado ao caixa mantém o tema do PDV. */
+#root .station-app {
+ color-scheme:dark;
+ --ink:#edf0e9;
+ --muted:#b7c5be;
+ --hair:#394741;
+ --kds-panel:#1b2320;
+ --kds-ticket:#25302b;
+ --st-accent:#367155;
+ background:#121815;
+ color:var(--ink);
+}
+#root .station-app .station-appbar {
+ background:#16251f;
+ border-bottom:1px solid var(--hair);
+}
+#root .station-app :is(.station-app-actions button,.btn-visao,.kds-dependencia) {
+ background:#2a3933;
+ color:var(--ink);
+ border:1px solid #52675c;
+}
+#root .station-app button:focus-visible { outline:3px solid #f3cd83; outline-offset:3px; }
+#root .station-app :is(.kds-container,.kds-mesa,.kds-sabor,.titulo-consolidado,.kds-recent-list strong) {
+ color:var(--ink);
+ overflow-wrap:anywhere;
+}
+#root .station-app :is(.ks-kds-stat-strip>div,.kds-coluna,.visao-consolidada) {
+ background:var(--kds-panel);
+ border-color:var(--hair);
+}
+#root .station-app .kds-coluna-header { background:#2c3732!important; }
+#root .station-app .kds-coluna-header.coluna-novos { background:#214537!important; }
+#root .station-app .kds-coluna-header.coluna-preparo { background:#513d21!important; }
+#root .station-app .badge-count { background:#141c18; color:var(--ink); }
+#root .station-app .kds-card {
+ --time-color:#92dcb3;
+ background:var(--kds-ticket);
+ border-left-color:var(--time-color)!important;
+}
+#root .station-app .sla-atencao { --time-color:#ffcf78; background:#342e22; }
+#root .station-app .sla-atrasado { --time-color:#ff9886; background:#3a2523; }
+#root .station-app .kds-tempo { background:#141916; color:var(--time-color); font-size:16px; }
+#root .station-app :is(.card-topo,.kds-recent-list article,.titulo-consolidado) { border-color:var(--hair); }
+#root .station-app :is(.kds-tamanho,.kds-recent-list span,.kds-recent-list small,.kds-dependencia) {
+ color:var(--muted);
+ font-size:14px;
+}
+#root .station-app .kds-obs { background:#403620; border-color:#836635; color:#ffe2a1; font-size:16px; }
+#root .station-app .ks-drink-time { color:#ffcf78; }
+#root .station-app .btn-iniciar { --st-accent:#405e58; }
+#root .station-app .item-consolidado { background:var(--kds-ticket); border-color:#71b895; color:var(--ink); gap:12px; }
+#root .station-app .qtd-consolidada { background:#174832; color:#bceaca; flex-shrink:0; }
+#root .station-app .visao-consolidada { margin:0; }
+#root .station-app .grid-consolidada { grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr)); }

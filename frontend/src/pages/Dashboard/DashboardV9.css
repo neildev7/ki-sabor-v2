@@ -1,0 +1,11 @@
+/* Gerência: quadro sóbrio, útil, sem banner publicitário. */
+.ks-dashboard-page .ks-manager-welcome{min-height:auto;background:#f0f3ed;color:#26372d;border:1px solid #dce3d8;border-radius:8px;margin-bottom:17px}
+.ks-dashboard-page .ks-manager-welcome>div:first-child{padding:19px 23px;max-width:none}
+.ks-dashboard-page .ks-manager-welcome h3{color:#27372b;margin:6px 0;font-size:18px;max-width:none;letter-spacing:-.02em}
+.ks-dashboard-page .ks-manager-welcome p{color:#687468;font-size:12px;margin-bottom:11px}
+.ks-dashboard-page .ks-welcome-label{color:#68815d;letter-spacing:.10em}
+.ks-dashboard-page .ks-manager-welcome button{border:1px solid #bacbb3;background:#fff;color:#355b34}
+.ks-dashboard-page .ks-welcome-image{display:none}
+.ks-dashboard-page .ks-kpi,.ks-dashboard-page .ks-report-card{border-radius:8px}
+.ks-dashboard-page .ks-kpi{min-height:116px;padding:16px}
+@media(max-width:650px){.ks-dashboard-page .ks-manager-welcome>div:first-child{padding:16px}}

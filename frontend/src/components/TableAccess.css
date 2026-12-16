@@ -1,0 +1,10 @@
+.ks-admission{margin-block:10px;min-width:0}
+.ks-admission .ks-grant,.ks-grant-dialog .ks-grant{background:#fffaf0;color:#174b36;border:1px solid #99ad9b;border-radius:5px;padding:10px 15px;min-height:44px;font:inherit;font-weight:680;width:100%;cursor:pointer}
+dialog.ks-grant-dialog[open]{display:flex;flex-direction:column;align-items:center;gap:12px;padding:24px;background:#fffdf7;color:#173e2e;text-align:center;border:0;border-radius:8px;width:min(360px,94vw);max-height:92dvh;overflow:auto;margin:auto;line-height:1.4}
+.ks-grant-dialog::backdrop{background:#0d221dbb}
+.ks-grant-dialog p,.ks-grant-dialog h2{margin:0}
+.ks-grant-dialog img{max-width:100%;height:auto}
+.ks-grant-dialog strong{font:700 30px monospace;letter-spacing:.25em}
+.ks-grant-dialog a{color:#8a351f;text-decoration:underline;padding:8px}
+.ks-grant-dialog .ks-grant:last-child{background:#154933;color:white}
+.entry-closed{margin:auto;padding:15px;background:#fff4dc;color:#732b1c;text-align:center}
