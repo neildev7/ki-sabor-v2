@@ -256,10 +256,59 @@ try{
    assert.equal((await track()).status,'FINALIZED');
    console.log(delivery?'Delivery, frete, rota, motoboy, entrega e acerto validados.':'Retirada e recebimento no caixa da frente validados.');
  }
+ await exerciseWhatsApp({env:app.locals.env,pool,menu,desk,item});
  const ended=await desk('cash/close',{countedCents:(await desk('cash')).expectedCents});
  assert.equal(Number(ended.differenceCents),0);
  console.log('Fechamento da frente sem diferença.');
 }finally{server.close();await pool.end()}
 
 
+}
+
+async function exerciseWhatsApp({env,pool,menu,desk,item}){
+ const {enqueueWhatsApp,runWhatsAppJob}=await import('../backend/src/services/whatsappQueue.js');
+ const {respondToWhatsApp}=await import('../backend/src/services/whatsappConversation.js');
+ const {lookupServiceCep,quoteDelivery}=await import('../backend/src/services/delivery.js');
+ const phone='55129'+String(Date.now()).slice(-8);
+ const envWithDelivery={...env,googleRoutesKey:'simulated-test-key'};
+ const request=async (url,options)=>{
+   if(url.includes('viacep.com.br'))return new Response(JSON.stringify({cep:'12615-000',localidade:'Canas',uf:'SP',logradouro:'',bairro:''}));
+   assert.match(JSON.parse(options.body).destination.address,/Canas - SP/);
+   return new Response(JSON.stringify({routes:[{distanceMeters:2000,duration:'600s'}]}));
+ };
+ const deps={
+   cepLookup:cep=>lookupServiceCep(cep,request),
+   quoteDelivery:args=>quoteDelivery({...args,env:{...envWithDelivery,demoDelivery:false}},request),
+   catalog:async()=>menu,
+   interpret:async()=>({intent:'order',items:[item('Calabresa','WITH_PIZZA')]}),
+ };
+ let reply;
+ const hooks={
+   respond:message=>respondToWhatsApp(message,deps),
+   send:async (settings,to,text)=>{assert.equal(to,phone);reply=text;},
+ };
+ async function send(text,duplicate=false){
+   const event={id:'wamid.'+randomUUID(),phone,name:'WhatsApp teste',text,sentAt:Date.now()};
+   await enqueueWhatsApp(duplicate?[event,event]:[event],envWithDelivery);
+   assert.equal(await runWhatsAppJob(envWithDelivery,hooks),true);
+   assert.equal(await runWhatsAppJob(envWithDelivery,hooks),false);
+   return reply;
+ }
+ for(const channel of ['PICKUP','DELIVERY']){
+   await send(channel==='PICKUP'?'2':'1');
+   const location=await send(channel==='PICKUP'?'12615-000':'12615-000; 12; Rua das Flores');
+   assert.match(location,/Canas/);
+   const summary=await send('Uma calabresa grande');
+   const [,code]=summary.match(/CONFIRMAR (\d{6})/);
+   const count=await desk('counter-ready');
+   const result=await send('CONFIRMAR '+code,true);
+   const [,id]=result.match(/Pedido #(\d+)/);
+   const ready=await desk('counter-ready');
+   assert.equal(ready.incoming.length,count.incoming.length+1);
+   assert.ok(ready.incoming.some(order=>Number(order.id)===Number(id)&&order.entry_source==='WHATSAPP'&&order.channel===channel));
+   const [[tasks]]=await pool.execute('SELECT COUNT(*) n FROM kds_tasks WHERE order_id=?',[Number(id)]);
+   assert.ok(Number(tasks.n)>0);
+   await desk('order/'+id+'/cancel',{reason:'Encerrar dado fictício do teste'});
+ }
+ console.log('WhatsApp: retirada e entrega em Canas, mensagem duplicada e pedidos no caixa e KDS verificados.');
 }

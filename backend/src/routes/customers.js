@@ -18,11 +18,11 @@ export function customersRouter(env){
   const r=Router();numericParams(r);r.use(roles('MANAGER'));
   r.get('/',async(req,res,next)=>{try{
     const query=String(req.query.search||'').trim().slice(0,120);
-    // Search is parameterized and limited; no wildcard input is executed as SQL.
+    const digits=query.replace(/\D/g,'');
     const [rows]=await pool.execute(`SELECT c.id,c.name,c.phone,c.created_at,
        (SELECT COUNT(*) FROM orders o WHERE o.customer_phone=c.phone AND o.status='FINALIZED') paid_orders,
        (SELECT COALESCE(SUM(o.total_cents),0) FROM orders o WHERE o.customer_phone=c.phone AND o.status='FINALIZED') total_paid_cents
-       FROM customers c WHERE c.name LIKE ? OR c.phone LIKE ? ORDER BY c.name LIMIT 100`,[`%${query.replace(/[\\%_]/g,'\\$&')}%`,`%${query.replace(/\D/g,'')}%`]);
+       FROM customers c WHERE c.name LIKE ? OR (?<>'' AND c.phone LIKE ?) ORDER BY c.name LIMIT 100`,[`%${query.replace(/[\\%_]/g,'\\$&')}%`,digits,`%${digits}%`]);
     res.json({customers:rows.map(x=>({id:x.id,name:x.name,phone:x.phone,createdAt:x.created_at,paidOrders:Number(x.paid_orders),totalPaidCents:Number(x.total_paid_cents)}))});
   }catch(e){next(e)}});
   r.get('/:id',async(req,res,next)=>{try{

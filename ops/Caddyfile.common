@@ -36,7 +36,7 @@
     file_server
   }
 
-  @sensitive path /staff* /login* /dashboard* /gerencia* /caixa* /cozinha* /rastreio-motoboy* /acompanhar*
+  @sensitive path /staff* /login* /dashboard* /gerencia* /caixa* /cozinha* /rastreio-motoboy* /acompanhar* /status/* /conta* /novo-pedido* /clientes* /garcom* /motoboy* /pizzaiolos* /bar* /expedicao*
   handle @sensitive {
     header Cache-Control "no-store"
     header X-Robots-Tag "noindex, nofollow"

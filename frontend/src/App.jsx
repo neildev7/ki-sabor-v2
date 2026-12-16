@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom';
+import { BrowserRouter as Router, Routes, Route, Navigate, Link, useNavigate, useLocation } from 'react-router-dom';
 import api from './services/api';
 import {OvenLoading} from './components/House';
 import AdminShell from './components/AdminShell';
@@ -22,6 +22,7 @@ import RastreioMotoboy from './pages/RastreioMotoboy';
 import Solucoes from './pages/Solucoes';
 import Garcom from './pages/Garcom';
 import Expedicao from './pages/Expedicao';
+import Privacidade from './pages/Privacidade';
 
 const ROLE_HOME = {
   MANAGER: '/dashboard',
@@ -77,17 +78,41 @@ function RotaProtegida({ children, roles }) {
   return ['KITCHEN','PIZZAIOLO','BAR'].includes(state.user.role) ? <StationShell user={state.user}>{children(state.user)}</StationShell> : ['MANAGER','CASHIER'].includes(state.user.role) ? <AdminShell user={state.user}>{children(state.user)}</AdminShell> : children(state.user);
 }
 
+const pageTitles={
+  '/':'Pizzaria em Lorena', '/cardapio':'Cardápio', '/solucoes':'Cardápio e atendimento',
+  '/atendimento-mesa':'Atendimento à mesa', '/resumo-pedido':'Seu pedido', '/conta':'Conta da mesa',
+  '/privacidade':'Privacidade', '/login':'Área da equipe', '/caixa':'Caixa', '/garcom':'Garçom',
+  '/cozinha':'Cozinha', '/pizzaiolos':'Pizzaiolos', '/bar':'Bebidas', '/expedicao':'Conferência',
+  '/dashboard':'Painel', '/gerencia':'Gerência', '/clientes':'Clientes', '/novo-pedido':'Novo pedido',
+  '/motoboy':'Entregas', '/rastreio-motoboy':'Rastreio do motoboy',
+};
+
 function PagePosition(){
   const {pathname}=useLocation();
   useLayoutEffect(()=>{
+    const title=pageTitles[pathname] || (pathname.startsWith('/status/')?'Acompanhar pedido':'Página não encontrada');
+    document.title=`${title} | Ki-Sabor Chiquinho`;
     window.scrollTo(0,0);
   },[pathname]);
   return null;
 }
 
+function SkipLink(){
+  function skip(event){
+    const visible=selector=>Array.from(document.querySelectorAll(selector)).find(element=>element.getClientRects().length);
+    const target=visible('main')||visible('h1');
+    if(!target)return;
+    event.preventDefault();
+    if(!target.hasAttribute('tabindex'))target.setAttribute('tabindex','-1');
+    target.focus();
+  }
+  return <a className="skip-link" href="#root" onClick={skip}>Ir para o conteúdo</a>;
+}
+
 function App() {
   return (
     <Router>
+      <SkipLink/>
       <PagePosition/>
       <Routes>
         <Route path="/" element={<Home />} />
@@ -98,6 +123,7 @@ function App() {
         <Route path="/conta" element={<ContaMesa />} />
         <Route path="/rastreio-motoboy" element={<RastreioMotoboy />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/privacidade" element={<Privacidade />} />
         <Route path="/solucoes" element={<Solucoes />} />
 
         <Route path="/cozinha" element={
@@ -156,7 +182,7 @@ function App() {
             {(user) => <RastreioMotoboy courierMode user={user} />}
           </RotaProtegida>
         } />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<main className="guest-slip"><h1>Página não encontrada</h1><Link className="house-action" to="/">Voltar ao início</Link></main>} />
       </Routes>
     </Router>
   );

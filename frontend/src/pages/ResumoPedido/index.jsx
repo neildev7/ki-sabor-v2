@@ -85,7 +85,7 @@ export default function ResumoPedido() {
       setCarrinho([]);
       navigate(`/status/${data.orderId}`, { replace: true });
     } catch (e) {
-      if(e.code==='INVALID_QUOTE')setQuote(null);
+      if(['INVALID_QUOTE','QUOTE_USED'].includes(e.code))setQuote(null);
       setErro(e.message);
     } finally {
       setEnviando(false);

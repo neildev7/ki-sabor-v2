@@ -116,3 +116,8 @@ Consulte **`docs/ALTERACOES_V7_CONTINUACAO.md`** para as funcionalidades impleme
 ## Hotfix do cardápio e erro interno
 
 Esta versão inclui a correção do parse de colunas MySQL JSON nas rotas de cardápio, gerência, entrega e idempotência. Também registra erros internos (com requestId) no terminal do backend para diagnóstico. Consulte `docs/HOTFIX_ERRO_INTERNO.md`.
+
+## Qualidade e WhatsApp
+
+- [Checklist de 50 verificações aplicado ao Ki Sabor](docs/QUALIDADE-50.md)
+- [Pedidos pelo WhatsApp em Lorena e Canas](docs/WHATSAPP.md)

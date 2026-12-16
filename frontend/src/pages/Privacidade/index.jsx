@@ -1,0 +1,29 @@
+import {useEffect,useState} from 'react';
+import {Link} from 'react-router-dom';
+import {Front} from '../../components/House';
+import api from '../../services/api';
+
+export default function Privacidade(){
+  const [policy,setPolicy]=useState(null);
+  const [error,setError]=useState(false);
+  useEffect(()=>{
+    let active=true;
+    api.get('/public/privacy').then(({data})=>{if(active)setPolicy(data)})
+      .catch(()=>{if(active)setError(true)});
+    return ()=>{active=false};
+  },[]);
+  return <Front footer={<Link to="/" className="house-link">Voltar ao início</Link>}>
+    <h1>Privacidade</h1>
+    <p>Usamos seus dados para preparar, entregar e registrar o pedido.</p>
+    <h2>Pedidos pelo site</h2>
+    <p>Retiradas usam nome e telefone. Entregas também usam o endereço. Consultamos ViaCEP e Google Routes para validar o CEP, calcular a distância e cotar o frete.</p>
+    <h2>Pedidos pelo WhatsApp</h2>
+    <p>Quando o canal está disponível, a Meta processa as mensagens e a OpenAI interpreta o texto dos itens. Informe apenas os dados pedidos em cada etapa e evite dados pessoais nas observações do pedido.</p>
+    <h2>Localização e retenção</h2>
+    <p>A posição do motoboy fica visível no rastreio durante a rota. O rascunho do atendimento pelo WhatsApp expira após 30 minutos sem atividade.</p>
+    {policy&&<p>O prazo configurado para retirar os dados de contato do histórico de pedidos é de {policy.retentionDays} dias.</p>}
+    {error&&<p role="status">O prazo de retenção está temporariamente indisponível.</p>}
+    <h2>Contato</h2>
+    <p>{policy?.contact || 'Procure a equipe da pizzaria para solicitar acesso ou correção dos seus dados.'}</p>
+  </Front>;
+}
