@@ -19,7 +19,7 @@ test('painéis da equipe são independentes e dashboard exclusivo de gerente',()
  assert.doesNotMatch(shell, /path:'\/cozinha'/);
  assert.doesNotMatch(shell, /path:'\/pizzaiolos'/);
  assert.match(read('backend/src/routes/kds.js'), /!canRunStation\(req\.user\.role,station\)/);
- assert.match(read('backend/migrations/012_v1_bar_station.sql'), /ALTER TABLE device_heartbeats[\s\S]*?'BAR'/);
+ assert.match(read('database/migrations/012_v1_bar_station.sql'), /ALTER TABLE device_heartbeats[\s\S]*?'BAR'/);
  assert.match(read('frontend/src/pages/Garcom/index.jsx'), /\/auth\/logout/);
  assert.match(read('frontend/src/pages/Expedicao/index.jsx'), /\/auth\/logout/);
 });
@@ -37,7 +37,7 @@ test('pedido direto na mesa é opcional; consulta chama a equipe e mantém confi
  assert.match(read('frontend/src/pages/Cardapio/MenuConsultation.jsx'), /api\.post\('\/public\/call'/);
  assert.match(read('backend/src/services/orders.js'),/op\.tableOrderEnabled!==true/);
  assert.match(read('backend/src/services/orders.js'),/f\.sliceCount/);
- assert.match(read('backend/migrations/010_flavor_portions.sql'),/slices_count/);
+ assert.match(read('database/migrations/010_flavor_portions.sql'),/slices_count/);
 });
 
 test('QR separa atendimento humano do pedido direto e controla a entrega por item',()=>{
@@ -58,7 +58,7 @@ test('QR separa atendimento humano do pedido direto e controla a entrega por ite
  assert.match(pdv,/itemsByOrder/);
  assert.match(pdv,/qr_orders/);
  assert.match(kds,/service_status='WAITING'/);
- assert.match(read('backend/migrations/013_table_service_delivery.sql'),/service_timing/);
+ assert.match(read('database/migrations/013_table_service_delivery.sql'),/service_timing/);
  assert.match(read('frontend/src/components/DeliveryBoard.jsx'),/Confirmar entrega/);
  assert.match(read('frontend/src/pages/Caixa/index.jsx'),/Novo pedido pelo QR/);
  assert.match(read('frontend/src/pages/Garcom/index.jsx'),/Novo pedido pelo QR/);

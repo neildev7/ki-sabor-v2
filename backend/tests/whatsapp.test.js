@@ -6,7 +6,7 @@ import {whatsappSettings} from '../src/config/whatsapp.js';
 import {streetAtCep,serviceCity} from '../src/core/serviceArea.js';
 import {deliveryRegionKey,assertSameDeliveryRegion} from '../src/core/deliveryBatch.js';
 import {respondToWhatsApp} from '../src/services/whatsappConversation.js';
-import {interpretOrder} from '../src/services/whatsappProviders.js';
+import {interpretOrder} from '../../ai/orderInterpreter.mjs';
 import {whatsappRouter} from '../src/routes/whatsapp.js';
 
 const env={appOrigin:'https://ki-sabor.example',whatsapp:{phoneId:'123456',verifyToken:'verify-for-automated-testing',appSecret:'secret-for-automated-testing'}};

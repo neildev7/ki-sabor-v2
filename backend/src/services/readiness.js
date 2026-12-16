@@ -5,7 +5,7 @@ import { pool } from '../db/pool.js';
 import { loadEnv } from '../config/env.js';
 import { deliveryConfigurationReady } from '../core/operationPolicy.js';
 export async function expectedMigrations(){
- const dir=new URL('../../migrations/',import.meta.url); const names=(await fs.readdir(dir)).filter(x=>x.endsWith('.sql')).sort(); const out=[];
+ const dir=new URL('../../../database/migrations/',import.meta.url); const names=(await fs.readdir(dir)).filter(x=>x.endsWith('.sql')).sort(); const out=[];
  for(const name of names){const sql=await fs.readFile(new URL(name,dir),'utf8');out.push({name,sha256:crypto.createHash('sha256').update(sql).digest('hex')});} return out;
 }
 export async function technicalReadiness(){

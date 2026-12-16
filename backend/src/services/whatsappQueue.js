@@ -2,7 +2,7 @@ import {createHmac} from 'node:crypto';
 import {pool,tx} from '../db/pool.js';
 import {decryptJson,encryptJson,hmac,sha256,timingEqual} from '../core/security.js';
 import {respondToWhatsApp} from './whatsappConversation.js';
-import {sendWhatsAppText} from './whatsappProviders.js';
+import {sendWhatsAppText} from './whatsappTransport.js';
 
 export function validWhatsAppSignature(body, signature, secret) {
   if (!Buffer.isBuffer(body) || typeof signature !== 'string' || !secret) return false;

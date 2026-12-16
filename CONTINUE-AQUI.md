@@ -61,7 +61,7 @@ Frontend em React 19, React Router e Vite. Backend em Express 5 e Node.js 24, My
 | `backend/src/services/tableAdmission.js`, `tableService.js`, `orders.js`, `delivery.js` | Liberação em transação, grupos de mesa, criação e liberação de pedidos, cotação e assinatura do frete |
 | `backend/src/services/finance.js`, `courierSettlement.js`, `receiptDocuments.js` | Postos, pagamento, baixa do motoboy e comprovantes |
 | `backend/src/core` | Regras de valores em centavos, tamanhos e fatias, posto, idempotência, horários, rotas, criptografia e integração fiscal |
-| `backend/migrations`, `backend/scripts/seed.js` | Histórico SQL até `018_table_admissions.sql`, dados iniciais e catálogo. Adicionar migrações novas sem editar as já aplicadas |
+| `database/migrations`, `backend/scripts/seed.js` | Histórico SQL até `018_table_admissions.sql`, dados iniciais e catálogo. Adicionar migrações novas sem editar as já aplicadas |
 | `scripts/dev-common.mjs`, `scripts/dev.mjs`, `scripts/demo.mjs`, `scripts/check-service.mjs` | Inicialização, configuração local e validação de ponta a ponta |
 | `ops`, `.github/workflows` | Compose, Caddy, implantação, backup, restauração e verificações de qualidade |
 

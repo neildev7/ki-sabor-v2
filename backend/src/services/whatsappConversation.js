@@ -6,7 +6,7 @@ import {computeOrderTotal} from '../core/pricing.js';
 import {pool} from '../db/pool.js';
 import {buildItems, createPickupOrder} from './orders.js';
 import {createQuotedDelivery, lookupServiceCep, quoteDelivery} from './delivery.js';
-import {interpretOrder} from './whatsappProviders.js';
+import {interpretOrder} from '../../../ai/orderInterpreter.mjs';
 
 const interpretationPerContact=new MemoryLimiter({limit:6});
 const interpretationTotal=new MemoryLimiter({limit:30,maxKeys:1});

@@ -4,8 +4,8 @@ import fs from 'node:fs';
 import { preflightMigrationSequence } from '../src/core/migrationPreflight.js';
 
 const dashboard = fs.readFileSync(new URL('../src/routes/dashboard.js', import.meta.url), 'utf8');
-const customers009 = fs.readFileSync(new URL('../migrations/009_customers.sql', import.meta.url), 'utf8');
-const repair011 = fs.readFileSync(new URL('../migrations/011_repair_missing_customers.sql', import.meta.url), 'utf8');
+const customers009 = fs.readFileSync(new URL('../../database/migrations/009_customers.sql', import.meta.url), 'utf8');
+const repair011 = fs.readFileSync(new URL('../../database/migrations/011_repair_missing_customers.sql', import.meta.url), 'utf8');
 
 test('dashboard agrupa pela mesma expressao selecionada (ONLY_FULL_GROUP_BY)', () => {
   assert.match(dashboard, /SELECT DATE_FORMAT\(finalized_at,'%Y-%m-%d'\) day,[^`]*GROUP BY DATE_FORMAT\(finalized_at,'%Y-%m-%d'\) ORDER BY day/);
