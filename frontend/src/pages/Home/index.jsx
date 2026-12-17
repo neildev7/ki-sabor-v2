@@ -65,7 +65,7 @@ export default function Home(){
  }
  const message=error&&<p role="alert" className="house-error">{error}</p>;
  return <Front view="site" action={<Link to="/solucoes" className="house-link">Ver cardápio <Icon name="book"/></Link>}
-   footer={<><span>Lorena, SP</span><Link className="house-link" to="/login">Área da equipe</Link></>}>
+   footer={<><Link className="house-link" to="/privacidade">Privacidade</Link><Link className="house-link" to="/login">Área da equipe</Link></>}>
    {entry?<div className="entry-form">
     <span className="house-label">Mesa {entry}</span><h1>Retomar seu pedido?</h1>
     <p>Você já escolheu {draft.reduce((n,p)=>n+p.quantity,0)} {draft.reduce((n,p)=>n+p.quantity,0)===1?'item':'itens'} neste aparelho. Confira antes de enviar.</p>
@@ -86,7 +86,7 @@ export default function Home(){
     <div className="entry-choices">
      <Choice title="Retirar no balcão" icon="bag" onClick={()=>choose('PICKUP')}>Acompanhe o preparo e pague ao retirar.</Choice>
      <Choice title="Comer na pizzaria" icon="slice" onClick={()=>choose('DINE_IN')}>Escolha agora. Na mesa, leia o QR e confirme com a equipe.</Choice>
-     <Choice title="Delivery" icon="pin" onClick={()=>choose('DELIVERY')}>Consulte o frete e acompanhe a entrega em Lorena.</Choice>
+     <Choice title="Delivery" icon="pin" onClick={()=>choose('DELIVERY')}>Consulte o frete para Lorena ou Canas.</Choice>
     </div>
     {last&&sessionStorage.getItem('ks_tracking')&&<Link to={'/status/'+last} className="house-link entry-track">Acompanhar pedido #{last}<Icon name="arrow"/></Link>}
    </>}

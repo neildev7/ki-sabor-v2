@@ -15,6 +15,8 @@ import { operationsRouter } from './src/routes/operations.js';
 import { goLiveRouter } from './src/routes/golive.js';
 import { deliveryRouter } from './src/routes/delivery.js';
 import { customersRouter } from './src/routes/customers.js';
+import {whatsappRouter} from './src/routes/whatsapp.js';
+import {startWhatsAppWorker} from './src/services/whatsappQueue.js';
 const env=loadEnv();
 const app=express();app.locals.env=env;
 if(env.trustProxy)app.set('trust proxy',1);
@@ -28,8 +30,9 @@ if(env.publicDemo)app.use((req,res,next)=>{
   next();
 });
 app.use(requestContext,globalRateLimit);
-app.use(sameOrigin(env.appOrigin));
 app.use(requestPolicy);
+if(env.whatsapp.enabled)app.use('/api/webhooks/whatsapp',whatsappRouter(env));
+app.use(sameOrigin(env.appOrigin));
 app.use('/api/public',publicBudget);
 app.use(['/api/auth','/api/public'],express.json({limit:'64kb',inflate:false}));
 app.use(express.json({limit:'512kb'}));
@@ -51,5 +54,6 @@ export default app;
 if(import.meta.main){
   const host=env.nodeEnv==='production'?'0.0.0.0':'127.0.0.1';
   const server=protectServer(app.listen(env.port,host,()=>console.log(`Ki-Sabor API on ${env.port}`)));
-  process.on('SIGTERM',()=>server.close(()=>process.exit(0)));
+  const stopWhatsApp=env.whatsapp.enabled ? startWhatsAppWorker(env) : null;
+  process.on('SIGTERM',()=>{stopWhatsApp?.();server.close(()=>process.exit(0));});
 }

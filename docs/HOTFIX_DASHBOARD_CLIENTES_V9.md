@@ -6,7 +6,7 @@
 
 ## Correções
 1. `backend/src/routes/dashboard.js`: a consulta de faturamento diário usa `GROUP BY DATE_FORMAT(finalized_at,'%Y-%m-%d')`, a mesma expressão do SELECT, preservando a resposta como data ISO.
-2. `backend/migrations/011_repair_missing_customers.sql`: reparo não destrutivo de schema para a tabela `customers`, usando `CREATE TABLE IF NOT EXISTS` e a estrutura da migration original 009.
+2. `database/migrations/011_repair_missing_customers.sql`: reparo não destrutivo de schema para a tabela `customers`, usando `CREATE TABLE IF NOT EXISTS` e a estrutura da migration original 009.
 3. `backend/scripts/check-migrations.js`: auditoria reconhece repetição intencional com `IF NOT EXISTS`.
 4. `backend/tests/dashboard-customers-hotfix.test.js`: testes de regressão para SQL e preflight.
 

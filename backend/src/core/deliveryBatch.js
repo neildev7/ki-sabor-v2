@@ -1,9 +1,10 @@
 import { fail } from './errors.js';
 
 export function deliveryRegionKey(address) {
+  const city=String(address?.city||'').trim();
   const neighborhood=String(address?.neighborhood||'').trim();
-  if(!neighborhood) fail('INVALID_INPUT',409);
-  return neighborhood.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').toUpperCase();
+  if(!city&&!neighborhood) fail('INVALID_INPUT',409);
+  return [city,neighborhood].filter(Boolean).join(' / ').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').toUpperCase();
 }
 
 export function assertSameDeliveryRegion(addresses) {

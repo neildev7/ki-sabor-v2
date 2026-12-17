@@ -11,9 +11,9 @@ let locked=false;
 try{
   await c.query(`CREATE TABLE IF NOT EXISTS schema_migrations(name VARCHAR(255) PRIMARY KEY,checksum CHAR(64) NOT NULL,state ENUM('RUNNING','APPLIED','FAILED') NOT NULL,applied_at DATETIME NULL,error_text TEXT NULL) ENGINE=InnoDB`);
   const [got]=await c.query(`SELECT GET_LOCK('ki_sabor_migrations',30) ok`);if(!got[0].ok)throw new Error('Migration lock unavailable');locked=true;
-  const names=(await fs.readdir(new URL('../migrations/',import.meta.url))).filter(x=>x.endsWith('.sql')).sort();
+  const names=(await fs.readdir(new URL('../../database/migrations/',import.meta.url))).filter(x=>x.endsWith('.sql')).sort();
   const migrations=new Map();
-  for(const name of names){const sql=await fs.readFile(new URL('../migrations/'+name,import.meta.url),'utf8');migrations.set(name,{sql,checksum:crypto.createHash('sha256').update(sql).digest('hex')});}
+  for(const name of names){const sql=await fs.readFile(new URL('../../database/migrations/'+name,import.meta.url),'utf8');migrations.set(name,{sql,checksum:crypto.createHash('sha256').update(sql).digest('hex')});}
   const [registered]=await c.query(`SELECT name,checksum,state FROM schema_migrations ORDER BY name`);
   for(const row of registered){const local=migrations.get(row.name);if(!local)throw new Error(`Unknown migration in database: ${row.name}`);if(row.state!=='APPLIED')throw new Error(`${row.name} is ${row.state}; manual recovery required`);if(row.checksum!==local.checksum)throw new Error(`${row.name} checksum mismatch`);}
   const applied=new Set(registered.map(x=>x.name));

@@ -1,13 +1,15 @@
 import crypto from 'node:crypto';
+import {whatsappSettings} from './whatsapp.js';
 export function loadEnv(e=process.env){
   const production=e.NODE_ENV==='production';
   const env={
     publicDemo:e.KS_PUBLIC_DEMO==='1',nodeEnv:e.NODE_ENV||'development',port:Number(e.PORT||3000),appOrigin:normalizeOrigin(e.APP_ORIGIN||'http://localhost:8080'),deployDomain:String(e.DEPLOY_DOMAIN||'').trim().toLowerCase(),
     db:{host:e.DB_HOST||'127.0.0.1',port:Number(e.DB_PORT||3306),database:e.DB_NAME||'ki_sabor',user:e.DB_USER||'ki_sabor_app',password:e.DB_PASSWORD||''},
     sessionSecret:e.SESSION_SECRET||'',dataKey:e.DATA_ENCRYPTION_KEY||'',previousDataKey:e.DATA_ENCRYPTION_KEY_PREVIOUS||'',
-    googleRoutesKey:e.GOOGLE_ROUTES_API_KEY||'',deliveryOrigin:e.DELIVERY_ORIGIN||'Av. Mal. Argôlo, 686 - Vila Santa Edwiges, Lorena - SP, 12606-452',
+    googleRoutesKey:e.GOOGLE_ROUTES_API_KEY||'',deliveryOrigin:e.DELIVERY_ORIGIN?.trim()||'Av. Mal. Argôlo, 686 - Vila Santa Edwiges, Lorena - SP, 12606-452',
     privacyContact:e.PRIVACY_CONTACT||'',uploadDir:e.UPLOAD_DIR||'/data/uploads',trustProxy:String(e.TRUST_PROXY||'0')==='1',demoDelivery:!production&&e.DEMO_OPERATION_READY==='1'&&!e.GOOGLE_ROUTES_API_KEY
   };
+  env.whatsapp=whatsappSettings(e);
   if(production&&env.publicDemo){
     const end=Number(e.END_TIME);
     const demoHost=/^[a-z0-9-]+\.trycloudflare\.com$/.test(env.deployDomain)

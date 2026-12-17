@@ -1,10 +1,11 @@
 import {useEffect,useState} from 'react';
+import {Link} from 'react-router-dom';
 import api from '../../services/api';
 import {money} from '../../components/PizzaConfigurator.jsx';
 
 export default function SiteDetails({delivery,contact,onContact,onEdit,busy,quote,setQuote,setBlocked}){
  const [operation,setOperation]=useState(null);
- const [address,setAddress]=useState({cep:'',number:'',complement:'',reference:'',demoPoint:'MATRIZ'});
+ const [address,setAddress]=useState({cep:'',number:'',street:'',complement:'',reference:'',demoPoint:'MATRIZ'});
  const [error,setError]=useState('');
  const [loading,setLoading]=useState(false);
  const available=delivery?operation?.deliveryEnabled:operation?.pickupEnabled;
@@ -50,11 +51,13 @@ export default function SiteDetails({delivery,contact,onContact,onEdit,busy,quot
    </select></label>:<>
     <div className="site-address"><label>CEP<input inputMode="numeric" autoComplete="postal-code" maxLength={9} value={address.cep} onChange={e=>edit('cep',e.target.value)}/></label>
      <label>Número<input maxLength={30} value={address.number} onChange={e=>edit('number',e.target.value)}/></label></div>
+    <label>Rua (para CEP geral)<input autoComplete="address-line1" maxLength={100} value={address.street} onChange={e=>edit('street',e.target.value)}/></label>
     <label>Complemento (opcional)<input maxLength={120} value={address.complement} onChange={e=>edit('complement',e.target.value)}/></label>
     <label>Referência (opcional)<input maxLength={180} value={address.reference} onChange={e=>edit('reference',e.target.value)}/></label>
    </>)}
    {delivery&&available&&!quote&&<button type="button" className="house-action" onClick={calculate}>{loading?'Calculando…':'Calcular frete'}</button>}
   </fieldset>
+  <Link to="/privacidade" target="_blank" rel="noopener">Como usamos seus dados</Link>
   {error&&<p role="alert" className="house-error">{error}</p>}
   {quote&&<div className="site-destination" role="status"><strong>{quote.address.formatted}</strong><p>Frete de {money(quote.feeCents)} · pagamento na entrega</p></div>}
  </section>;

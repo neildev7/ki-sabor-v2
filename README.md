@@ -8,6 +8,18 @@ O cliente monta uma seleção para comer na pizzaria e pode guardá-la por 30 mi
 
 Veja o [roteiro completo e a arquitetura dos pedidos](docs/PEDIDOS-V2.md), as [contas de demonstração](docs/RODAR_LOCALMENTE.md) e a [apresentação do sistema](http://localhost:5173/solucoes). A seção abaixo registra a entrega anterior.
 
+## Estrutura do repositório
+
+| Pasta | Responsabilidade |
+| --- | --- |
+| [backend/](backend/) | API, regras de pedidos, caixa, produção, fila do WhatsApp e conexão com o MySQL |
+| [frontend/](frontend/) | Site do cliente e interfaces da equipe |
+| [database/](database/) | Migrações SQL versionadas do MySQL |
+| [ai/](ai/) | Interpretação estruturada dos pedidos com a OpenAI |
+| [docs/](docs/) | Guias de uso, testes, configuração e implantação |
+
+Os arquivos de Docker e implantação ficam em `ops/`. Os comandos de desenvolvimento e teste ficam em `scripts/`.
+
 ## Histórico da V1 | Ki Sabor Lorena
 
 Versão de 15 de dezembro de 2026 para apresentação local. A interface do cliente começa no QR da mesa. Os caixas dos dois salões trabalham com os garçons. O caixa da frente cuida das retiradas e dos motoboys. Cada caixa abre e fecha o próprio turno.
@@ -109,10 +121,15 @@ O fluxo de produção continua separado em `ops/` e não usa o modo local do Vit
 
 ## Continuação da V7 | novas telas e correções
 
-Esta versão inclui `/novo-pedido` (pedidos internos do caixa), `/clientes` (cadastro e histórico dos clientes), novos controles de caixa, gestão de produtos pela gerência e filtros de período no dashboard. A migration de clientes é `backend/migrations/009_customers.sql`.
+Esta versão inclui `/novo-pedido` (pedidos internos do caixa), `/clientes` (cadastro e histórico dos clientes), novos controles de caixa, gestão de produtos pela gerência e filtros de período no dashboard. A migration de clientes é `database/migrations/009_customers.sql`.
 
 Consulte **`docs/ALTERACOES_V7_CONTINUACAO.md`** para as funcionalidades implementadas, testes executados e pendências que impedem homologação de produção. Não use a base de produção para testar o comando de desenvolvimento.
 
 ## Hotfix do cardápio e erro interno
 
 Esta versão inclui a correção do parse de colunas MySQL JSON nas rotas de cardápio, gerência, entrega e idempotência. Também registra erros internos (com requestId) no terminal do backend para diagnóstico. Consulte `docs/HOTFIX_ERRO_INTERNO.md`.
+
+## Qualidade e WhatsApp
+
+- [Checklist de 50 verificações aplicado ao Ki Sabor](docs/QUALIDADE-50.md)
+- [Pedidos pelo WhatsApp em Lorena e Canas](docs/WHATSAPP.md)

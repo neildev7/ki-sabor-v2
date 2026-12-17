@@ -28,5 +28,7 @@ try{
   await scan(`SELECT qr_token_cipher FROM tables WHERE qr_token_cipher IS NOT NULL ORDER BY id`,['qr_token_cipher']);
   await scan(`SELECT address_cipher,tracking_cipher FROM orders WHERE address_cipher IS NOT NULL OR tracking_cipher IS NOT NULL ORDER BY id`,['address_cipher','tracking_cipher']);
   await scan(`SELECT address_cipher FROM delivery_quotes WHERE address_cipher IS NOT NULL ORDER BY created_at,id`,['address_cipher']);
+  await scan(`SELECT state_cipher FROM whatsapp_sessions ORDER BY id`,['state_cipher']);
+  await scan(`SELECT payload_cipher,reply_cipher FROM whatsapp_messages WHERE payload_cipher IS NOT NULL OR reply_cipher IS NOT NULL ORDER BY id`,['payload_cipher','reply_cipher']);
   process.stdout.write(JSON.stringify({version:1,requiredKeyFingerprints:[...required].sort()}));
 }finally{await pool.end();}

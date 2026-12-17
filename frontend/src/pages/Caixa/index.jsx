@@ -216,20 +216,20 @@ function Register({desk,changeDesk,user,seenQR}){
     <main className="caixa-main" hidden={tab!=='tickets'}>
     {front?
     <section className="caixa-financeiro caixa-balcao"><h2>Balcão e retiradas</h2>
-      {incoming.length>0&&<section className="site-incoming"><h3>Pedidos do site em andamento</h3>
+      {incoming.length>0&&<section className="site-incoming"><h3>Pedidos online em andamento</h3>
        {incoming.map(o=><div className="caixa-movement" key={o.id}>
-        <span><strong>#{o.id} · {o.channel==='DELIVERY'?'Delivery':'Retirada'}</strong> · {o.customer_name}</span>
+        <span><strong>#{o.id} · {o.channel==='DELIVERY'?'Delivery':'Retirada'}</strong> · {o.entry_source==='WHATSAPP'?'WhatsApp':'Site'} · {o.customer_name}</span>
         <span>{{CONFIRMED:'Recebido',PRODUCTION:'Em preparo',EXPEDITION:'Em conferência'}[o.status]} · {money(o.total_cents)}</span>
        </div>)}
        <small>Após a liberação, encaminhe o delivery na aba Motoboys. As retiradas ficam disponíveis para pagamento aqui.</small>
       </section>}
       <p>Pedidos liberados para pagamento.</p>
       <div className="caixa-financeiro-actions">{[['PIX','PIX'],['CASH','Dinheiro'],['CARD','Cartão']].map(([id,title])=><button key={id} aria-pressed={metodo===id} className={metodo===id?'caixa-payment-active':''} onClick={()=>setMetodo(id)}>{title}</button>)}</div>
-      {balcao.length?balcao.map(o=><div className="caixa-movement" key={o.id}><span><strong>#{o.id}</strong> · {o.customer_name||o.channel}</span><div><strong>{money(o.total_cents)}</strong> <button onClick={()=>receberBalcao(o)} disabled={!caixa.open||busy}>Receber</button></div></div>):<p>Não há pedidos de balcão aguardando pagamento.</p>}
+      {balcao.length?balcao.map(o=><div className="caixa-movement" key={o.id}><span><strong>#{o.id}</strong> · {o.entry_source==='WHATSAPP'?'WhatsApp · ':''}{o.customer_name||o.channel}</span><div><strong>{money(o.total_cents)}</strong> <button onClick={()=>receberBalcao(o)} disabled={!caixa.open||busy}>Receber</button></div></div>):<p>Não há pedidos de balcão aguardando pagamento.</p>}
     </section>
     :<Room desk={desk} tables={mesas} calls={calls} deliveries={deliveries}
       newOrders={newOrders} drinks={drinks} loadingNumber={!detalhe&&!erro?selecionada:null}
-      onOpen={abrirMesa} busyId={deliveryBusy} onDeliver={deliverItem}/>} 
+      onOpen={abrirMesa} busyId={deliveryBusy} onDeliver={deliverItem}/>}
     </main>
 
     <dialog ref={panel} className="drawer-overlay" aria-label={detalhe?'Comanda da mesa '+detalhe.table.number:'Comanda da mesa'} onCancel={e=>{e.preventDefault();if(!busy)closeDrawer()}} onClick={e=>{if(!busy&&e.target===e.currentTarget)closeDrawer()}}>

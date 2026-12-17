@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import { preflightMigrationSequence } from '../src/core/migrationPreflight.js';
 
-const dir=new URL('../migrations/',import.meta.url);
+const dir=new URL('../../database/migrations/',import.meta.url);
 const names=fs.readdirSync(dir).filter(x=>x.endsWith('.sql')).sort();
 const migrations=names.map(name=>({name,sql:fs.readFileSync(new URL(name,dir),'utf8')}));
 const tables=new Set(),constraints=new Set(),errors=[];

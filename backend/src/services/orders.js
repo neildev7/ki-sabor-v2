@@ -66,7 +66,7 @@ export async function buildItems(c,items){
  return{items:out};
 }
 
-export async function createPickupOrder({payload,idempotencyKey,dataKey,previousDataKey=''}){
+export async function createPickupOrder({payload,idempotencyKey,dataKey,previousDataKey='',entrySource=null}){
  payload=asObject(payload);
  return tx(async c=>withIdempotency(c,{scope:'PICKUP_ORDER_CREATE',key:idempotencyKey,payload,...orderIdempotencyPolicy(dataKey,previousDataKey)},async()=>{
   const [[setting]]=await c.execute("SELECT value_json FROM settings WHERE setting_key='operation'");
@@ -78,7 +78,7 @@ export async function createPickupOrder({payload,idempotencyKey,dataKey,previous
   const built=await buildItems(c,payload.items),total=computeOrderTotal(built.items);
   if(payload.expectedTotalCents!=null&&payload.expectedTotalCents!==total)fail('PRICE_CHANGED',409);
   const tracking=randomToken(32),trackingHash=sha256(tracking),trackingCipher=encryptJson({token:tracking},dataKey);
-  const [r]=await c.execute("INSERT INTO orders(channel,status,total_cents,customer_name,customer_phone,tracking_hash,tracking_cipher,created_at) VALUES('PICKUP','CONFIRMED',?,?,?,?,?,NOW())",[total,String(payload.customerName).slice(0,120),phone,trackingHash,trackingCipher]);
+  const [r]=await c.execute("INSERT INTO orders(channel,entry_source,status,total_cents,customer_name,customer_phone,tracking_hash,tracking_cipher,created_at) VALUES('PICKUP',?,'CONFIRMED',?,?,?,?,?,NOW())",[entrySource,total,String(payload.customerName).slice(0,120),phone,trackingHash,trackingCipher]);
   await persistItems(c,r.insertId,built.items);
   await audit(c,null,'PICKUP_ORDER_CREATED','ORDER',r.insertId,{total});
   return{orderId:r.insertId,trackingToken:tracking,totalCents:total};
@@ -101,7 +101,7 @@ export async function createAssistedOrder({register=null,tableNumber,payload,use
  }));
 }
 
-export async function createDeliveryOrder({quoteToken,payload,idempotencyKey,dataKey,previousDataKey='',quoteSecret}){
+export async function createDeliveryOrder({quoteToken,payload,idempotencyKey,dataKey,previousDataKey='',quoteSecret,entrySource=null}){
  payload=asObject(payload);
  const {quoteId}=verifyDeliveryQuoteToken(quoteToken,quoteSecret);
  return tx(async c=>withIdempotency(c,{scope:'DELIVERY_ORDER_CREATE',key:idempotencyKey,payload:{quoteId,...payload},...orderIdempotencyPolicy(dataKey,previousDataKey)},async()=>{
@@ -116,7 +116,7 @@ export async function createDeliveryOrder({quoteToken,payload,idempotencyKey,dat
   const built=await buildItems(c,payload.items),total=computeOrderTotal(built.items,Number(q.fee_cents));
   if(payload.expectedTotalCents!=null&&payload.expectedTotalCents!==total)fail('PRICE_CHANGED',409);
   const tracking=randomToken(32),trackingHash=sha256(tracking),trackingCipher=encryptJson({token:tracking},dataKey);
-  const [r]=await c.execute("INSERT INTO orders(channel,status,total_cents,customer_name,customer_phone,address_cipher,tracking_hash,tracking_cipher,created_at) VALUES('DELIVERY','CONFIRMED',?,?,?,?,?,?,NOW())",[total,String(payload.customerName).slice(0,120),phone,q.address_cipher,trackingHash,trackingCipher]);
+  const [r]=await c.execute("INSERT INTO orders(channel,entry_source,status,total_cents,customer_name,customer_phone,address_cipher,tracking_hash,tracking_cipher,created_at) VALUES('DELIVERY',?,'CONFIRMED',?,?,?,?,?,?,NOW())",[entrySource,total,String(payload.customerName).slice(0,120),phone,q.address_cipher,trackingHash,trackingCipher]);
   await persistItems(c,r.insertId,built.items);
   await c.execute('UPDATE delivery_quotes SET used_at=NOW(),address_cipher=NULL WHERE id=?',[q.id]);
   await audit(c,null,'DELIVERY_ORDER_CREATED','ORDER',r.insertId,{total,distanceMeters:q.distance_meters,feeCents:q.fee_cents});

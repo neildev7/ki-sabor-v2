@@ -20,7 +20,9 @@ for(const file of files){
 }
 const index=fs.readFileSync(path.join(root,'frontend/index.html'),'utf8');
 if(!/<html\s+lang=["']pt-BR["']/.test(index))errors.push('frontend/index.html: lang pt-BR ausente');
-if((index.match(/class=["']skip-link["']/g)||[]).length!==1)errors.push('frontend/index.html: deve existir exatamente um skip-link');
+const app=fs.readFileSync(path.join(srcRoot,'App.jsx'),'utf8');
+if((`${index}
+${app}`.match(/class(?:Name)?=["']skip-link["']/g)||[]).length!==1)errors.push('frontend: deve existir exatamente um skip-link');
 const cssFiles=[];function walkCss(dir){for(const d of fs.readdirSync(dir,{withFileTypes:true})){const p=path.join(dir,d.name);if(d.isDirectory())walkCss(p);else if(d.name.endsWith('.css'))cssFiles.push(p);}}walkCss(srcRoot);const css=cssFiles.map(p=>fs.readFileSync(p,'utf8')).join('\n');
 if(!/:focus-visible/.test(css))errors.push('frontend CSS: foco visível ausente');
 if(!/min-height\s*:\s*(?:4[4-9]|[5-9]\d)px/.test(css))errors.push('frontend CSS: alvo mínimo de 44px ausente');

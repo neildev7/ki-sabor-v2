@@ -4,7 +4,7 @@ import api from '../../services/api';
 const headers={'X-KS-Register':'FRONT'};
 const method={CASH:'Dinheiro',PIX:'Pix',CARD:'Cartão',OTHER:'Outro'};
 const money=c=>(Number(c)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-const region=a=>String(a?.neighborhood||'').trim().toLowerCase();
+const region=a=>[a?.city,a?.neighborhood].map(value=>String(value||'').trim()).filter(Boolean).join(' / ').normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/\s+/g,' ').toLowerCase();
 
 export default function CourierDispatch({shift,onCount,reload}){
   const [{waiting,active,people,due},update]=useState({waiting:[],active:[],people:[],due:[]});
@@ -48,14 +48,14 @@ export default function CourierDispatch({shift,onCount,reload}){
     {error&&<p role="alert" className="house-error">{error} <button onClick={()=>{setError('');load()}}>Atualizar</button></p>}
     {notice&&<p role="status">{notice}</p>}
     <section className="pos-card"><h2>Montar rota <span>{waiting.length}</span></h2>
-      <p>Escolha até 3 pedidos do mesmo bairro na ordem de entrega.</p>
+      <p>Escolha até 3 pedidos da mesma cidade e bairro na ordem de entrega.</p>
       {!waiting.length&&<div className="pos-quiet">Os pedidos aparecem aqui após a conferência.</div>}
       {waiting.map(o=>{
         const n=chosen.indexOf(o.deliveryId);
         return <button className="pos-line" key={o.deliveryId} aria-pressed={n>=0}
           disabled={busy||(n<0&&(chosen.length>=3||(first&&region(first.address)!==region(o.address))))}
           onClick={()=>choose(n>=0?chosen.filter(id=>id!==o.deliveryId):[...chosen,o.deliveryId])}>
-          <strong>{n>=0?n+1:'+'}</strong><span>#{o.orderId} · {o.customerName}<small>{[o.address.street,o.address.number,o.address.neighborhood].filter(Boolean).join(', ')}</small></span><b>{money(o.totalCents)}</b>
+          <strong>{n>=0?n+1:'+'}</strong><span>#{o.orderId} · {o.entrySource==='WHATSAPP'?'WhatsApp · ':''}{o.customerName}<small>{[o.address.street,o.address.number,o.address.neighborhood,o.address.city].filter(Boolean).join(', ')}</small></span><b>{money(o.totalCents)}</b>
         </button>
       })}
       <label>Motoboy disponível<select value={rider} onChange={e=>setRider(e.target.value)} disabled={!people.length||busy}>

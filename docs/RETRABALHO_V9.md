@@ -31,7 +31,7 @@ A UI não concede acesso cruzado. As rotas protegidas conferem o papel. O backen
 
 ### Banco de dados e compatibilidade
 
-- Nova migration `backend/migrations/010_flavor_portions.sql` adiciona `global_sizes.slices_count` e `order_item_flavors.slice_count`.
+- Nova migration `database/migrations/010_flavor_portions.sql` adiciona `global_sizes.slices_count` e `order_item_flavors.slice_count`.
 - Pedidos anteriores de um ou dois sabores continuam aceitos quando não enviam `sliceCounts`; pedidos novos com três ou quatro sabores devem enviar a divisão completa.
 - O seed não foi convertido em demonstração. Usuários, pedidos, caixa, clientes e entregas reais permanecem no MySQL.
 - **Não executar `npm run dev:reset-db` para atualizar**: esse comando apaga o banco local de desenvolvimento.
