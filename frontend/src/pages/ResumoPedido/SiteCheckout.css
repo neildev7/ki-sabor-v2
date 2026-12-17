@@ -9,6 +9,7 @@
 .site-address{display:grid;grid-template-columns:3fr 2fr;gap:12px}
 .site-destination,.site-sample{padding:12px 14px;background:#e4ebde;border-left:3px solid #246243}
 .site-details .site-sample{background:#fbedd8;border-color:#a34728;color:#71351f;font-size:14px}
+.guest-review .review-form{display:flex;flex:1;flex-direction:column}
 .guest-slip.site-checkout main.lista-carrinho{padding-bottom:48px;overflow:visible}
 .guest-slip.site-checkout .rodape-finalizar{position:static;transform:none;width:100%;margin-top:0}
 .site-checkout .review-actions .house-action{padding-inline:12px}

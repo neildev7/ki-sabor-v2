@@ -1,10 +1,9 @@
 import {useEffect,useState} from 'react';
-import {Link} from 'react-router-dom';
 import api from '../../services/api';
 import {money as formatarReais} from '../../components/PizzaConfigurator.jsx';
 
 function DadosDoPedidoOnline(
- {delivery: entrega,contact: contato,onContact,onEdit,busy: ocupado,quote: cotacao,setQuote,setBlocked}
+ {delivery: entrega,onEdit,busy: ocupado,quote: cotacao,setQuote,setBlocked}
 ) {
  const [operacao,setOperation]=useState(null);
  const [endereco,setAddress]=useState({cep:'',number:'',street:'',complement:'',reference:'',demoPoint:'MATRIZ'});
@@ -42,13 +41,11 @@ function DadosDoPedidoOnline(
  }
  return (
   <section className="site-details">
-   <h2>{entrega?'Dados da entrega':'Quem vai retirar?'}</h2>
+   <h2>{entrega?'Dados da entrega':'Retirada no balcão'}</h2>
    {!entrega&&<p>Retire e pague no caixa da frente. Acompanhe o preparo pelo número do pedido.</p>}
    {operacao&&!disponivel&&<p className="house-error" role="alert">Esta modalidade está indisponível no momento.</p>}
    {simulado&&<p className="site-sample">Entrega de demonstração. Use dados fictícios. Os destinos e o frete são simulados.</p>}
-   <fieldset disabled={ocupado||carregando}>
-    <label>Nome<input autoComplete="name" value={contato.customerName} maxLength={120} onChange={e=>onContact({...contato,customerName:e.target.value})}/></label>
-    <label>Telefone com DDD<input type="tel" autoComplete="tel" inputMode="tel" value={contato.customerPhone} maxLength={20} onChange={e=>onContact({...contato,customerPhone:e.target.value})}/></label>
+   {entrega&&<fieldset disabled={ocupado||carregando}>
     {entrega&&operacao&&(simulado?<label>Destino de teste<select value={endereco.demoPoint} onChange={e=>edit('demoPoint',e.target.value)}>
       <option value="MATRIZ">Praça da Matriz, Centro</option><option value="ESTACAO">Praça da Estação, Centro</option>
     </select></label>:<>
@@ -59,8 +56,7 @@ function DadosDoPedidoOnline(
      <label>Referência (opcional)<input maxLength={180} value={endereco.reference} onChange={e=>edit('reference',e.target.value)}/></label>
     </>)}
     {entrega&&disponivel&&!cotacao&&<button type="button" className="house-action" onClick={calculate}>{carregando?'Calculando…':'Calcular frete'}</button>}
-   </fieldset>
-   <Link to="/privacidade" target="_blank" rel="noopener">Como usamos seus dados</Link>
+   </fieldset>}
    {erro&&<p role="alert" className="house-error">{erro}</p>}
    {cotacao&&<div className="site-destination" role="status"><strong>{cotacao.address.formatted}</strong><p>Frete de {formatarReais(cotacao.feeCents)} · pagamento na entrega</p></div>}
   </section>

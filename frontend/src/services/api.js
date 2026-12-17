@@ -29,7 +29,7 @@ if(browser){
 }
 
 function endGuestVisit(){
-  for(const chave of ['ks_table_number','ks_table_session','ks_cart','ks_order_idem','ks_channel'])sessionStorage.removeItem(chave);
+  for(const chave of ['ks_table_number','ks_table_session','ks_cart','ks_order_idem','ks_channel','ks_dine_in_review'])sessionStorage.removeItem(chave);
   sessionStorage.setItem('ks_visit_ended','1');
   location.replace('/');
 }

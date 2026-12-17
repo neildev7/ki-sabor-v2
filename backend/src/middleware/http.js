@@ -59,6 +59,7 @@ export { parametrosNumericos as numericParams };
 const ipWriteLimiter=new LimitadorEmMemoria({windowMs:60_000,limit:120,maxKeys:10000});
 const guestLimiter=new LimitadorEmMemoria({windowMs:60_000,limit:12,maxKeys:10000});
 const qrLimiter=new LimitadorEmMemoria({windowMs:60_000,limit:60,maxKeys:10000});
+const limiteIdentificacao=new LimitadorEmMemoria({windowMs:60_000,limit:12,maxKeys:10000});
 const publicOrderLimiter=new LimitadorEmMemoria({windowMs:60_000,limit:35,maxKeys:10000});
 const limited=(resposta,hit)=>{
  if(hit.allowed)return;
@@ -72,6 +73,7 @@ function limiteDeUsoPublico(requisicao, resposta, proximo) {
  if(caminho==='/track')return proximo();
  limited(resposta,ipWriteLimiter.hit(requisicao.ip));
  if(caminho.startsWith('/table/session'))limited(resposta,qrLimiter.hit(requisicao.ip));
+ if(caminho==='/dine-in/contact')limited(resposta,limiteIdentificacao.hit(requisicao.ip));
  if(caminho.startsWith('/orders'))limited(resposta,publicOrderLimiter.hit(requisicao.ip));
  if(['/call','/orders','/table/service'].includes(caminho)){
    const sessao=requisicao.headers['x-table-session'];

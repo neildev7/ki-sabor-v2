@@ -21,7 +21,7 @@ export { contextoDoPedido as orderContext };
 
 function iniciarAtendimentoNaMesa({session: sessao,tableNumber: numeroMesa}) {
  if(!sessao?.startsWith('v2.')||!numeroMesa)throw new Error('Não foi possível confirmar a mesa.');
- for(const chave of ['ks_cart','ks_order_idem'])sessionStorage.removeItem(chave);
+ for(const chave of ['ks_cart','ks_order_idem','ks_dine_in_review'])sessionStorage.removeItem(chave);
  sessionStorage.setItem('ks_table_number',String(numeroMesa));
  sessionStorage.setItem('ks_table_session',sessao);
  escolherCanal('TABLE');

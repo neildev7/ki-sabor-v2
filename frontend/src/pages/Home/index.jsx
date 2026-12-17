@@ -18,7 +18,7 @@ function Inicio() {
  const [ocupado,definirOcupado]=useState(false);
  const [erro,definirErro]=useState('');
  const [entrada,setEntry]=useState(null);
- const [rascunho,setDraft]=useState([]);
+ const [rascunho,setDraft]=useState(null);
  const ultimo=sessionStorage.getItem('ks_last_order');
  const mesa=sessionStorage.getItem('ks_table_number');
  const hasVisit=mesa&&sessionStorage.getItem('ks_table_session')?.startsWith('v2.');
@@ -34,7 +34,7 @@ function Inicio() {
      }
      iniciarAtendimentoNaMesa(dados);
      const selection=await lerRascunho();
-     if(selection.length){setDraft(selection);setEntry(dados.tableNumber)}
+     if(selection.items.length){setDraft(selection);setEntry(dados.tableNumber)}
      else go('/atendimento-mesa',{replace:true});
    }catch(e){definirErro(e.message)}
    finally{definirOcupado(false)}
@@ -57,7 +57,10 @@ function Inicio() {
    go('/cardapio?modo=celular');
  }
  function resume(useDraft){
-   if(useDraft)sessionStorage.setItem('ks_cart',JSON.stringify(rascunho));
+   if(useDraft){
+     sessionStorage.setItem('ks_cart',JSON.stringify(rascunho.items));
+     sessionStorage.setItem('ks_dine_in_review',rascunho.dineContactToken||'');
+   }
    sessionStorage.removeItem('ks_cart_DINE_IN');
    sessionStorage.removeItem('ks_order_idem_DINE_IN');
    limparRascunho();
@@ -69,7 +72,7 @@ function Inicio() {
      footer={<><Link className="house-link" to="/privacidade">Privacidade</Link><Link className="house-link" to="/login">Área da equipe</Link></>}>
      {entrada?<div className="entry-form">
       <span className="house-label">Mesa {entrada}</span><h1>Retomar seu pedido?</h1>
-      <p>Você já escolheu {rascunho.reduce((n,p)=>n+p.quantity,0)} {rascunho.reduce((n,p)=>n+p.quantity,0)===1?'item':'itens'} neste aparelho. Confira antes de enviar.</p>
+      <p>Você já escolheu {rascunho.items.reduce((n,p)=>n+p.quantity,0)} {rascunho.items.reduce((n,p)=>n+p.quantity,0)===1?'item':'itens'} neste aparelho. Confira antes de enviar.</p>
       <button className="house-action" onClick={()=>resume(true)}>Revisar pedido</button>
       <button className="house-link" onClick={()=>resume(false)}>Começar de novo</button>
      </div>:proof?<form className="entry-form" onSubmit={e=>{e.preventDefault();verify({token:proof.token,code: codigo})}}>

@@ -27,10 +27,12 @@ test('liberar outra mesa limpa a comanda anterior e preserva a retirada',t=>{
  assert.throws(()=>iniciarAtendimentoNaMesa({session:'local.antiga',tableNumber:1}));
  store.setItem('ks_cart','pendente');store.setItem('ks_order_idem','anterior');
  store.setItem('ks_cart_PICKUP','retirada');
+ store.setItem('ks_dine_in_review','identificação cifrada da visita anterior');
  iniciarAtendimentoNaMesa({session:'v2.teste',tableNumber:21});
  assert.equal(contextoDoPedido().tableNumber,'21');
  assert.equal(store.getItem('ks_order_idem'),null);
  assert.equal(store.getItem('ks_cart'),null);
+ assert.equal(store.getItem('ks_dine_in_review'),null);
  assert.equal(store.getItem('ks_cart_PICKUP'),'retirada');
  escolherCanal('DELIVERY');
  assert.equal(contextoDoPedido().session,null);

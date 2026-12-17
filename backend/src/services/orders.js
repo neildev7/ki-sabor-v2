@@ -9,12 +9,13 @@ import { assertHalfHalfEnabled as validarDivisaoDeSabores } from '../core/halfHa
 import { normalizeOrderItemInput as normalizarItemDoPedido } from '../core/orderInput.js';
 import { asObject as comoObjeto,positiveInteger as inteiroPositivo } from '../core/input.js';
 import { verifyDeliveryQuoteToken,tableDeliveryChannel } from '../core/deliveryQuote.js';
+import {validarIdentificacaoDoPedido,protegerCpfNaIdempotencia,lerIdentificacaoParaMesa} from '../core/identificacaoPedido.js';
 
 async function criarPedidoDaMesa(
  {tableSession: sessaoMesa,payload: dadosPedido,idempotencyKey: chaveIdempotencia,dataKey: chaveDosDados,previousDataKey: chaveAnteriorDosDados=''}
 ) {
  dadosPedido=comoObjeto(dadosPedido);
- return transacao(async c=>comIdempotencia(c,{scope:'ORDER_CREATE',key:chaveIdempotencia,payload:{tableSessionHash:sha256(String(sessaoMesa||'')),items:dadosPedido.items},...orderIdempotencyPolicy(chaveDosDados,chaveAnteriorDosDados)},async()=>{
+ return transacao(async c=>comIdempotencia(c,{scope:'ORDER_CREATE',key:chaveIdempotencia,payload:{tableSessionHash:sha256(String(sessaoMesa||'')),items:dadosPedido.items,dineContactToken:dadosPedido.dineContactToken},...orderIdempotencyPolicy(chaveDosDados,chaveAnteriorDosDados)},async()=>{
   const [[mesa]]=await c.execute("SELECT t.id,t.number,t.active,s.expires_at FROM table_sessions s JOIN tables t ON t.id=s.table_id WHERE s.token_hash=? FOR UPDATE",[sha256(sessaoMesa)]);
   if(!mesa||!mesa.active||new Date(mesa.expires_at)<=new Date())falhar('TABLE_NOT_FOUND',404);
   const [[pause]]=await c.execute("SELECT value_json FROM settings WHERE setting_key='operation'");
@@ -22,10 +23,12 @@ async function criarPedidoDaMesa(
   if(operacao.pauseQr)falhar('TABLE_QR_PAUSED',409);
   if(operacao.tableOrderEnabled!==true)falhar('TABLE_ORDER_DISABLED',409);
   await assertChannelOpen(c,'QR');
+  const identificacao=dadosPedido.dineContactToken===undefined?null:lerIdentificacaoParaMesa(dadosPedido.dineContactToken,chaveDosDados,chaveAnteriorDosDados);
   const itensCalculados=await calcularItens(c,dadosPedido.items),total=calcularTotalDoPedido(itensCalculados.items);
   if(dadosPedido.expectedTotalCents!=null&&dadosPedido.expectedTotalCents!==total)falhar('PRICE_CHANGED',409);
   const rastreio=gerarTokenAleatorio(32),hashRastreio=sha256(rastreio),rastreioCifrado=cifrarJson({token:rastreio},chaveDosDados);
-  const [r]=await c.execute("INSERT INTO orders(channel,table_id,status,total_cents,tracking_hash,tracking_cipher,created_at) VALUES('TABLE',?,'CONFIRMED',?,?,?,NOW())",[mesa.id,total,hashRastreio,rastreioCifrado]);
+  const [r]=await c.execute("INSERT INTO orders(channel,table_id,status,total_cents,customer_name,customer_phone,tracking_hash,tracking_cipher,created_at) VALUES('TABLE',?,'CONFIRMED',?,?,?,?,?,NOW())",[mesa.id,total,identificacao?.nome??null,identificacao?.telefone??null,hashRastreio,rastreioCifrado]);
+  await guardarCpf(c,r.insertId,identificacao,chaveDosDados);
   await persistItems(c,r.insertId,itensCalculados.items);
   await registrarAuditoria(c,null,'ORDER_CREATED','ORDER',r.insertId,{channel:'TABLE',tableNumber:mesa.number,total});
   return {orderId:r.insertId,trackingToken:rastreio,totalCents:total};
@@ -73,20 +76,20 @@ async function calcularItens(c, itens) {
 export { calcularItens as buildItems };
 
 async function criarPedidoParaRetirada(
- {payload: dadosPedido,idempotencyKey: chaveIdempotencia,dataKey: chaveDosDados,previousDataKey: chaveAnteriorDosDados='',entrySource=null}
+ {payload: dadosPedido,idempotencyKey: chaveIdempotencia,dataKey: chaveDosDados,previousDataKey: chaveAnteriorDosDados='',contactSecret,entrySource=null}
 ) {
  dadosPedido=comoObjeto(dadosPedido);
- return transacao(async c=>comIdempotencia(c,{scope:'PICKUP_ORDER_CREATE',key:chaveIdempotencia,payload: dadosPedido,...orderIdempotencyPolicy(chaveDosDados,chaveAnteriorDosDados)},async()=>{
+ return transacao(async c=>comIdempotencia(c,{scope:'PICKUP_ORDER_CREATE',key:chaveIdempotencia,payload:protegerCpfNaIdempotencia(dadosPedido,contactSecret),...orderIdempotencyPolicy(chaveDosDados,chaveAnteriorDosDados)},async()=>{
   const [[configuracao]]=await c.execute("SELECT value_json FROM settings WHERE setting_key='operation'");
   const operacao=parse(configuracao?.value_json)||{};
   if(operacao.pausePickup!==false)falhar('MENU_CLOSED',409);
   await assertChannelOpen(c,'PICKUP');
-  const telefone=String(dadosPedido.customerPhone||'').replace(/\D/g,'');
-  if(!String(dadosPedido.customerName||'').trim()||telefone.length<10||telefone.length>13)falhar('INVALID_INPUT',400);
+  const identificacao=identificarPedidoExterno(dadosPedido,entrySource);
   const itensCalculados=await calcularItens(c,dadosPedido.items),total=calcularTotalDoPedido(itensCalculados.items);
   if(dadosPedido.expectedTotalCents!=null&&dadosPedido.expectedTotalCents!==total)falhar('PRICE_CHANGED',409);
   const rastreio=gerarTokenAleatorio(32),hashRastreio=sha256(rastreio),rastreioCifrado=cifrarJson({token:rastreio},chaveDosDados);
-  const [r]=await c.execute("INSERT INTO orders(channel,entry_source,status,total_cents,customer_name,customer_phone,tracking_hash,tracking_cipher,created_at) VALUES('PICKUP',?,'CONFIRMED',?,?,?,?,?,NOW())",[entrySource,total,String(dadosPedido.customerName).slice(0,120),telefone,hashRastreio,rastreioCifrado]);
+  const [r]=await c.execute("INSERT INTO orders(channel,entry_source,status,total_cents,customer_name,customer_phone,tracking_hash,tracking_cipher,created_at) VALUES('PICKUP',?,'CONFIRMED',?,?,?,?,?,NOW())",[entrySource,total,identificacao.nome,identificacao.telefone,hashRastreio,rastreioCifrado]);
+  await guardarCpf(c,r.insertId,identificacao,chaveDosDados);
   await persistItems(c,r.insertId,itensCalculados.items);
   await registrarAuditoria(c,null,'PICKUP_ORDER_CREATED','ORDER',r.insertId,{total});
   return {orderId:r.insertId,trackingToken:rastreio,totalCents:total};
@@ -120,19 +123,19 @@ async function criarPedidoParaEntrega(
 ) {
  dadosPedido=comoObjeto(dadosPedido);
  const {quoteId: cotacaoId}=verifyDeliveryQuoteToken(tokenCotacao,quoteSecret);
- return transacao(async c=>comIdempotencia(c,{scope:'DELIVERY_ORDER_CREATE',key:chaveIdempotencia,payload:{quoteId: cotacaoId,...dadosPedido},...orderIdempotencyPolicy(chaveDosDados,chaveAnteriorDosDados)},async()=>{
+ return transacao(async c=>comIdempotencia(c,{scope:'DELIVERY_ORDER_CREATE',key:chaveIdempotencia,payload:{quoteId: cotacaoId,...protegerCpfNaIdempotencia(dadosPedido,quoteSecret)},...orderIdempotencyPolicy(chaveDosDados,chaveAnteriorDosDados)},async()=>{
   const [[configuracao]]=await c.execute("SELECT value_json FROM settings WHERE setting_key='operation' FOR UPDATE");
   const operacao=parse(configuracao?.value_json)||{};
   if(operacao.pauseDelivery!==false)falhar('MENU_CLOSED',409);
   await assertChannelOpen(c,'DELIVERY');
   const [[q]]=await c.execute('SELECT * FROM delivery_quotes WHERE id=? AND quote_hash=? FOR UPDATE',[cotacaoId,sha256(tokenCotacao)]);
   if(!q||q.used_at||new Date(q.expires_at)<=new Date())falhar(q?.used_at?'QUOTE_USED':'INVALID_QUOTE',409);
-  const telefone=String(dadosPedido.customerPhone||'').replace(/\D/g,'');
-  if(!String(dadosPedido.customerName||'').trim()||telefone.length<10||telefone.length>13)falhar('INVALID_INPUT',400);
+  const identificacao=identificarPedidoExterno(dadosPedido,entrySource);
   const itensCalculados=await calcularItens(c,dadosPedido.items),total=calcularTotalDoPedido(itensCalculados.items,Number(q.fee_cents));
   if(dadosPedido.expectedTotalCents!=null&&dadosPedido.expectedTotalCents!==total)falhar('PRICE_CHANGED',409);
   const rastreio=gerarTokenAleatorio(32),hashRastreio=sha256(rastreio),rastreioCifrado=cifrarJson({token:rastreio},chaveDosDados);
-  const [r]=await c.execute("INSERT INTO orders(channel,entry_source,status,total_cents,customer_name,customer_phone,address_cipher,tracking_hash,tracking_cipher,created_at) VALUES('DELIVERY',?,'CONFIRMED',?,?,?,?,?,?,NOW())",[entrySource,total,String(dadosPedido.customerName).slice(0,120),telefone,q.address_cipher,hashRastreio,rastreioCifrado]);
+  const [r]=await c.execute("INSERT INTO orders(channel,entry_source,status,total_cents,customer_name,customer_phone,address_cipher,tracking_hash,tracking_cipher,created_at) VALUES('DELIVERY',?,'CONFIRMED',?,?,?,?,?,?,NOW())",[entrySource,total,identificacao.nome,identificacao.telefone,q.address_cipher,hashRastreio,rastreioCifrado]);
+  await guardarCpf(c,r.insertId,identificacao,chaveDosDados);
   await persistItems(c,r.insertId,itensCalculados.items);
   await c.execute('UPDATE delivery_quotes SET used_at=NOW(),address_cipher=NULL WHERE id=?',[q.id]);
   await registrarAuditoria(c,null,'DELIVERY_ORDER_CREATED','ORDER',r.insertId,{total,distanceMeters:q.distance_meters,feeCents:q.fee_cents});
@@ -141,6 +144,21 @@ async function criarPedidoParaEntrega(
 }
 
 export { criarPedidoParaEntrega as createDeliveryOrder };
+
+function identificarPedidoExterno(dados,origem){
+ if(origem!=='WHATSAPP')return validarIdentificacaoDoPedido(dados);
+ const nome=String(dados.customerName||'').trim().slice(0,120);
+ const telefone=String(dados.customerPhone||'').replace(/\D/g,'');
+ if(!nome||!/^\d{10,13}$/.test(telefone))falhar('INVALID_INPUT',400);
+ return {nome,telefone};
+}
+
+async function guardarCpf(c,pedidoId,identificacao,chave){
+ if(!identificacao?.cpf)return;
+ await c.execute('INSERT INTO order_identities(order_id,cpf_cipher) VALUES(?,?)',
+  [pedidoId,cifrarJson({cpf:identificacao.cpf},chave)]);
+}
+
 
 async function criarPedidoDeBalcao(
  {channel: canal,payload: dadosPedido,userId: usuarioId,dataKey: chaveDosDados,previousDataKey: chaveAnteriorDosDados='',idempotencyKey: chaveIdempotencia}
