@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
-import {MenuBook,MenuPrices} from '../Cardapio/MenuBook';
-import {illustrativeProductImage,illustrativeOnly} from '../../lib/productImages';
-import {Brand,Icon,Dialog} from '../../components/House';
+import {MenuBook as LivroDoCardapio,MenuPrices as PrecosDoCardapio} from '../Cardapio/MenuBook';
+import {illustrativeProductImage as imagemIlustrativaDoProduto,illustrativeOnly as apenasIlustrativa} from '../../lib/productImages';
+import {Brand as Marca,Icon as Icone,Dialog as CaixaDeDialogo} from '../../components/House';
 import './Solucoes.css';
 
 const modules = [
@@ -27,15 +27,15 @@ const modules = [
 const initiallyActive = ['waiter', 'courier', 'pdv', 'kds', 'finance', 'reports'];
 
 export default function Solucoes() {
-  const [menu,setMenu]=useState({products:[]});
-  const [error,setError]=useState('');
-  const [loading,setLoading]=useState(true);
-  const [detail,select]=useState(null);
+  const [menu,definirCardapio]=useState({products:[]});
+  const [erro,definirErro]=useState('');
+  const [carregando,definirCarregamento]=useState(true);
+  const [detalhe,selecionar]=useState(null);
   const system=useRef(null);
   useEffect(()=>{
     let live=true;
-    api.get('/public/menu').then(({data})=>{if(live)setMenu(data)})
-      .catch(e=>{if(live)setError(e.message)}).finally(()=>{if(live)setLoading(false)});
+    api.get('/public/menu').then(({data: dados})=>{if(live)definirCardapio(dados)})
+      .catch(e=>{if(live)definirErro(e.message)}).finally(()=>{if(live)definirCarregamento(false)});
     return ()=>{live=false};
   },[]);
   function openSystem(){
@@ -43,73 +43,75 @@ export default function Solucoes() {
     system.current.querySelector('summary').focus({preventScroll:true});
     system.current.scrollIntoView({block:'start'});
   }
-  const navigate = useNavigate();
-  const [active, setActive] = useState(initiallyActive);
-  const [filter, setFilter] = useState('Todos');
-  const [notice, setNotice] = useState('');
-  const shown = useMemo(() => modules.filter((item) => filter === 'Todos' || item.type === filter), [filter]);
-  const enabled = active.length;
+  const navegar = useNavigate();
+  const [ativo, setActive] = useState(initiallyActive);
+  const [filtro, definirFiltro] = useState('Todos');
+  const [aviso, definirAviso] = useState('');
+  const shown = useMemo(() => modules.filter((item) => filtro === 'Todos' || item.type === filtro), [filtro]);
+  const habilitado = ativo.length;
   function toggle(item) {
-    setActive((current) => current.includes(item.id) ? current.filter((id) => id !== item.id) : [...current, item.id]);
-    setNotice(active.includes(item.id) ? `${item.name} removido da seleção.` : `${item.name} adicionado à seleção.`);
+    setActive((atual) => atual.includes(item.id) ? atual.filter((id) => id !== item.id) : [...atual, item.id]);
+    definirAviso(ativo.includes(item.id) ? `${item.name} removido da seleção.` : `${item.name} adicionado à seleção.`);
   }
 
-  return <div className="casa">
-    <header className="casa-bar">
-      <a href="#cardapio" aria-label="Ki Sabor, cardápio"><Brand/></a>
-      <nav aria-label="Navegação da apresentação">
-        <a href="#cardapio">Cardápio</a>
-        <button onClick={()=>navigate('/')}>Fazer pedido</button>
-        <button onClick={openSystem}>Sistema</button>
-      </nav>
-      <button className="casa-team" onClick={()=>navigate('/login')}>Equipe</button>
-    </header>
-    {loading?<div className="oven-loading" role="status">Carregando cardápio…</div>:<>
-    <div className="menu-entry"><button className="forno-table" onClick={()=>navigate('/')}>Fazer pedido <Icon name="arrow"/></button></div>
-    <MenuBook preview assisted menu={menu} error={error} loading={loading} onRetry={()=>location.reload()} onSelect={select}>
-      {detail&&<Dialog className="menu-dialog consultation" label={detail.name} onClose={()=>select(null)}>
-        <div className="ks-menu-details">
-         <button type="button" className="ks-menu-details-close" aria-label="Fechar detalhes" onClick={()=>select(null)}><Icon name="close"/></button>
-         {illustrativeProductImage(detail)&&<img src={illustrativeProductImage(detail)} alt=""/>}
-         <div className="ks-menu-details-body">
-          {illustrativeOnly(detail)&&<small>Foto ilustrativa</small>}
-          <h2>{detail.name}</h2>
-          <MenuPrices menu={menu} product={detail}/>
-          <p>{detail.description}</p>
-          {detail.ingredients&&detail.ingredients!==detail.description&&<p>{detail.ingredients}</p>}
-          {detail.allergens&&<p>Alérgenos: {detail.allergens}</p>}
-          <button className="house-action" onClick={()=>navigate('/')}>Fazer pedido</button>
-          <button className="house-link" onClick={()=>select(null)}>Voltar ao cardápio</button>
-         </div>
+  return (
+    <div className="casa">
+      <header className="casa-bar">
+        <a href="#cardapio" aria-label="Ki Sabor, cardápio"><Marca/></a>
+        <nav aria-label="Navegação da apresentação">
+          <a href="#cardapio">Cardápio</a>
+          <button onClick={()=>navegar('/')}>Fazer pedido</button>
+          <button onClick={openSystem}>Sistema</button>
+        </nav>
+        <button className="casa-team" onClick={()=>navegar('/login')}>Equipe</button>
+      </header>
+      {carregando?<div className="oven-loading" role="status">Carregando cardápio…</div>:<>
+      <div className="menu-entry"><button className="forno-table" onClick={()=>navegar('/')}>Fazer pedido <Icone name="arrow"/></button></div>
+      <LivroDoCardapio preview assisted menu={menu} error={erro} loading={carregando} onRetry={()=>location.reload()} onSelect={selecionar}>
+        {detalhe&&<CaixaDeDialogo className="menu-dialog consultation" label={detalhe.name} onClose={()=>selecionar(null)}>
+          <div className="ks-menu-details">
+           <button type="button" className="ks-menu-details-close" aria-label="Fechar detalhes" onClick={()=>selecionar(null)}><Icone name="close"/></button>
+           {imagemIlustrativaDoProduto(detalhe)&&<img src={imagemIlustrativaDoProduto(detalhe)} alt=""/>}
+           <div className="ks-menu-details-body">
+            {apenasIlustrativa(detalhe)&&<small>Foto ilustrativa</small>}
+            <h2>{detalhe.name}</h2>
+            <PrecosDoCardapio menu={menu} product={detalhe}/>
+            <p>{detalhe.description}</p>
+            {detalhe.ingredients&&detalhe.ingredients!==detalhe.description&&<p>{detalhe.ingredients}</p>}
+            {detalhe.allergens&&<p>Alérgenos: {detalhe.allergens}</p>}
+            <button className="house-action" onClick={()=>navegar('/')}>Fazer pedido</button>
+            <button className="house-link" onClick={()=>selecionar(null)}>Voltar ao cardápio</button>
+           </div>
+          </div>
+        </CaixaDeDialogo>}
+      </LivroDoCardapio>
+      </>}
+      <details ref={system} className="showroom">
+       <summary>O sistema da pizzaria</summary>
+       <section id="solucoes">
+        <div className="show-filters">
+          <div role="group" aria-label="Filtrar recursos">
+            {['Todos','Disponível','Integração','Indisponível'].map(tipo=><button key={tipo} aria-pressed={filtro===tipo} onClick={()=>definirFiltro(tipo)}>{tipo}</button>)}
+          </div>
+          <strong>{habilitado} na seleção</strong>
         </div>
-      </Dialog>}
-    </MenuBook>
-    </>}
-    <details ref={system} className="showroom">
-     <summary>O sistema da pizzaria</summary>
-     <section id="solucoes">
-      <div className="show-filters">
-        <div role="group" aria-label="Filtrar recursos">
-          {['Todos','Disponível','Integração','Indisponível'].map(type=><button key={type} aria-pressed={filter===type} onClick={()=>setFilter(type)}>{type}</button>)}
-        </div>
-        <strong>{enabled} na seleção</strong>
-      </div>
-      <p className="show-summary" role="status">{notice||'Escolha os recursos para a apresentação.'} A seleção não ativa serviços.</p>
-      {shown.map(item=><article key={item.id}>
-        <div><h3>{item.name}</h3><p>{item.description}</p></div>
-        <div><strong>{item.type}</strong>{item.key&&<small>{item.key}</small>}</div>
-        <button aria-label={'Selecionar '+item.name} aria-pressed={active.includes(item.id)} onClick={()=>toggle(item)}>
-          <Icon name={active.includes(item.id)?'check':'plus'}/>{active.includes(item.id)?'Selecionado':'Selecionar'}
-        </button>
-      </article>)}
-    </section>
-    <section id="integracoes">
-      <h2>Sobre a demonstração</h2>
-      <p>Os pedidos de teste aparecem na cozinha, no caixa do salão e nos relatórios. A frente cuida das retiradas e dos motoboys.</p>
-      <p>WhatsApp, Stone, emissão fiscal, pagamento online, TEF e balança dependem de integração com os fornecedores.</p>
-      <button className="house-action" onClick={()=>navigate('/login')}>Entrar na operação <Icon name="arrow"/></button>
-    </section>
-    </details>
-    <footer className="casa-bar"><Brand/><button className="house-link" onClick={()=>window.scrollTo({top:0})}>Voltar ao topo</button></footer>
-  </div>;
+        <p className="show-summary" role="status">{aviso||'Escolha os recursos para a apresentação.'} A seleção não ativa serviços.</p>
+        {shown.map(item=><article key={item.id}>
+          <div><h3>{item.name}</h3><p>{item.description}</p></div>
+          <div><strong>{item.type}</strong>{item.key&&<small>{item.key}</small>}</div>
+          <button aria-label={'Selecionar '+item.name} aria-pressed={ativo.includes(item.id)} onClick={()=>toggle(item)}>
+            <Icone name={ativo.includes(item.id)?'check':'plus'}/>{ativo.includes(item.id)?'Selecionado':'Selecionar'}
+          </button>
+        </article>)}
+      </section>
+      <section id="integracoes">
+        <h2>Sobre a demonstração</h2>
+        <p>Os pedidos de teste aparecem na cozinha, no caixa do salão e nos relatórios. A frente cuida das retiradas e dos motoboys.</p>
+        <p>WhatsApp, Stone, emissão fiscal, pagamento online, TEF e balança dependem de integração com os fornecedores.</p>
+        <button className="house-action" onClick={()=>navegar('/login')}>Entrar na operação <Icone name="arrow"/></button>
+      </section>
+      </details>
+      <footer className="casa-bar"><Marca/><button className="house-link" onClick={()=>window.scrollTo({top:0})}>Voltar ao topo</button></footer>
+    </div>
+  );
 }

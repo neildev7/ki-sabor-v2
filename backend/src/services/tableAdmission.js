@@ -1,67 +1,71 @@
 import {randomInt} from 'node:crypto';
-import {tx} from '../db/pool.js';
-import {fail} from '../core/errors.js';
-import {parseDbJson} from '../core/dbJson.js';
-import {randomToken,sha256,hmac,timingEqual} from '../core/security.js';
+import {tx as transacao} from '../db/pool.js';
+import {fail as falhar} from '../core/errors.js';
+import {parseDbJson as interpretarJsonDoBanco} from '../core/dbJson.js';
+import {randomToken as gerarTokenAleatorio,sha256,hmac,timingEqual as compararEmTempoConstante} from '../core/security.js';
 import {qrSvg} from '../core/qr.js';
 
 const lifetime=180;
-const codeHash=(env,id,code)=>sha256(hmac('table-presence:'+id+':'+code,env.sessionSecret));
+const hashDoCodigo=(ambiente,id,codigo)=>sha256(hmac('table-presence:'+id+':'+codigo,ambiente.sessionSecret));
 async function checkOperation(c){
- const [[op]]=await c.execute("SELECT value_json FROM settings WHERE setting_key='operation'");
- if(!op||parseDbJson(op.value_json).pauseQr!==false)fail('TABLE_QR_PAUSED',409);
+ const [[operacao]]=await c.execute("SELECT value_json FROM settings WHERE setting_key='operation'");
+ if(!operacao||interpretarJsonDoBanco(operacao.value_json).pauseQr!==false)falhar('TABLE_QR_PAUSED',409);
 }
 
-export async function issueAdmission({number,operator,desk,env}){
- return tx(async c=>{
+async function emitirLiberacao({number: numero,operator: operador,desk: posto,env: ambiente}) {
+ return transacao(async c=>{
    await checkOperation(c);
-   const [[table]]=await c.execute('SELECT id,number,floor FROM tables WHERE number=? AND active=1 FOR UPDATE',[number]);
-   if(!table)fail('TABLE_NOT_FOUND',404);
-   if(desk&&desk!==table.floor)fail('WRONG_REGISTER',409);
-   const pass=randomToken(),code=String(randomInt(100000,1000000));
-   const target=env.appOrigin+'/#visita='+pass;
-   const svg=qrSvg(target);
-   await c.execute('DELETE FROM table_admissions WHERE table_id=?',[table.id]);
+   const [[mesa]]=await c.execute('SELECT id,number,floor FROM tables WHERE number=? AND active=1 FOR UPDATE',[numero]);
+   if(!mesa)falhar('TABLE_NOT_FOUND',404);
+   if(posto&&posto!==mesa.floor)falhar('WRONG_REGISTER',409);
+   const pass=gerarTokenAleatorio(),codigo=String(randomInt(100000,1000000));
+   const alvo=ambiente.appOrigin+'/#visita='+pass;
+   const svg=qrSvg(alvo);
+   await c.execute('DELETE FROM table_admissions WHERE table_id=?',[mesa.id]);
    await c.execute('INSERT INTO table_admissions(table_id,pass_hash,code_hash,issued_by,expires_at) VALUES(?,?,?,?,DATE_ADD(NOW(),INTERVAL ? SECOND))',
-     [table.id,sha256(pass),codeHash(env,table.id,code),operator,lifetime]);
-   await c.execute("INSERT INTO audit_log(user_id,action,entity_type,entity_id,data_json,created_at) VALUES(?,'TABLE_PASS_ISSUED','TABLE',?,JSON_OBJECT(),NOW())",[operator,String(table.id)]);
-   return {tableNumber:table.number,code,qr:'data:image/svg+xml;base64,'+Buffer.from(svg).toString('base64'),expiresIn:lifetime,...(env.nodeEnv==='development'?{target}:{})};
+     [mesa.id,sha256(pass),hashDoCodigo(ambiente,mesa.id,codigo),operador,lifetime]);
+   await c.execute("INSERT INTO audit_log(user_id,action,entity_type,entity_id,data_json,created_at) VALUES(?,'TABLE_PASS_ISSUED','TABLE',?,JSON_OBJECT(),NOW())",[operador,String(mesa.id)]);
+   return {tableNumber:mesa.number,code: codigo,qr:'data:image/svg+xml;base64,'+Buffer.from(svg).toString('base64'),expiresIn:lifetime,...(ambiente.nodeEnv==='development'?{target: alvo}:{})};
  });
 }
 
-export async function beginVisit(body,env){
- const {token,pass,code}=body||{};
- const valid=value=>typeof value==='string'&&/^[a-zA-Z0-9_-]{32,128}$/.test(value);
- const byPhone=valid(pass)&&token===undefined;
- const printed=valid(token)&&pass===undefined;
- if(!byPhone&&!printed)fail('TABLE_NOT_FOUND',404);
- const result=await tx(async c=>{
+export { emitirLiberacao as issueAdmission };
+
+async function iniciarVisita(corpo, ambiente) {
+ const {token,pass,code: codigo}=corpo||{};
+ const valido=valor=>typeof valor==='string'&&/^[a-zA-Z0-9_-]{32,128}$/.test(valor);
+ const byPhone=valido(pass)&&token===undefined;
+ const printed=valido(token)&&pass===undefined;
+ if(!byPhone&&!printed)falhar('TABLE_NOT_FOUND',404);
+ const resultado=await transacao(async c=>{
    await checkOperation(c);
-   // Always lock the table before its pass, like payment and transfer.
-   let table;
+   // Bloqueie a mesa antes da liberação, como no pagamento e na transferência.
+   let mesa;
    if(pass){
      const [[found]]=await c.execute('SELECT table_id FROM table_admissions WHERE pass_hash=?',[sha256(pass)]);
-     if(!found)fail('PRESENCE_INVALID',409);
-     [[table]]=await c.execute('SELECT id,number FROM tables WHERE id=? AND active=1 FOR UPDATE',[found.table_id]);
+     if(!found)falhar('PRESENCE_INVALID',409);
+     [[mesa]]=await c.execute('SELECT id,number FROM tables WHERE id=? AND active=1 FOR UPDATE',[found.table_id]);
    }else{
-     [[table]]=await c.execute('SELECT id,number FROM tables WHERE qr_token_hash=? AND active=1 FOR UPDATE',[sha256(token)]);
+     [[mesa]]=await c.execute('SELECT id,number FROM tables WHERE qr_token_hash=? AND active=1 FOR UPDATE',[sha256(token)]);
    }
-   if(!table)fail('TABLE_NOT_FOUND',404);
-   if(!pass&&code===undefined)return {tableNumber:table.number,needsPresence:true};
-   const [[admission]]=await c.execute('SELECT * FROM table_admissions WHERE table_id=? AND expires_at>NOW() AND attempts<5 FOR UPDATE',[table.id]);
-   if(!admission)fail('PRESENCE_INVALID',409);
+   if(!mesa)falhar('TABLE_NOT_FOUND',404);
+   if(!pass&&codigo===undefined)return {tableNumber:mesa.number,needsPresence:true};
+   const [[admission]]=await c.execute('SELECT * FROM table_admissions WHERE table_id=? AND expires_at>NOW() AND attempts<5 FOR UPDATE',[mesa.id]);
+   if(!admission)falhar('PRESENCE_INVALID',409);
    if(pass){
-     if(!timingEqual(admission.pass_hash,sha256(pass)))fail('PRESENCE_INVALID',409);
-   }else if(typeof code!=='string'||!/^\d{6}$/.test(code)||!timingEqual(admission.code_hash,codeHash(env,table.id,code))){
-     await c.execute('UPDATE table_admissions SET attempts=attempts+1 WHERE table_id=?',[table.id]);
+     if(!compararEmTempoConstante(admission.pass_hash,sha256(pass)))falhar('PRESENCE_INVALID',409);
+   }else if(typeof codigo!=='string'||!/^\d{6}$/.test(codigo)||!compararEmTempoConstante(admission.code_hash,hashDoCodigo(ambiente,mesa.id,codigo))){
+     await c.execute('UPDATE table_admissions SET attempts=attempts+1 WHERE table_id=?',[mesa.id]);
      return null;
    }
-   await c.execute('DELETE FROM table_admissions WHERE table_id=?',[table.id]);
-   const session='v2.'+randomToken();
-   await c.execute('INSERT INTO table_sessions(table_id,token_hash,expires_at,created_at) VALUES(?,?,DATE_ADD(NOW(),INTERVAL 4 HOUR),NOW())',[table.id,sha256(session)]);
-   await c.execute("INSERT INTO audit_log(user_id,action,entity_type,entity_id,data_json,created_at) VALUES(?,'TABLE_PASS_USED','TABLE',?,JSON_OBJECT(),NOW())",[admission.issued_by,String(table.id)]);
-   return {tableNumber:table.number,session};
+   await c.execute('DELETE FROM table_admissions WHERE table_id=?',[mesa.id]);
+   const sessao='v2.'+gerarTokenAleatorio();
+   await c.execute('INSERT INTO table_sessions(table_id,token_hash,expires_at,created_at) VALUES(?,?,DATE_ADD(NOW(),INTERVAL 4 HOUR),NOW())',[mesa.id,sha256(sessao)]);
+   await c.execute("INSERT INTO audit_log(user_id,action,entity_type,entity_id,data_json,created_at) VALUES(?,'TABLE_PASS_USED','TABLE',?,JSON_OBJECT(),NOW())",[admission.issued_by,String(mesa.id)]);
+   return {tableNumber:mesa.number,session: sessao};
  });
- if(!result)fail('PRESENCE_INVALID',409);
- return result;
+ if(!resultado)falhar('PRESENCE_INVALID',409);
+ return resultado;
 }
+
+export { iniciarVisita as beginVisit };

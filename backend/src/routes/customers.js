@@ -1,50 +1,53 @@
 import { Router } from 'express';
-import { pool, tx } from '../db/pool.js';
-import { roles } from '../middleware/auth.js';
-import { encryptJson, decryptJson } from '../core/security.js';
-import { customerInput } from '../core/customerInput.js';
-import { fail } from '../core/errors.js';
-import { numericParams } from '../middleware/http.js';
+import { pool as conexoes, tx as transacao } from '../db/pool.js';
+import { roles as papeis } from '../middleware/auth.js';
+import { encryptJson as cifrarJson, decryptJson as decifrarJson } from '../core/security.js';
+import { customerInput as dadosDoCliente } from '../core/customerInput.js';
+import { fail as falhar } from '../core/errors.js';
+import { numericParams as parametrosNumericos } from '../middleware/http.js';
 
-function reveal(row, env) {
+function reveal(linha, ambiente) {
   let profile={notes:'',address:{}};
-  if (row.profile_cipher) profile=decryptJson(row.profile_cipher,env.dataKey,env.previousDataKey);
-  return {id:row.id,name:row.name,phone:row.phone,createdAt:row.created_at,...profile};
+  if (linha.profile_cipher) profile=decifrarJson(linha.profile_cipher,ambiente.dataKey,ambiente.previousDataKey);
+  return {id:linha.id,name:linha.name,phone:linha.phone,createdAt:linha.created_at,...profile};
 }
-async function audit(c,userId,action,id){
-  await c.execute(`INSERT INTO audit_log(user_id,action,entity_type,entity_id,data_json,created_at) VALUES(?,?, 'CUSTOMER',?,NULL,NOW())`,[userId,action,String(id)]);
+async function registrarAuditoria(c,usuarioId,acao,id){
+  await c.execute(`INSERT INTO audit_log(user_id,action,entity_type,entity_id,data_json,created_at) VALUES(?,?, 'CUSTOMER',?,NULL,NOW())`,[usuarioId,acao,String(id)]);
 }
-export function customersRouter(env){
-  const r=Router();numericParams(r);r.use(roles('MANAGER'));
-  r.get('/',async(req,res,next)=>{try{
-    const query=String(req.query.search||'').trim().slice(0,120);
-    const digits=query.replace(/\D/g,'');
-    const [rows]=await pool.execute(`SELECT c.id,c.name,c.phone,c.created_at,
+
+function roteadorDeClientes(ambiente) {
+  const r=Router();parametrosNumericos(r);r.use(papeis('MANAGER'));
+  r.get('/',async(requisicao,resposta,proximo)=>{try{
+    const consulta=String(requisicao.query.search||'').trim().slice(0,120);
+    const digits=consulta.replace(/\D/g,'');
+    const [linhas]=await conexoes.execute(`SELECT c.id,c.name,c.phone,c.created_at,
        (SELECT COUNT(*) FROM orders o WHERE o.customer_phone=c.phone AND o.status='FINALIZED') paid_orders,
        (SELECT COALESCE(SUM(o.total_cents),0) FROM orders o WHERE o.customer_phone=c.phone AND o.status='FINALIZED') total_paid_cents
-       FROM customers c WHERE c.name LIKE ? OR (?<>'' AND c.phone LIKE ?) ORDER BY c.name LIMIT 100`,[`%${query.replace(/[\\%_]/g,'\\$&')}%`,digits,`%${digits}%`]);
-    res.json({customers:rows.map(x=>({id:x.id,name:x.name,phone:x.phone,createdAt:x.created_at,paidOrders:Number(x.paid_orders),totalPaidCents:Number(x.total_paid_cents)}))});
-  }catch(e){next(e)}});
-  r.get('/:id',async(req,res,next)=>{try{
-    const [[row]]=await pool.execute(`SELECT * FROM customers WHERE id=?`,[Number(req.params.id)]);
-    if(!row) fail('INVALID_INPUT',404);
-    const [orders]=await pool.execute(`SELECT id,channel,status,total_cents,created_at FROM orders WHERE customer_phone=? ORDER BY created_at DESC LIMIT 100`,[row.phone]);
-    res.json({customer:reveal(row,env),orders:orders.map(x=>({...x,total_cents:Number(x.total_cents)}))});
-  }catch(e){next(e)}});
-  r.post('/',async(req,res,next)=>{try{
-    const data=customerInput(req.body),cipher=encryptJson(data.profile,env.dataKey);
-    const id=await tx(async c=>{const [result]=await c.execute(`INSERT INTO customers(name,phone,profile_cipher) VALUES(?,?,?)`,[data.name,data.phone,cipher]);await audit(c,req.user.id,'CUSTOMER_CREATED',result.insertId);return result.insertId;});
-    res.status(201).json({id});
-  }catch(e){next(e)}});
-  r.put('/:id',async(req,res,next)=>{try{
-    const id=Number(req.params.id),data=customerInput(req.body),cipher=encryptJson(data.profile,env.dataKey);
-    await tx(async c=>{const [result]=await c.execute(`UPDATE customers SET name=?,phone=?,profile_cipher=? WHERE id=?`,[data.name,data.phone,cipher,id]);if(!result.affectedRows)fail('INVALID_INPUT',404);await audit(c,req.user.id,'CUSTOMER_UPDATED',id);});
-    res.json({ok:true});
-  }catch(e){next(e)}});
-  r.delete('/:id',async(req,res,next)=>{try{
-    const id=Number(req.params.id);
-    await tx(async c=>{const [result]=await c.execute(`DELETE FROM customers WHERE id=?`,[id]);if(!result.affectedRows)fail('INVALID_INPUT',404);await audit(c,req.user.id,'CUSTOMER_DELETED',id);});
-    res.json({ok:true});
-  }catch(e){next(e)}});
+       FROM customers c WHERE c.name LIKE ? OR (?<>'' AND c.phone LIKE ?) ORDER BY c.name LIMIT 100`,[`%${consulta.replace(/[\\%_]/g,'\\$&')}%`,digits,`%${digits}%`]);
+    resposta.json({customers:linhas.map(x=>({id:x.id,name:x.name,phone:x.phone,createdAt:x.created_at,paidOrders:Number(x.paid_orders),totalPaidCents:Number(x.total_paid_cents)}))});
+  }catch(e){proximo(e)}});
+  r.get('/:id',async(requisicao,resposta,proximo)=>{try{
+    const [[linha]]=await conexoes.execute(`SELECT * FROM customers WHERE id=?`,[Number(requisicao.params.id)]);
+    if(!linha) falhar('INVALID_INPUT',404);
+    const [pedidos]=await conexoes.execute(`SELECT id,channel,status,total_cents,created_at FROM orders WHERE customer_phone=? ORDER BY created_at DESC LIMIT 100`,[linha.phone]);
+    resposta.json({customer:reveal(linha,ambiente),orders:pedidos.map(x=>({...x,total_cents:Number(x.total_cents)}))});
+  }catch(e){proximo(e)}});
+  r.post('/',async(requisicao,resposta,proximo)=>{try{
+    const dados=dadosDoCliente(requisicao.body),cipher=cifrarJson(dados.profile,ambiente.dataKey);
+    const id=await transacao(async c=>{const [resultado]=await c.execute(`INSERT INTO customers(name,phone,profile_cipher) VALUES(?,?,?)`,[dados.name,dados.phone,cipher]);await registrarAuditoria(c,requisicao.user.id,'CUSTOMER_CREATED',resultado.insertId);return resultado.insertId;});
+    resposta.status(201).json({id});
+  }catch(e){proximo(e)}});
+  r.put('/:id',async(requisicao,resposta,proximo)=>{try{
+    const id=Number(requisicao.params.id),dados=dadosDoCliente(requisicao.body),cipher=cifrarJson(dados.profile,ambiente.dataKey);
+    await transacao(async c=>{const [resultado]=await c.execute(`UPDATE customers SET name=?,phone=?,profile_cipher=? WHERE id=?`,[dados.name,dados.phone,cipher,id]);if(!resultado.affectedRows)falhar('INVALID_INPUT',404);await registrarAuditoria(c,requisicao.user.id,'CUSTOMER_UPDATED',id);});
+    resposta.json({ok:true});
+  }catch(e){proximo(e)}});
+  r.delete('/:id',async(requisicao,resposta,proximo)=>{try{
+    const id=Number(requisicao.params.id);
+    await transacao(async c=>{const [resultado]=await c.execute(`DELETE FROM customers WHERE id=?`,[id]);if(!resultado.affectedRows)falhar('INVALID_INPUT',404);await registrarAuditoria(c,requisicao.user.id,'CUSTOMER_DELETED',id);});
+    resposta.json({ok:true});
+  }catch(e){proximo(e)}});
   return r;
 }
+
+export { roteadorDeClientes as customersRouter };

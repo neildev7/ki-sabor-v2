@@ -1,4 +1,4 @@
-import {pizzaSizeName} from '../../lib/pizzaSizes.js';
+import {pizzaSizeName as nomeDoTamanhoDaPizza} from '../../lib/pizzaSizes.js';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import api from '../../services/api';
 import './Cozinha.css';
@@ -19,8 +19,8 @@ function tocarAlerta() {
   } catch { /* áudio depende de interação do navegador */ }
 }
 
-export default function Cozinha({ user, initialStation, desk, onCount, onChange }) {
-  const station = initialStation || (user?.role === 'PIZZAIOLO' ? 'PIZZAIOLO' : user?.role === 'BAR' ? 'BAR' : 'KITCHEN');
+export default function Cozinha({ user: usuario, initialStation, desk: posto, onCount, onChange: aoAlterar }) {
+  const estacao = initialStation || (usuario?.role === 'PIZZAIOLO' ? 'PIZZAIOLO' : usuario?.role === 'BAR' ? 'BAR' : 'KITCHEN');
   const [dados, setDados] = useState({ tasks: [], recentDone: [], allDay: [], productionTotals: [] });
   const [horaAtual, setHoraAtual] = useState(new Date());
   const [modoConsolidado, setModoConsolidado] = useState(false);
@@ -31,7 +31,7 @@ export default function Cozinha({ user, initialStation, desk, onCount, onChange 
 
   const carregar = useCallback(async () => {
     try {
-      const { data } = await api.get(`/staff/kds/${station}`,desk?{headers:{'X-KS-Register':desk}}:{});
+      const { data } = await api.get(`/staff/kds/${estacao}`,posto?{headers:{'X-KS-Register':posto}}:{});
       onCount?.(data.tasks.length);
       const novos = data.tasks.filter((t) => t.status === 'READY').length;
       if (novos > ultimaQtd.current) tocarAlerta();
@@ -40,25 +40,25 @@ export default function Cozinha({ user, initialStation, desk, onCount, onChange 
       setErro('');
     } catch (e) { setErro(e.message); }
     finally { setCarregando(false); }
-  }, [station,desk,onCount]);
+  }, [estacao,posto,onCount]);
 
   useEffect(() => {
     setCarregando(true);
     carregar();
-    const timer = setInterval(() => { setHoraAtual(new Date()); carregar(); }, 5000);
-    return () => clearInterval(timer);
+    const temporizador = setInterval(() => { setHoraAtual(new Date()); carregar(); }, 5000);
+    return () => clearInterval(temporizador);
   }, [carregar]);
 
   async function acao(id, tipo) {
     if(updatingId!==null)return;setUpdatingId(id);
-    try { await api.post(`/staff/kds/task/${id}/${tipo}`, {},desk?{headers:{'X-KS-Register':desk}}:{}); await carregar();onChange?.(); }
+    try { await api.post(`/staff/kds/task/${id}/${tipo}`, {},posto?{headers:{'X-KS-Register':posto}}:{}); await carregar();aoAlterar?.(); }
     catch (e) { setErro(e.message); }finally{setUpdatingId(null)}
   }
 
   const filaNovos = dados.tasks.filter((t) => ['READY', 'WAITING'].includes(t.status));
   const filaPreparo = dados.tasks.filter((t) => t.status === 'IN_PROGRESS');
   const titleByStation = { PIZZAIOLO:['Fila dos pizzaiolos','Montagem e forno'], BAR:['Fila de bebidas','Bebidas e apoio'], KITCHEN:['Fila da cozinha','Pré-preparo e cozinha'] };
-  const [titulo, subtitulo] = titleByStation[station] || titleByStation.KITCHEN;
+  const [titulo, subtitulo] = titleByStation[estacao] || titleByStation.KITCHEN;
 
   const totais = useMemo(() => dados.productionTotals || [], [dados.productionTotals]);
 
@@ -70,7 +70,7 @@ export default function Cozinha({ user, initialStation, desk, onCount, onChange 
         <div><h1 className="kds-titulo-principal">{titulo}</h1><span className="kds-subtitulo">{subtitulo}</span></div>
         <div className="kds-controles">
           
-          {!desk&&<button aria-pressed={modoConsolidado} className={`btn-visao ${modoConsolidado ? 'modo-consolidado' : ''}`} onClick={() => setModoConsolidado((x) => !x)}>{modoConsolidado ? 'Voltar para pedidos' : 'Visão consolidada'}</button>}
+          {!posto&&<button aria-pressed={modoConsolidado} className={`btn-visao ${modoConsolidado ? 'modo-consolidado' : ''}`} onClick={() => setModoConsolidado((x) => !x)}>{modoConsolidado ? 'Voltar para pedidos' : 'Visão consolidada'}</button>}
           
         </div>
       </header>
@@ -82,21 +82,21 @@ export default function Cozinha({ user, initialStation, desk, onCount, onChange 
         <main className="visao-consolidada">
           <h2 className="titulo-consolidado">Produção total ativa</h2>
           <div className="grid-consolidada">
-            {totais.length ? totais.map((item) => <div key={`${item.flavors}-${item.size_code}`} className="item-consolidado"><span>{item.flavors}{station==='PIZZAIOLO'&&' · '+pizzaSizeName(item.size_code)}</span><div className="qtd-consolidada">{item.quantity}</div></div>) : <p className="kds-vazio">Nenhum item na fila.</p>}
+            {totais.length ? totais.map((item) => <div key={`${item.flavors}-${item.size_code}`} className="item-consolidado"><span>{item.flavors}{estacao==='PIZZAIOLO'&&' · '+nomeDoTamanhoDaPizza(item.size_code)}</span><div className="qtd-consolidada">{item.quantity}</div></div>) : <p className="kds-vazio">Nenhum item na fila.</p>}
           </div>
         </main>
       ) : (
         <main className="kds-board">
-          <KdsColuna station={station} titulo="Aguardando início" tarefas={filaNovos} agora={horaAtual} tipo="novo" onAction={acao} updatingId={updatingId} />
-          <KdsColuna station={station} titulo="Em produção" tarefas={filaPreparo} agora={horaAtual} tipo="preparo" onAction={acao} updatingId={updatingId} />
-          <section className="kds-coluna kds-recent-column"><div className="kds-coluna-header">Finalizados recentemente <span className="badge-count">{dados.recentDone.length}</span></div><div className="kds-recent-list">{dados.recentDone.length?dados.recentDone.slice(0,10).map(t=><article key={t.id}><strong>{t.table_number?`Mesa ${t.table_number}`:`Pedido #${t.order_id}`}</strong><span>{t.flavors}{station==='PIZZAIOLO'&&' · '+pizzaSizeName(t.size_code)}</span><small>Finalizado às {new Date(t.completed_at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small></article>):<p className="kds-vazio">Ainda não há itens finalizados recentemente.</p>}</div></section>
+          <KdsColuna station={estacao} titulo="Aguardando início" tarefas={filaNovos} agora={horaAtual} tipo="novo" onAction={acao} updatingId={updatingId} />
+          <KdsColuna station={estacao} titulo="Em produção" tarefas={filaPreparo} agora={horaAtual} tipo="preparo" onAction={acao} updatingId={updatingId} />
+          <section className="kds-coluna kds-recent-column"><div className="kds-coluna-header">Finalizados recentemente <span className="badge-count">{dados.recentDone.length}</span></div><div className="kds-recent-list">{dados.recentDone.length?dados.recentDone.slice(0,10).map(t=><article key={t.id}><strong>{t.table_number?`Mesa ${t.table_number}`:`Pedido #${t.order_id}`}</strong><span>{t.flavors}{estacao==='PIZZAIOLO'&&' · '+nomeDoTamanhoDaPizza(t.size_code)}</span><small>Finalizado às {new Date(t.completed_at).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small></article>):<p className="kds-vazio">Ainda não há itens finalizados recentemente.</p>}</div></section>
         </main>
       )}
     </div>
   );
 }
 
-function KdsColuna({ station, titulo, tarefas, agora, tipo, onAction, updatingId }) {
+function KdsColuna({ station: estacao, titulo, tarefas, agora, tipo, onAction, updatingId }) {
   return (
     <section className="kds-coluna">
       <div className={`kds-coluna-header ${tipo === 'novo' ? 'coluna-novos' : 'coluna-preparo'}`}>{titulo}<span className="badge-count">{tarefas.length}</span></div>
@@ -108,7 +108,7 @@ function KdsColuna({ station, titulo, tarefas, agora, tipo, onAction, updatingId
           return (
             <article key={tarefa.id} className={`kds-card ${sla}`}>
               <div className="card-topo"><span className="kds-mesa">{tarefa.table_number ? `Mesa ${tarefa.table_number}` : `Pedido #${tarefa.order_id}`}</span><span className={`kds-tempo ${min >= 25 ? 'atrasado' : ''}`}>{waitLabel(min)}</span></div>
-              <div className="kds-item"><span className="kds-tamanho">{tarefa.quantity}×{station==='PIZZAIOLO'&&' · '+pizzaSizeName(tarefa.size_code)}</span><div className="kds-sabor">{tarefa.flavors}</div>{station==='BAR'&&<div className="ks-drink-time">{tarefa.table_number?(tarefa.service_timing==='NOW'?'Levar agora':'Com a pizza'):tarefa.channel==='DELIVERY'?'Entrega':'Retirada no balcão'}</div>}{tarefa.crust_name && <div className="kds-obs">Borda: {tarefa.crust_name}</div>}{tarefa.notes && <div className="kds-obs">{tarefa.notes}</div>}</div>
+              <div className="kds-item"><span className="kds-tamanho">{tarefa.quantity}×{estacao==='PIZZAIOLO'&&' · '+nomeDoTamanhoDaPizza(tarefa.size_code)}</span><div className="kds-sabor">{tarefa.flavors}</div>{estacao==='BAR'&&<div className="ks-drink-time">{tarefa.table_number?(tarefa.service_timing==='NOW'?'Levar agora':'Com a pizza'):tarefa.channel==='DELIVERY'?'Entrega':'Retirada no balcão'}</div>}{tarefa.crust_name && <div className="kds-obs">Borda: {tarefa.crust_name}</div>}{tarefa.notes && <div className="kds-obs">{tarefa.notes}</div>}</div>
               {tarefa.status === 'WAITING' ? <div className="kds-dependencia">Aguardando etapa anterior</div> : tarefa.status === 'READY' ? <button className="kds-btn btn-iniciar" disabled={updatingId!==null} onClick={() => onAction(tarefa.id, 'start')}>Começar</button> : <button className="kds-btn btn-finalizar" disabled={updatingId!==null} onClick={() => onAction(tarefa.id, 'complete')}>Concluir</button>}
             </article>
           );

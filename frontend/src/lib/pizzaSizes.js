@@ -1,29 +1,40 @@
-export const pizzaSizeName=code=>({G:'Grande',M:'Média',B:'Brotinho'}[code]||code||'');
-export const isPizza=product=>product.station==='PIZZAIOLO';
-export const countSlices=size=>Number(size?.slices_count||8);
+const nomeDoTamanhoDaPizza=codigo=>({G:'Grande',M:'Média',B:'Brotinho'}[codigo]||codigo||'');
+export { nomeDoTamanhoDaPizza as pizzaSizeName };
+const ehPizza=produto=>produto.station==='PIZZAIOLO';
+export { ehPizza as isPizza };
+const contarFatias=tamanho=>Number(tamanho?.slices_count||8);
+export { contarFatias as countSlices };
 
-export function distributeSlices(total,parts) {
- if(parts<1||parts>total)return [];
- const base=Math.floor(total/parts);
- return Array.from({length:parts},(_,i)=>base+(i<total%parts?1:0));
+function distribuirFatias(total, partes) {
+ if(partes<1||partes>total)return [];
+ const base=Math.floor(total/partes);
+ return Array.from({length:partes},(_,i)=>base+(i<total%partes?1:0));
 }
 
-export function sizeRule(id,size,overrides=[]) {
- const row=overrides.find(x=>Number(x.product_id)===Number(id)&&x.size_code===size.code);
- return {available:row?.available==null||!!Number(row.available),extraCents:Number(row?.extra_cents??size.extra_cents??0)};
+export { distribuirFatias as distributeSlices };
+
+function regraDoTamanho(id, tamanho, overrides=[]) {
+ const linha=overrides.find(x=>Number(x.product_id)===Number(id)&&x.size_code===tamanho.code);
+ return {available:linha?.available==null||!!Number(linha.available),extraCents:Number(linha?.extra_cents??tamanho.extra_cents??0)};
 }
 
-export function priceForFlavors(flavors,size,overrides,crust) {
- if(!flavors.length||!size)return 0;
- const highest=Math.max(...flavors.map(p=>Number(p.price_cents)+sizeRule(p.id,size,overrides).extraCents));
- const price=highest-(flavors.every(isPizza)?Number(size.discount_cents||0):0);
- return price>0?price+Number(crust?.price_cents||0):0;
+export { regraDoTamanho as sizeRule };
+
+function precoDosSabores(sabores, tamanho, overrides, borda) {
+ if(!sabores.length||!tamanho)return 0;
+ const highest=Math.max(...sabores.map(p=>Number(p.price_cents)+regraDoTamanho(p.id,tamanho,overrides).extraCents));
+ const preco=highest-(sabores.every(ehPizza)?Number(tamanho.discount_cents||0):0);
+ return preco>0?preco+Number(borda?.price_cents||0):0;
 }
 
-export function availableSizes(menu,flavors) {
- if(!flavors.length)return [];
- return menu.sizes.filter(size=>
-   (size.code==='G'||flavors.every(isPizza)) &&
-   flavors.every(p=>sizeRule(p.id,size,menu.overrides).available&&priceForFlavors([p],size,menu.overrides)>0)
+export { precoDosSabores as priceForFlavors };
+
+function tamanhosDisponiveis(menu, sabores) {
+ if(!sabores.length)return [];
+ return menu.sizes.filter(tamanho=>
+   (tamanho.code==='G'||sabores.every(ehPizza)) &&
+   sabores.every(p=>regraDoTamanho(p.id,tamanho,menu.overrides).available&&precoDosSabores([p],tamanho,menu.overrides)>0)
  );
 }
+
+export { tamanhosDisponiveis as availableSizes };

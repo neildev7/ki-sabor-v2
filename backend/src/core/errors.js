@@ -1,12 +1,14 @@
-export class AppError extends Error {
-  constructor(code, status, message, details = undefined) {
-    super(message);
+class ErroDaAplicacao extends Error {
+  constructor(codigo, status, mensagem, detalhes = undefined) {
+    super(mensagem);
     this.name = 'AppError';
-    this.code = code;
+    this.code = codigo;
     this.status = status;
-    this.details = details;
+    this.details = detalhes;
   }
 }
+
+export { ErroDaAplicacao as AppError };
 
 const MESSAGES = {
   PRESENCE_INVALID: 'Liberação inválida ou vencida. Peça uma nova ao garçom.',
@@ -47,12 +49,16 @@ const MESSAGES = {
   INTERNAL: 'Não foi possível concluir a operação. Tente novamente ou chame o responsável.'
 };
 
-export function fail(code, status = 400, details) {
-  throw new AppError(code, status, MESSAGES[code] ?? MESSAGES.INVALID_INPUT, details);
+function falhar(codigo, status = 400, detalhes) {
+  throw new ErroDaAplicacao(codigo, status, MESSAGES[codigo] ?? MESSAGES.INVALID_INPUT, detalhes);
 }
 
-export function asPublicError(err) {
-  if (err instanceof AppError) return { status: err.status, body: { error: err.code, message: err.message, details: err.details } };
-  if(err?.code==='ER_DUP_ENTRY')return{status:409,body:{error:'DUPLICATE',message:MESSAGES.DUPLICATE}};
+export { falhar as fail };
+
+function formatarErroPublico(falha) {
+  if (falha instanceof ErroDaAplicacao) return { status: falha.status, body: { error: falha.code, message: falha.message, details: falha.details } };
+  if(falha?.code==='ER_DUP_ENTRY')return{status:409,body:{error:'DUPLICATE',message:MESSAGES.DUPLICATE}};
   return { status: 500, body: { error: 'INTERNAL', message: MESSAGES.INTERNAL } };
 }
+
+export { formatarErroPublico as asPublicError };

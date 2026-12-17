@@ -3,76 +3,89 @@ const STORE_NAME = 'drafts';
 const WAITER_DRAFT_ID = 'waiter-current-draft';
 
 function openDatabase() {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolver, rejeitar) => {
     if (!('indexedDB' in window)) {
-      reject(new Error('Este navegador não oferece armazenamento local para rascunhos.'));
+      rejeitar(new Error('Este navegador não oferece armazenamento local para rascunhos.'));
       return;
     }
-    const request = window.indexedDB.open(DB_NAME, 1);
-    request.onupgradeneeded = () => {
-      if (!request.result.objectStoreNames.contains(STORE_NAME)) request.result.createObjectStore(STORE_NAME);
+    const solicitar = window.indexedDB.open(DB_NAME, 1);
+    solicitar.onupgradeneeded = () => {
+      if (!solicitar.result.objectStoreNames.contains(STORE_NAME)) solicitar.result.createObjectStore(STORE_NAME);
     };
-    request.onsuccess = () => resolve(request.result);
-    request.onerror = () => reject(request.error || new Error('Não foi possível abrir o armazenamento local.'));
+    solicitar.onsuccess = () => resolver(solicitar.result);
+    solicitar.onerror = () => rejeitar(solicitar.error || new Error('Não foi possível abrir o armazenamento local.'));
   });
 }
 
-async function withStore(mode, operation) {
+async function withStore(mode, operacao) {
   const database = await openDatabase();
-  return new Promise((resolve, reject) => {
+  return new Promise((resolver, rejeitar) => {
     const transaction = database.transaction(STORE_NAME, mode);
-    const store = transaction.objectStore(STORE_NAME);
-    let result;
-    try { result = operation(store); } catch (error) { database.close(); reject(error); return; }
-    transaction.oncomplete = () => { database.close(); resolve(result?.result); };
-    transaction.onerror = () => { database.close(); reject(transaction.error || result?.error || new Error('Não foi possível salvar o rascunho.')); };
-    transaction.onabort = () => { database.close(); reject(transaction.error || new Error('Operação de rascunho cancelada.')); };
+    const armazenamento = transaction.objectStore(STORE_NAME);
+    let resultado;
+    try { resultado = operacao(armazenamento); } catch (erro) { database.close(); rejeitar(erro); return; }
+    transaction.oncomplete = () => { database.close(); resolver(resultado?.result); };
+    transaction.onerror = () => { database.close(); rejeitar(transaction.error || resultado?.error || new Error('Não foi possível salvar o rascunho.')); };
+    transaction.onabort = () => { database.close(); rejeitar(transaction.error || new Error('Operação de rascunho cancelada.')); };
   });
 }
 
-export async function loadWaiterDraft(userId) {
+async function carregarRascunhoDoGarcom(usuarioId) {
   try {
-    const key=WAITER_DRAFT_ID+':'+userId;
-    const result=await withStore('readwrite',store=>{
-      store.delete(WAITER_DRAFT_ID);
-      const request=store.get(key);
-      request.onsuccess=()=>{if(request.result&&!(Date.parse(request.result.savedAt)>Date.now()-12*3600000))store.delete(key)};
-      return request;
+    const chave=WAITER_DRAFT_ID+':'+usuarioId;
+    const resultado=await withStore('readwrite',armazenamento=>{
+      armazenamento.delete(WAITER_DRAFT_ID);
+      const solicitar=armazenamento.get(chave);
+      solicitar.onsuccess=()=>{if(solicitar.result&&!(Date.parse(solicitar.result.savedAt)>Date.now()-12*3600000))armazenamento.delete(chave)};
+      return solicitar;
     });
-    return result && Date.parse(result.savedAt)>Date.now()-12*3600000 && Array.isArray(result.items) ? result : { tableNumber: null, items: [], intentKey: null };
+    return resultado && Date.parse(resultado.savedAt)>Date.now()-12*3600000 && Array.isArray(resultado.items) ? resultado : { tableNumber: null, items: [], intentKey: null };
   } catch { return { tableNumber: null, items: [], intentKey: null }; }
 }
 
-export async function saveWaiterDraft(draft,userId) {
-  const key=WAITER_DRAFT_ID+':'+userId;
-  if(!draft.items?.length&&!draft.tableNumber)return withStore('readwrite',store=>store.delete(key));
-  return withStore('readwrite', (store) => store.put({
-    tableNumber: Number.isInteger(Number(draft.tableNumber)) ? Number(draft.tableNumber) : null,
-    items: Array.isArray(draft.items) ? draft.items : [],
-    intentKey: draft.intentKey || null,
+export { carregarRascunhoDoGarcom as loadWaiterDraft };
+
+async function salvarRascunhoDoGarcom(rascunho, usuarioId) {
+  const chave=WAITER_DRAFT_ID+':'+usuarioId;
+  if(!rascunho.items?.length&&!rascunho.tableNumber)return withStore('readwrite',armazenamento=>armazenamento.delete(chave));
+  return withStore('readwrite', (armazenamento) => armazenamento.put({
+    tableNumber: Number.isInteger(Number(rascunho.tableNumber)) ? Number(rascunho.tableNumber) : null,
+    items: Array.isArray(rascunho.items) ? rascunho.items : [],
+    intentKey: rascunho.intentKey || null,
     savedAt: new Date().toISOString(),
-  }, key));
+  }, chave));
 }
+
+export { salvarRascunhoDoGarcom as saveWaiterDraft };
 
 // Entre abas, salve apenas a seleção de produtos. Nunca salve autorizações, contatos ou endereço.
 const dineKey='dine-selection-v2';
-export function saveDraft(items){
- const products=items.map(({id,flavorIds,flavorNames,sizeCode,sizeName,sliceCounts,crustId,crustName,quantity,unitEstimateCents,isPizza,isDrink,serviceTiming,notes})=>({
-   id,flavorIds,flavorNames,sizeCode,sizeName,sliceCounts,crustId,crustName,quantity,unitEstimateCents,isPizza,isDrink,serviceTiming,notes
+
+function salvarRascunho(itens) {
+ const produtos=itens.map(({id,flavorIds,flavorNames: nomesDosSabores,sizeCode: codigoTamanho,sizeName,sliceCounts: quantidadesDeFatias,crustId: bordaId,crustName,quantity: quantidade,unitEstimateCents,isPizza: ehPizza,isDrink,serviceTiming: momentoDeServir,notes: observacoes})=>({
+   id,flavorIds,flavorNames: nomesDosSabores,sizeCode: codigoTamanho,sizeName,sliceCounts: quantidadesDeFatias,crustId: bordaId,crustName,quantity: quantidade,unitEstimateCents,isPizza: ehPizza,isDrink,serviceTiming: momentoDeServir,notes: observacoes
  }));
- return withStore('readwrite',store=>store.put({items:products,expires:Date.now()+1800000},dineKey));
+ return withStore('readwrite',armazenamento=>armazenamento.put({items:produtos,expires:Date.now()+1800000},dineKey));
 }
-export async function clearDraft(){
- try{await withStore('readwrite',store=>store.delete(dineKey))}catch{}
+
+export { salvarRascunho as saveDraft };
+
+async function limparRascunho() {
+ try{await withStore('readwrite',armazenamento=>armazenamento.delete(dineKey))}catch{}
 }
-export async function readDraft(){
+
+export { limparRascunho as clearDraft };
+
+async function lerRascunho() {
  try{
-   const saved=await withStore('readwrite',store=>{
-     const req=store.get(dineKey);
-     req.onsuccess=()=>{if(req.result&&!(req.result.expires>Date.now()))store.delete(dineKey)};
-     return req;
+   const saved=await withStore('readwrite',armazenamento=>{
+     const requisicao=armazenamento.get(dineKey);
+     requisicao.onsuccess=()=>{if(requisicao.result&&!(requisicao.result.expires>Date.now()))armazenamento.delete(dineKey)};
+     return requisicao;
    });
    if(saved?.expires>Date.now()&&Array.isArray(saved.items))return saved.items;
  }catch{}
  return [];
 }
+
+export { lerRascunho as readDraft };

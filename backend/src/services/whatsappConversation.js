@@ -1,143 +1,148 @@
 import {randomInt, randomUUID} from 'node:crypto';
-import {AppError} from '../core/errors.js';
-import {MemoryLimiter} from '../core/rateLimiter.js';
+import {AppError as ErroDaAplicacao} from '../core/errors.js';
+import {MemoryLimiter as LimitadorEmMemoria} from '../core/rateLimiter.js';
 import {sha256} from '../core/security.js';
-import {computeOrderTotal} from '../core/pricing.js';
-import {pool} from '../db/pool.js';
-import {buildItems, createPickupOrder} from './orders.js';
-import {createQuotedDelivery, lookupServiceCep, quoteDelivery} from './delivery.js';
-import {interpretOrder} from '../../../ai/orderInterpreter.mjs';
+import {computeOrderTotal as calcularTotalDoPedido} from '../core/pricing.js';
+import {pool as conexoes} from '../db/pool.js';
+import {buildItems as calcularItens, createPickupOrder as criarPedidoParaRetirada} from './orders.js';
+import {createQuotedDelivery as criarEntregaCotada, lookupServiceCep as consultarCepAtendido, quoteDelivery as cotarEntrega} from './delivery.js';
+import {interpretOrder as interpretarPedido} from '../../../ai/orderInterpreter.mjs';
 
-const interpretationPerContact=new MemoryLimiter({limit:6});
-const interpretationTotal=new MemoryLimiter({limit:30,maxKeys:1});
+const interpretationPerContact=new LimitadorEmMemoria({limit:6});
+const interpretationTotal=new LimitadorEmMemoria({limit:30,maxKeys:1});
 
-const choose = 'Olá! Atendo pedidos para Lorena e Canas (SP). Digite 1 para entrega ou 2 para retirar no balcão. Escreva ATENDENTE para ver como falar com a equipe.';
-const askAddress = 'Envie o endereço neste formato: CEP; número; rua (se o CEP for geral); complemento (opcional). Exemplo: 12345-678; 25; Rua das Flores.';
-const askItems = 'Agora diga quais itens quer, com quantidades e tamanhos. Exemplo: uma pizza média de calabresa e dois refrigerantes lata. Informe apenas os itens e observações de preparo.';
-const repeatItems = 'Envie o pedido completo em uma mensagem, com os nomes do cardápio. Para atualizar o endereço ou trocar a modalidade, digite RECOMEÇAR.';
-const money = cents => new Intl.NumberFormat('pt-BR', {style: 'currency',currency:'BRL'}).format(cents/100);
-const normalized = value => value.normalize('NFD').replace(/\p{Diacritic}/gu,'').trim().toUpperCase();
-const textOnly = value => value.replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
+const escolher = 'Olá! Atendo pedidos para Lorena e Canas (SP). Digite 1 para entrega ou 2 para retirar no balcão. Escreva ATENDENTE para ver como falar com a equipe.';
+const pedirEndereco = 'Envie o endereço neste formato: CEP; número; rua (se o CEP for geral); complemento (opcional). Exemplo: 12345-678; 25; Rua das Flores.';
+const pedirItens = 'Agora diga quais itens quer, com quantidades e tamanhos. Exemplo: uma pizza média de calabresa e dois refrigerantes lata. Informe apenas os itens e observações de preparo.';
+const pedirListaCompleta = 'Envie o pedido completo em uma mensagem, com os nomes do cardápio. Para atualizar o endereço ou trocar a modalidade, digite RECOMEÇAR.';
+const formatarReais = centavos => new Intl.NumberFormat('pt-BR', {style: 'currency',currency:'BRL'}).format(centavos/100);
+const normalized = valor => valor.normalize('NFD').replace(/\p{Diacritic}/gu,'').trim().toUpperCase();
+const textOnly = valor => valor.replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
 
-async function loadCatalog() {
-  const [[products], [sizes], [crusts]] = await Promise.all([
-    pool.query('SELECT id,name,station FROM products WHERE available=1 ORDER BY id'),
-    pool.query('SELECT code,name,slices_count FROM global_sizes WHERE active=1 ORDER BY sort_order'),
-    pool.query('SELECT id,name FROM crust_options WHERE active=1 ORDER BY sort_order,id'),
+async function carregarCardapio() {
+  const [[produtos], [tamanhos], [bordas]] = await Promise.all([
+    conexoes.query('SELECT id,name,station FROM products WHERE available=1 ORDER BY id'),
+    conexoes.query('SELECT code,name,slices_count FROM global_sizes WHERE active=1 ORDER BY sort_order'),
+    conexoes.query('SELECT id,name FROM crust_options WHERE active=1 ORDER BY sort_order,id'),
   ]);
-  return {products, sizes, crusts};
+  return {products: produtos, sizes: tamanhos, crusts: bordas};
 }
 
-function itemList(items, sizes) {
-  return items.map(item => {
+function listaDeItens(itens, tamanhos) {
+  return itens.map(item => {
     if (item.sliceCounts || item.flavorIds.length < 2) return item;
-    const slices = Number(sizes.find(size => size.code === item.sizeCode)?.slices_count);
-    if (!Number.isInteger(slices) || slices < item.flavorIds.length) return item;
-    const count = item.flavorIds.length;
+    const fatias = Number(tamanhos.find(tamanho => tamanho.code === item.sizeCode)?.slices_count);
+    if (!Number.isInteger(fatias) || fatias < item.flavorIds.length) return item;
+    const contagem = item.flavorIds.length;
     return {...item, sliceCounts: item.flavorIds.map((id, index) =>
-      Math.floor(slices/count) + Number(index < slices%count))};
+      Math.floor(fatias/contagem) + Number(index < fatias%contagem))};
   });
 }
 
-function reviewText(built, catalog, state, total, confirmCode) {
-  const lines = built.items.map(item => {
+function textoDaRevisao(itensCalculados, catalogo, estado, total, codigoDeConfirmacao) {
+  const lines = itensCalculados.items.map(item => {
     const pizza = item.flavors[0].station === 'PIZZAIOLO';
-    const size = pizza ? ' '+catalog.sizes.find(s => s.code === item.sizeCode).name : '';
-    const flavors = item.flavors.map(f => item.flavors.length > 1 ? f.sliceCount+' fatias de '+f.name : f.name).join(' / ');
-    return `${item.quantity}× ${flavors}${size}${item.crust ? ' com borda '+item.crust.name : ''} — ${money(item.totalCents)}${item.notes ? '\n  Observação: '+item.notes : ''}`;
+    const tamanho = pizza ? ' '+catalogo.sizes.find(s => s.code === item.sizeCode).name : '';
+    const sabores = item.flavors.map(f => item.flavors.length > 1 ? f.sliceCount+' fatias de '+f.name : f.name).join(' / ');
+    return `${item.quantity}× ${sabores}${tamanho}${item.crust ? ' com borda '+item.crust.name : ''} — ${formatarReais(item.totalCents)}${item.notes ? '\n  Observação: '+item.notes : ''}`;
   });
-  const destination = state.quote
-    ? `Entrega: ${state.quote.address.formatted}${state.quote.address.complement ? ', '+state.quote.address.complement : ''}\nFrete: ${money(state.quote.feeCents)}`
+  const destino = estado.quote
+    ? `Entrega: ${estado.quote.address.formatted}${estado.quote.address.complement ? ', '+estado.quote.address.complement : ''}\nFrete: ${formatarReais(estado.quote.feeCents)}`
     : 'Retirada no balcão em Lorena';
-  return ['Confira seu pedido:', ...lines, destination, 'Total: '+money(total),
-    'Pagamento '+(state.quote ? 'na entrega.' : 'na retirada.'),
-    'Para enviar à pizzaria, responda CONFIRMAR '+confirmCode+'. Se precisar alterar, envie uma lista completa.'].join('\n');
+  return ['Confira seu pedido:', ...lines, destino, 'Total: '+formatarReais(total),
+    'Pagamento '+(estado.quote ? 'na entrega.' : 'na retirada.'),
+    'Para enviar à pizzaria, responda CONFIRMAR '+codigoDeConfirmacao+'. Se precisar alterar, envie uma lista completa.'].join('\n');
 }
 
-export async function respondToWhatsApp({text, phone, name, state={}, env}, deps={}) {
-  const {catalog=loadCatalog, interpret=interpretOrder, build=items=>buildItems(pool,items),
-    pickup=createPickupOrder, quoteDelivery:quote=quoteDelivery, cepLookup=lookupServiceCep,
-    delivery=createQuotedDelivery, now=Date.now}=deps;
-  const answer = (reply, next=state) => ({reply, state:next});
-  if (text == null) return answer('Envie uma mensagem de texto para fazer seu pedido.');
-  const cmd = normalized(text);
+async function responderNoWhatsApp(
+  {text: texto, phone: telefone, name: nome, state: estado={}, env: ambiente},
+  deps={}
+) {
+  const {catalog: catalogo=carregarCardapio, interpret=interpretarPedido, build: montar=itens=>calcularItens(conexoes,itens),
+    pickup=criarPedidoParaRetirada, quoteDelivery:cotacao=cotarEntrega, cepLookup=consultarCepAtendido,
+    delivery: entrega=criarEntregaCotada, now: agora=Date.now}=deps;
+  const responder = (respostaAoCliente, proximo=estado) => ({reply: respostaAoCliente, state:proximo});
+  if (texto == null) return responder('Envie uma mensagem de texto para fazer seu pedido.');
+  const cmd = normalized(texto);
   if (cmd==='ATENDENTE') {
-    const contact = env.whatsapp.humanPhone ? 'https://wa.me/'+env.whatsapp.humanPhone : env.appOrigin+'/solucoes';
-    return answer('Para falar com a equipe, acesse '+contact+'. O rascunho foi encerrado.', {});
+    const contato = ambiente.whatsapp.humanPhone ? 'https://wa.me/'+ambiente.whatsapp.humanPhone : ambiente.appOrigin+'/solucoes';
+    return responder('Para falar com a equipe, acesse '+contato+'. O rascunho foi encerrado.', {});
   }
-  if (['CANCELAR','RECOMECAR','INICIO'].includes(cmd)) return answer('Rascunho encerrado. '+choose, {});
-  if (cmd==='CARDAPIO') return answer('Veja os sabores e preços em '+env.appOrigin+'/solucoes.');
-  if (!state.channel) {
-    if (['1','ENTREGA','DELIVERY'].includes(cmd)) return answer(askAddress,{channel:'DELIVERY'});
+  if (['CANCELAR','RECOMECAR','INICIO'].includes(cmd)) return responder('Rascunho encerrado. '+escolher, {});
+  if (cmd==='CARDAPIO') return responder('Veja os sabores e preços em '+ambiente.appOrigin+'/solucoes.');
+  if (!estado.channel) {
+    if (['1','ENTREGA','DELIVERY'].includes(cmd)) return responder(pedirEndereco,{channel:'DELIVERY'});
     if (['2','RETIRADA','RETIRAR','BALCAO'].includes(cmd))
-      return answer('Informe o seu CEP para validar Lorena ou Canas.',{channel:'PICKUP'});
-    return answer(choose);
+      return responder('Informe o seu CEP para validar Lorena ou Canas.',{channel:'PICKUP'});
+    return responder(escolher);
   }
 
-  if (!state.city) {
+  if (!estado.city) {
     try {
-      if (state.channel==='PICKUP') {
-        const {city} = await cepLookup(text);
-        return answer(city+' confirmada. '+askItems,{channel:state.channel,city});
+      if (estado.channel==='PICKUP') {
+        const {city: cidade} = await cepLookup(texto);
+        return responder(cidade+' confirmada. '+pedirItens,{channel:estado.channel,city: cidade});
       }
-      const [cep,number,street,complement,...rest] = text.split(';').map(piece=>piece.trim());
-      if (!number || rest.length) return answer(askAddress);
-      const result = await quote({cep,number,street,complement,env:{...env,demoDelivery:false}});
-      return answer(`Entrega em ${result.address.city} com frete de ${money(result.feeCents)}. `+askItems,{
-        channel:state.channel,city:result.address.city,quote:result,quoteUntil:now()+result.expiresInSeconds*1000,
+      const [cep,numero,rua,complement,...rest] = texto.split(';').map(piece=>piece.trim());
+      if (!numero || rest.length) return responder(pedirEndereco);
+      const resultado = await cotacao({cep,number: numero,street: rua,complement,env:{...ambiente,demoDelivery:false}});
+      return responder(`Entrega em ${resultado.address.city} com frete de ${formatarReais(resultado.feeCents)}. `+pedirItens,{
+        channel:estado.channel,city:resultado.address.city,quote:resultado,quoteUntil:agora()+resultado.expiresInSeconds*1000,
       });
-    } catch (err) {
-      if (!(err instanceof AppError) || err.status>=500) throw err;
-      return answer(err.message+' '+(state.channel==='PICKUP'?'Informe um CEP válido de Lorena ou Canas.':askAddress));
+    } catch (falha) {
+      if (!(falha instanceof ErroDaAplicacao) || falha.status>=500) throw falha;
+      return responder(falha.message+' '+(estado.channel==='PICKUP'?'Informe um CEP válido de Lorena ou Canas.':pedirEndereco));
     }
   }
 
   if (cmd.startsWith('CONFIRMAR')) {
-    if (!state.pending || cmd!=='CONFIRMAR '+state.pending.code) {
-      return answer('Envie o código CONFIRMAR da última revisão. '+(state.pending?'':'Primeiro informe os itens do pedido.'));
+    if (!estado.pending || cmd!=='CONFIRMAR '+estado.pending.code) {
+      return responder('Envie o código CONFIRMAR da última revisão. '+(estado.pending?'':'Primeiro informe os itens do pedido.'));
     }
-    const {payload,key,expiresAt} = state.pending;
-    if (now()>=expiresAt) {
-      return answer(state.quote ? 'A cotação venceu. '+askAddress : 'A revisão venceu. '+askItems,
-        state.quote ? {channel:state.channel} : {channel:state.channel,city:state.city});
+    const {payload: dadosPedido,key: chave,expiresAt: venceEm} = estado.pending;
+    if (agora()>=venceEm) {
+      return responder(estado.quote ? 'A cotação venceu. '+pedirEndereco : 'A revisão venceu. '+pedirItens,
+        estado.quote ? {channel:estado.channel} : {channel:estado.channel,city:estado.city});
     }
     try {
-      const result = state.quote
-        ? await delivery({quoteToken:state.quote.quoteToken,payload,idempotencyKey:key,env,entrySource:'WHATSAPP'})
-        : await pickup({payload,idempotencyKey:key,dataKey:env.dataKey,previousDataKey:env.previousDataKey,entrySource:'WHATSAPP'});
-      return answer(`Pedido #${result.orderId} recebido pela pizzaria. Total: ${money(result.totalCents)}. Pagamento ${state.quote?'na entrega':'na retirada'}.`,{});
-    } catch (err) {
-      if (!(err instanceof AppError) || err.status>=500) throw err;
-      const {pending,...location} = state;
-      if (['INVALID_QUOTE','QUOTE_USED'].includes(err.code)) return answer(err.message+' '+askAddress,{channel:state.channel});
-      return answer(err.message+' '+repeatItems,location);
+      const resultado = estado.quote
+        ? await entrega({quoteToken:estado.quote.quoteToken,payload: dadosPedido,idempotencyKey:chave,env: ambiente,entrySource:'WHATSAPP'})
+        : await pickup({payload: dadosPedido,idempotencyKey:chave,dataKey:ambiente.dataKey,previousDataKey:ambiente.previousDataKey,entrySource:'WHATSAPP'});
+      return responder(`Pedido #${resultado.orderId} recebido pela pizzaria. Total: ${formatarReais(resultado.totalCents)}. Pagamento ${estado.quote?'na entrega':'na retirada'}.`,{});
+    } catch (falha) {
+      if (!(falha instanceof ErroDaAplicacao) || falha.status>=500) throw falha;
+      const {pending: pendente,...localizacao} = estado;
+      if (['INVALID_QUOTE','QUOTE_USED'].includes(falha.code)) return responder(falha.message+' '+pedirEndereco,{channel:estado.channel});
+      return responder(falha.message+' '+pedirListaCompleta,localizacao);
     }
   }
 
-  if (state.quote && state.quoteUntil<=now()) return answer('A cotação venceu. '+askAddress,{channel:state.channel});
-  const {pending,...location} = state;
-  if (!interpretationPerContact.hit(sha256(phone)).allowed || !interpretationTotal.hit('whatsapp').allowed) {
-    return answer('Muitas consultas agora. Aguarde um minuto e envie os itens novamente.',location);
+  if (estado.quote && estado.quoteUntil<=agora()) return responder('A cotação venceu. '+pedirEndereco,{channel:estado.channel});
+  const {pending: pendente,...localizacao} = estado;
+  if (!interpretationPerContact.hit(sha256(telefone)).allowed || !interpretationTotal.hit('whatsapp').allowed) {
+    return responder('Muitas consultas agora. Aguarde um minuto e envie os itens novamente.',localizacao);
   }
-  const data = await catalog();
-  const parsed = await interpret(env.whatsapp,data,text.replace(/\b\d{5}-?\d{3}\b|\b\d{10,13}\b/g,'[dado removido]'));
-  if (parsed?.intent==='menu') return answer('Veja o cardápio em '+env.appOrigin+'/solucoes. '+repeatItems,location);
+  const dados = await catalogo();
+  const parsed = await interpret(ambiente.whatsapp,dados,texto.replace(/\b\d{5}-?\d{3}\b|\b\d{10,13}\b/g,'[dado removido]'));
+  if (parsed?.intent==='menu') return responder('Veja o cardápio em '+ambiente.appOrigin+'/solucoes. '+pedirListaCompleta,localizacao);
   if (parsed?.intent!=='order' || !Array.isArray(parsed.items) || !parsed.items.length ||
-      parsed.items.length>10 || parsed.items.some(item => !Array.isArray(item?.flavorIds))) return answer(repeatItems,location);
+      parsed.items.length>10 || parsed.items.some(item => !Array.isArray(item?.flavorIds))) return responder(pedirListaCompleta,localizacao);
 
   try {
-    const items = itemList(parsed.items,data.sizes);
-    const built = await build(items);
-    const total = computeOrderTotal(built.items,Number(state.quote?.feeCents || 0));
-    const code = String(randomInt(100000,1000000));
-    const reply = reviewText(built,data,state,total,code);
-    if (reply.length>4000) return answer('O resumo ficou grande demais. Envie até dez itens com observações mais curtas.',location);
-    return answer(reply,{...location,pending:{
-      code,key:randomUUID(),expiresAt:Math.min(now()+15*60_000,state.quoteUntil ?? Infinity),
-      payload:{items,expectedTotalCents:total,customerName:textOnly(name).slice(0,120)||'Cliente WhatsApp',customerPhone:phone.replace(/^55(?=\d{10,11}$)/,'')},
+    const itens = listaDeItens(parsed.items,dados.sizes);
+    const itensCalculados = await montar(itens);
+    const total = calcularTotalDoPedido(itensCalculados.items,Number(estado.quote?.feeCents || 0));
+    const codigo = String(randomInt(100000,1000000));
+    const respostaAoCliente = textoDaRevisao(itensCalculados,dados,estado,total,codigo);
+    if (respostaAoCliente.length>4000) return responder('O resumo ficou grande demais. Envie até dez itens com observações mais curtas.',localizacao);
+    return responder(respostaAoCliente,{...localizacao,pending:{
+      code: codigo,key:randomUUID(),expiresAt:Math.min(agora()+15*60_000,estado.quoteUntil ?? Infinity),
+      payload:{items: itens,expectedTotalCents:total,customerName:textOnly(nome).slice(0,120)||'Cliente WhatsApp',customerPhone:telefone.replace(/^55(?=\d{10,11}$)/,'')},
     }});
-  } catch (err) {
-    if (!(err instanceof AppError) || err.status>=500) throw err;
-    return answer(err.message+' '+repeatItems,location);
+  } catch (falha) {
+    if (!(falha instanceof ErroDaAplicacao) || falha.status>=500) throw falha;
+    return responder(falha.message+' '+pedirListaCompleta,localizacao);
   }
 }
+
+export { responderNoWhatsApp as respondToWhatsApp };

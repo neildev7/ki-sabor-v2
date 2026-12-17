@@ -1,3 +1,3 @@
-export function deliveryConfigurationReady(operation,googleRoutesKey){
-  return !!operation?.pauseDelivery || !!String(googleRoutesKey||'').trim();
+export function deliveryConfigurationReady(operacao,googleRoutesKey){
+  return !!operacao?.pauseDelivery || !!String(googleRoutesKey||'').trim();
 }

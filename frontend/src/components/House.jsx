@@ -25,50 +25,69 @@ const icons = {
  clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 6v6l4 2',
  table:'M2 8h20v3H2zM6 11l-2 9m14-9 2 9m-14-4h12'
 };
-export function Icon({name}) {
- return <svg className="house-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icons[name]}/></svg>;
+
+function Icone({name: nome}) {
+ return <svg className="house-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icons[nome]}/></svg>;
 }
 
-export function Brand(){
+export { Icone as Icon };
+
+function Marca() {
  return <span className="house-brand">
   <img src="/ki-sabor-chiquinho.jpg" width="1254" height="1254" alt="Ki-Sabor Chiquinho, desde 1994" decoding="async"/>
  </span>;
 }
 
-export function OvenLoading({children}){
- return <div className="oven-loading" role="status"><Brand/><span>{children}</span></div>;
+export { Marca as Brand };
+
+function CarregamentoForno({children: filhos}) {
+ return <div className="oven-loading" role="status"><Marca/><span>{filhos}</span></div>;
 }
 
-export function Front({children,action,footer,image,view}){
- return <main className={'casa-entry '+(view?'floor-'+view:'')}>
-  <header className="casa-bar">
-   <Link to="/solucoes" aria-label="Ki Sabor, cardápio"><Brand/></Link>
-   {action||<span>Lorena, SP</span>}
-  </header>
-  <div className="casa-room">
-   {image&&<div className="casa-picture"><img src={'/demo/pizza-'+image+'.webp'} alt="" fetchPriority="high"/></div>}
-   <section key={view}>{children}</section>
-  </div>
-  <footer className="casa-bar">{footer || <><Link className="house-link" to="/solucoes">Ver cardápio</Link><Link className="house-link" to="/login">Área da equipe</Link></>}</footer>
- </main>;
+export { CarregamentoForno as OvenLoading };
+
+function EntradaDaCasa({children: filhos,action: acao,footer,image: imagem,view: visualizacao}) {
+ return (
+  <main className={'casa-entry '+(visualizacao?'floor-'+visualizacao:'')}>
+   <header className="casa-bar">
+    <Link to="/solucoes" aria-label="Ki Sabor, cardápio"><Marca/></Link>
+    {acao||<span>Lorena, SP</span>}
+   </header>
+   <div className="casa-room">
+    {imagem&&<div className="casa-picture"><img src={'/demo/pizza-'+imagem+'.webp'} alt="" fetchPriority="high"/></div>}
+    <section key={visualizacao}>{filhos}</section>
+   </div>
+   <footer className="casa-bar">{footer || <><Link className="house-link" to="/solucoes">Ver cardápio</Link><Link className="house-link" to="/login">Área da equipe</Link></>}</footer>
+  </main>
+ );
 }
 
-export function Choice({title, icon, children, ...rest}){
- return <button type="button" className="house-choice" {...rest}>
-  <span className="choice-symbol"><Icon name={icon}/></span><span className="choice-title"><strong>{title}</strong><small>{children}</small></span><span className="choice-next"><Icon name="arrow"/></span>
- </button>;
+export { EntradaDaCasa as Front };
+
+function Opcao({title: titulo, icon, children: filhos, ...rest}) {
+ return (
+  <button type="button" className="house-choice" {...rest}>
+   <span className="choice-symbol"><Icone name={icon}/></span><span className="choice-title"><strong>{titulo}</strong><small>{filhos}</small></span><span className="choice-next"><Icone name="arrow"/></span>
+  </button>
+ );
 }
 
-export function Dialog({children, onClose, label, className}){
+export { Opcao as Choice };
+
+function CaixaDeDialogo({children: filhos, onClose: aoFechar, label: rotulo, className}) {
  const ref=useRef(null);
  useEffect(()=>{
   const el=ref.current;
   el.showModal();
   return ()=>el.close();
  },[]);
- return <dialog ref={ref} className={className} aria-label={label} onCancel={onClose}
-  onClick={e=>{if(e.target===e.currentTarget){
-   const r=e.target.getBoundingClientRect();
-   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)onClose();
-  }}}>{children}</dialog>;
+ return (
+  <dialog ref={ref} className={className} aria-label={rotulo} onCancel={aoFechar}
+   onClick={e=>{if(e.target===e.currentTarget){
+    const r=e.target.getBoundingClientRect();
+    if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)aoFechar();
+   }}}>{filhos}</dialog>
+ );
 }
+
+export { CaixaDeDialogo as Dialog };

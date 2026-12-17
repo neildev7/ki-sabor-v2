@@ -1,1 +1,3 @@
-import { Router } from 'express';import { roles } from '../middleware/auth.js';import { goLiveChecklist } from '../services/golive.js';export function goLiveRouter(env){const r=Router();r.get('/',roles('MANAGER'),async(req,res,next)=>{try{res.json(await goLiveChecklist(env))}catch(e){next(e)}});return r;}
+import { Router } from 'express';import { roles as papeis } from '../middleware/auth.js';import { goLiveChecklist as verificarImplantacao } from '../services/golive.js';
+function roteadorDeImplantacao(ambiente) {const r=Router();r.get('/',papeis('MANAGER'),async(requisicao,resposta,proximo)=>{try{resposta.json(await verificarImplantacao(ambiente))}catch(e){proximo(e)}});return r;}
+export { roteadorDeImplantacao as goLiveRouter };

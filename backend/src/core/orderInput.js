@@ -1,26 +1,28 @@
-import { fail } from './errors.js';
+import { fail as falhar } from './errors.js';
 
-export function normalizeOrderItemInput(src){
-  if(!src||typeof src!=='object'||Array.isArray(src))fail('INVALID_INPUT',400);
-  if(!Array.isArray(src.flavorIds)||src.flavorIds.length<1||src.flavorIds.length>4)fail('INVALID_INPUT',400);
-  const ids=src.flavorIds.map(Number);
-  if(ids.some(id=>!Number.isInteger(id)||id<=0)||new Set(ids).size!==ids.length)fail('INVALID_INPUT',400);
-  const sizeCode=String(src.sizeCode||'').trim().toUpperCase();
-  if(!sizeCode||sizeCode.length>30||!/^[A-Z0-9._-]+$/.test(sizeCode))fail('INVALID_INPUT',400);
-  const quantity=Number(src.quantity??1);
-  if(!Number.isInteger(quantity)||quantity<1||quantity>20)fail('INVALID_INPUT',400);
-  const crustId=src.crustId==null||src.crustId===''?null:Number(src.crustId);
-  if(crustId!==null&&(!Number.isInteger(crustId)||crustId<=0))fail('INVALID_INPUT',400);
-  const rawSlices=src.sliceCounts;
-  let sliceCounts=null;
+function normalizarItemDoPedido(fonte) {
+  if(!fonte||typeof fonte!=='object'||Array.isArray(fonte))falhar('INVALID_INPUT',400);
+  if(!Array.isArray(fonte.flavorIds)||fonte.flavorIds.length<1||fonte.flavorIds.length>4)falhar('INVALID_INPUT',400);
+  const ids=fonte.flavorIds.map(Number);
+  if(ids.some(id=>!Number.isInteger(id)||id<=0)||new Set(ids).size!==ids.length)falhar('INVALID_INPUT',400);
+  const codigoTamanho=String(fonte.sizeCode||'').trim().toUpperCase();
+  if(!codigoTamanho||codigoTamanho.length>30||!/^[A-Z0-9._-]+$/.test(codigoTamanho))falhar('INVALID_INPUT',400);
+  const quantidade=Number(fonte.quantity??1);
+  if(!Number.isInteger(quantidade)||quantidade<1||quantidade>20)falhar('INVALID_INPUT',400);
+  const bordaId=fonte.crustId==null||fonte.crustId===''?null:Number(fonte.crustId);
+  if(bordaId!==null&&(!Number.isInteger(bordaId)||bordaId<=0))falhar('INVALID_INPUT',400);
+  const rawSlices=fonte.sliceCounts;
+  let quantidadesDeFatias=null;
   if(rawSlices!==undefined&&rawSlices!==null){
-    if(!Array.isArray(rawSlices)||rawSlices.length!==ids.length)fail('INVALID_INPUT',400);
-    sliceCounts=rawSlices.map(Number);
-    if(sliceCounts.some(n=>!Number.isInteger(n)||n<1||n>32))fail('INVALID_INPUT',400);
+    if(!Array.isArray(rawSlices)||rawSlices.length!==ids.length)falhar('INVALID_INPUT',400);
+    quantidadesDeFatias=rawSlices.map(Number);
+    if(quantidadesDeFatias.some(n=>!Number.isInteger(n)||n<1||n>32))falhar('INVALID_INPUT',400);
   }
   // Pedidos antigos com até 2 sabores continuam compatíveis.
-  if(ids.length>2&&!sliceCounts)fail('INVALID_INPUT',400);
-  const serviceTiming=String(src.serviceTiming??'WITH_PIZZA').trim().toUpperCase();
-  if(!['NOW','WITH_PIZZA'].includes(serviceTiming))fail('INVALID_INPUT',400);
-  return{ids,sizeCode,quantity,notes:String(src.notes||'').slice(0,300),crustId,sliceCounts,serviceTiming};
+  if(ids.length>2&&!quantidadesDeFatias)falhar('INVALID_INPUT',400);
+  const momentoDeServir=String(fonte.serviceTiming??'WITH_PIZZA').trim().toUpperCase();
+  if(!['NOW','WITH_PIZZA'].includes(momentoDeServir))falhar('INVALID_INPUT',400);
+  return {ids,sizeCode: codigoTamanho,quantity: quantidade,notes:String(fonte.notes||'').slice(0,300),crustId: bordaId,sliceCounts: quantidadesDeFatias,serviceTiming: momentoDeServir};
 }
+
+export { normalizarItemDoPedido as normalizeOrderItemInput };

@@ -1,21 +1,21 @@
-import 'dotenv/config';import { pool } from '../src/db/pool.js';import { randomToken,sha256,encryptJson,hashPin } from '../src/core/security.js';import { loadEnv } from '../src/config/env.js';const env=loadEnv();const demoOperationReady=String(process.env.DEMO_OPERATION_READY||'').trim()==='1';
+import 'dotenv/config';import { pool as conexoes } from '../src/db/pool.js';import { randomToken as gerarTokenAleatorio,sha256,encryptJson as cifrarJson,hashPin as gerarHashDoPin } from '../src/core/security.js';import { loadEnv as carregarAmbiente } from '../src/config/env.js';const ambiente=carregarAmbiente();const demoOperationReady=String(process.env.DEMO_OPERATION_READY||'').trim()==='1';
 const menuOnly=process.argv.includes('--menu-only');
 if(!menuOnly){
-for(const n of [...Array.from({length:15},(_,i)=>i+1),...Array.from({length:25},(_,i)=>i+20)]){const floor=n<=15?'LOWER':'UPPER';const [[row]]=await pool.execute(`SELECT id,qr_token_hash FROM tables WHERE number=?`,[n]);if(!row){const token=randomToken(32);await pool.execute(`INSERT INTO tables(number,floor,qr_token_hash,qr_token_cipher) VALUES(?,?,?,?)`,[n,floor,sha256(token),encryptJson({token},env.dataKey)]);} }
+for(const n of [...Array.from({length:15},(_,i)=>i+1),...Array.from({length:25},(_,i)=>i+20)]){const salao=n<=15?'LOWER':'UPPER';const [[linha]]=await conexoes.execute(`SELECT id,qr_token_hash FROM tables WHERE number=?`,[n]);if(!linha){const token=gerarTokenAleatorio(32);await conexoes.execute(`INSERT INTO tables(number,floor,qr_token_hash,qr_token_cipher) VALUES(?,?,?,?)`,[n,salao,sha256(token),cifrarJson({token},ambiente.dataKey)]);} }
 // A migração 017 cadastra os tamanhos de pizza e preserva os preços do cardápio.
 const safeOperation={pauseQr:true,pauseDelivery:true,pausePickup:true,tableOrderEnabled:false,notice:'',deliveryRadiusKm:8,deliveryBaseCents:500,deliveryPerKmCents:150,quoteMinutes:15,retentionDays:90};
-const localDemoOperation={...safeOperation,pauseQr:false,pausePickup:false,pauseDelivery:!env.deployDomain.endsWith('.test'),tableOrderEnabled:true,notice:'Demonstração local: pedido pelo celular habilitado.'};
+const localDemoOperation={...safeOperation,pauseQr:false,pausePickup:false,pauseDelivery:!ambiente.deployDomain.endsWith('.test'),tableOrderEnabled:true,notice:'Demonstração local: pedido pelo celular habilitado.'};
 if(demoOperationReady){
- await pool.execute(`INSERT INTO settings(setting_key,value_json) VALUES('operation',?) ON DUPLICATE KEY UPDATE value_json=VALUES(value_json)`,[JSON.stringify(localDemoOperation)]);
- for(const channel of ['PICKUP','DELIVERY']){
-   const [[existing]]=await pool.execute('SELECT id FROM operation_schedule WHERE channel=? LIMIT 1',[channel]);
-   if(!existing)for(let day=0;day<7;day++)await pool.execute("INSERT INTO operation_schedule(channel,day_of_week,open_time,close_time,active) VALUES(?,?,'00:00','23:59',1),(?,?,'23:59','00:01',1)",[channel,day,channel,day]);
+ await conexoes.execute(`INSERT INTO settings(setting_key,value_json) VALUES('operation',?) ON DUPLICATE KEY UPDATE value_json=VALUES(value_json)`,[JSON.stringify(localDemoOperation)]);
+ for(const canal of ['PICKUP','DELIVERY']){
+   const [[existente]]=await conexoes.execute('SELECT id FROM operation_schedule WHERE channel=? LIMIT 1',[canal]);
+   if(!existente)for(let dia=0;dia<7;dia++)await conexoes.execute("INSERT INTO operation_schedule(channel,day_of_week,open_time,close_time,active) VALUES(?,?,'00:00','23:59',1),(?,?,'23:59','00:01',1)",[canal,dia,canal,dia]);
  }
- await pool.execute(`DELETE FROM operation_schedule WHERE channel='QR'`);
- for(let day=0;day<7;day++){await pool.execute(`INSERT INTO operation_schedule(channel,day_of_week,open_time,close_time,active) VALUES('QR',?,?,?,1)`,[day,'00:00','23:59']);await pool.execute(`INSERT INTO operation_schedule(channel,day_of_week,open_time,close_time,active) VALUES('QR',?,?,?,1)`,[day,'23:59','00:01']);}
-}else await pool.execute(`INSERT INTO settings(setting_key,value_json) VALUES('operation',?) ON DUPLICATE KEY UPDATE setting_key=setting_key`,[JSON.stringify(safeOperation)]);
+ await conexoes.execute(`DELETE FROM operation_schedule WHERE channel='QR'`);
+ for(let dia=0;dia<7;dia++){await conexoes.execute(`INSERT INTO operation_schedule(channel,day_of_week,open_time,close_time,active) VALUES('QR',?,?,?,1)`,[dia,'00:00','23:59']);await conexoes.execute(`INSERT INTO operation_schedule(channel,day_of_week,open_time,close_time,active) VALUES('QR',?,?,?,1)`,[dia,'23:59','00:01']);}
+}else await conexoes.execute(`INSERT INTO settings(setting_key,value_json) VALUES('operation',?) ON DUPLICATE KEY UPDATE setting_key=setting_key`,[JSON.stringify(safeOperation)]);
 }
-const defaults=[
+const padroes=[
  ['À Moda do Garçom','Pizzas salgadas','Mussarela, presunto, calabresa, alho e cebola',5200,'SAVORY',1,'PIZZAIOLO',0,1],
  ['Portuguesa','Pizzas salgadas','Presunto, ervilha, ovos, mussarela, cebola e palmito',5200,'SAVORY',1,'PIZZAIOLO',0,1],
  ['Lombinho','Pizzas salgadas','Lombo canadense, mussarela e cebola',5200,'SAVORY',1,'PIZZAIOLO',0,1],
@@ -95,8 +95,8 @@ const defaults=[
  ['Chocolate com Morango','Pizzas doces','Chocolate ao leite, granulado e morango',6400,'SWEET',1,'PIZZAIOLO',0,1],
  ['Doce de Leite','Pizzas doces','Mussarela, doce de leite e coco ralado',6400,'SWEET',1,'PIZZAIOLO',0,1],
 ];
-const kitchen=(category,items)=>items.map(([name,price,description=''])=>[name,category,description,price*100,'SAVORY',0,'KITCHEN',0,1]);
-const portions=kitchen('Porções',[
+const cozinha=(categoria,itens)=>itens.map(([nome,preco,descricao=''])=>[nome,categoria,descricao,preco*100,'SAVORY',0,'KITCHEN',0,1]);
+const portions=cozinha('Porções',[
  ['Fritas',35],
  ['Fritas com queijo e bacon',40],
  ['Fritas com cheddar e bacon',40],
@@ -109,45 +109,45 @@ const portions=kitchen('Porções',[
  ['Frios',25,'Mussarela, presunto, palmito e azeitonas'],
  ['Isca de peixe à milanesa',50],
 ]);
-const combos=kitchen('Combos',[
+const combos=cozinha('Combos',[
  ['Combo 1',50,'Batata frita, anéis de cebola e calabresa frita'],
  ['Combo 2',50,'Isca de frango e isca de peixe'],
  ['Combo 3',35,'Batata frita e calabresa frita'],
  ['Combo 4',45,'Tábua de frios e salame'],
 ]);
-const drinks=[
+const bebidas=[
  ...['laranja','limão','abacaxi','abacaxi com hortelã','acerola','morango','maracujá','uva'].map(flavor=>['Suco de '+flavor,'Sucos','',1000,'SAVORY',0,'BAR',0,1]),
- ...[['lata 350 ml',600],['600 ml',800],['1 litro',1200],['2 litros',1700]].map(([size,price])=>['Refrigerante '+size,'Refrigerantes','',price,'SAVORY',0,'BAR',0,1]),
+ ...[['lata 350 ml',600],['600 ml',800],['1 litro',1200],['2 litros',1700]].map(([tamanho,preco])=>['Refrigerante '+tamanho,'Refrigerantes','',preco,'SAVORY',0,'BAR',0,1]),
 ];
-const crusts=[
+const bordas=[
  ['Mussarela',1200,1],
  ['Cheddar',1200,2],
  ['Requeijão cremoso',1200,3],
  ['Chocolate ao Leite',2000,4],
  ['Chocolate Branco',2000,5],
 ];
-if(!menuOnly)for(const [name,price,sort] of crusts)await pool.execute(`INSERT INTO crust_options(name,price_cents,active,sort_order) VALUES(?,?,1,?) ON DUPLICATE KEY UPDATE price_cents=VALUES(price_cents),active=1,sort_order=VALUES(sort_order)`,[name,price,sort]);
+if(!menuOnly)for(const [nome,preco,sort] of bordas)await conexoes.execute(`INSERT INTO crust_options(name,price_cents,active,sort_order) VALUES(?,?,1,?) ON DUPLICATE KEY UPDATE price_cents=VALUES(price_cents),active=1,sort_order=VALUES(sort_order)`,[nome,preco,sort]);
 
 const syncPhotoMenu=menuOnly||String(process.env.SYNC_PHOTO_MENU||'').trim()==='1';
-const catalog=[...defaults,...portions,...combos,...drinks];
-const connection=await pool.getConnection();
+const catalogo=[...padroes,...portions,...combos,...bebidas];
+const connection=await conexoes.getConnection();
 try{
  await connection.beginTransaction();
- for(const [name,category,description,price,kind,halfHalf,station,requiresPrep,available] of catalog){
- const [[exists]]=await connection.execute(`SELECT id FROM products WHERE name=? LIMIT 1`,[name]);
- if(!exists){
-  await connection.execute(`INSERT INTO products(name,category,description,price_cents,kind,half_half_enabled,station,requires_prep,available,featured,ingredients,allergens,food_info_reviewed) VALUES(?,?,?,?,?,?,?,?,?,0,?,NULL,0)`,[name,category,description,price,kind,halfHalf,station,requiresPrep,available,description]);
+ for(const [nome,categoria,descricao,preco,tipo,halfHalf,estacao,requiresPrep,disponivel] of catalogo){
+ const [[existe]]=await connection.execute(`SELECT id FROM products WHERE name=? LIMIT 1`,[nome]);
+ if(!existe){
+  await connection.execute(`INSERT INTO products(name,category,description,price_cents,kind,half_half_enabled,station,requires_prep,available,featured,ingredients,allergens,food_info_reviewed) VALUES(?,?,?,?,?,?,?,?,?,0,?,NULL,0)`,[nome,categoria,descricao,preco,tipo,halfHalf,estacao,requiresPrep,disponivel,descricao]);
  }else if(syncPhotoMenu){
-  await connection.execute(`UPDATE products SET category=?,description=?,price_cents=?,kind=?,half_half_enabled=?,station=?,requires_prep=?,available=?,ingredients=? WHERE name=?`,[category,description,price,kind,halfHalf,station,requiresPrep,available,description,name]);
+  await connection.execute(`UPDATE products SET category=?,description=?,price_cents=?,kind=?,half_half_enabled=?,station=?,requires_prep=?,available=?,ingredients=? WHERE name=?`,[categoria,descricao,preco,tipo,halfHalf,estacao,requiresPrep,disponivel,descricao,nome]);
  }
 }
 if(syncPhotoMenu){
- const names=catalog.map(x=>x[0]),placeholders=names.map(()=>'?').join(',');
- await connection.execute(`UPDATE products SET available=0 WHERE (category LIKE 'Pizzas%' OR (category='Bebidas' AND name IN ('Coca-Cola lata 350 ml','Coca-Cola Zero lata 350 ml','Guaraná Antarctica lata 350 ml','Água mineral 500 ml'))) AND name NOT IN (${placeholders})`,names);
+ const nomes=catalogo.map(x=>x[0]),placeholders=nomes.map(()=>'?').join(',');
+ await connection.execute(`UPDATE products SET available=0 WHERE (category LIKE 'Pizzas%' OR (category='Bebidas' AND name IN ('Coca-Cola lata 350 ml','Coca-Cola Zero lata 350 ml','Guaraná Antarctica lata 350 ml','Água mineral 500 ml'))) AND name NOT IN (${placeholders})`,nomes);
 }
 
  await connection.commit();
- console.log('Produtos do cardápio:',catalog.length);
+ console.log('Produtos do cardápio:',catalogo.length);
 }catch(e){await connection.rollback();throw e}finally{connection.release()}
 
 if(!menuOnly){
@@ -161,15 +161,15 @@ const initialUsers=[
  ['EXPEDITION','INITIAL_EXPEDITION','Expedição local'],
  ['COURIER','INITIAL_COURIER','Motoboy local'],
 ];
-for(const [role,prefix,fallbackName] of initialUsers){
- const code=String(process.env[`${prefix}_CODE`]||'').trim().toLowerCase(),pin=String(process.env[`${prefix}_PIN`]||''),name=String(process.env[`${prefix}_NAME`]||fallbackName).trim().slice(0,120);
- if(!code||!pin)continue;
- const [[existing]]=await pool.execute(`SELECT id FROM users WHERE role=? AND active=1 LIMIT 1`,[role]);
- if(!existing&&env.nodeEnv==='production'&&!env.deployDomain.endsWith('.test')){
-   const {validateNewPin}=await import('../src/core/security.js');
-   validateNewPin(pin,env);
+for(const [papel,prefix,fallbackName] of initialUsers){
+ const codigo=String(process.env[`${prefix}_CODE`]||'').trim().toLowerCase(),pin=String(process.env[`${prefix}_PIN`]||''),nome=String(process.env[`${prefix}_NAME`]||fallbackName).trim().slice(0,120);
+ if(!codigo||!pin)continue;
+ const [[existente]]=await conexoes.execute(`SELECT id FROM users WHERE role=? AND active=1 LIMIT 1`,[papel]);
+ if(!existente&&ambiente.nodeEnv==='production'&&!ambiente.deployDomain.endsWith('.test')){
+   const {validateNewPin: validarNovoPin}=await import('../src/core/security.js');
+   validarNovoPin(pin,ambiente);
  }
- if(!existing)await pool.execute(`INSERT INTO users(login_code,name,role,pin_hash,active) VALUES(?,?,?,?,1)`,[code,name||fallbackName,role,await hashPin(pin)]);
+ if(!existente)await conexoes.execute(`INSERT INTO users(login_code,name,role,pin_hash,active) VALUES(?,?,?,?,1)`,[codigo,nome||fallbackName,papel,await gerarHashDoPin(pin)]);
 }
 }
-console.log('Seed não destrutivo concluído.');await pool.end();
+console.log('Seed não destrutivo concluído.');await conexoes.end();

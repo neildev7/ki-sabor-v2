@@ -1,11 +1,11 @@
 import {useEffect,useRef,useState} from 'react';
 import {Link,useNavigate} from 'react-router-dom';
 import api from '../../services/api';
-import {Front,Icon,Choice} from '../../components/House';
-import {beginTable,readDraft,clearDraft,chooseChannel} from '../../lib/orderChannel.js';
+import {Front as EntradaDaCasa,Icon as Icone,Choice as Opcao} from '../../components/House';
+import {beginTable as iniciarAtendimentoNaMesa,readDraft as lerRascunho,clearDraft as limparRascunho,chooseChannel as escolherCanal} from '../../lib/orderChannel.js';
 import './Entry.css';
 
-export default function Home(){
+function Inicio() {
  const go=useNavigate();
  const once=useRef(false);
  useEffect(()=>{
@@ -14,81 +14,85 @@ export default function Home(){
    return ()=>window.removeEventListener('hashchange',onHash);
  },[]);
  const [proof,setProof]=useState(null);
- const [code,setCode]=useState('');
- const [busy,setBusy]=useState(false);
- const [error,setError]=useState('');
- const [entry,setEntry]=useState(null);
- const [draft,setDraft]=useState([]);
- const last=sessionStorage.getItem('ks_last_order');
- const table=sessionStorage.getItem('ks_table_number');
- const hasVisit=table&&sessionStorage.getItem('ks_table_session')?.startsWith('v2.');
- async function verify(payload){
-   if(busy)return;
-   setBusy(true);
-   setError('');
+ const [codigo,setCode]=useState('');
+ const [ocupado,definirOcupado]=useState(false);
+ const [erro,definirErro]=useState('');
+ const [entrada,setEntry]=useState(null);
+ const [rascunho,setDraft]=useState([]);
+ const ultimo=sessionStorage.getItem('ks_last_order');
+ const mesa=sessionStorage.getItem('ks_table_number');
+ const hasVisit=mesa&&sessionStorage.getItem('ks_table_session')?.startsWith('v2.');
+ async function verify(dadosPedido){
+   if(ocupado)return;
+   definirOcupado(true);
+   definirErro('');
    try{
-     const {data}=await api.post('/public/table/session',payload);
-     if(data.needsPresence){
-       setProof({token:payload.token,number:data.tableNumber});
+     const {data: dados}=await api.post('/public/table/session',dadosPedido);
+     if(dados.needsPresence){
+       setProof({token:dadosPedido.token,number:dados.tableNumber});
        return;
      }
-     beginTable(data);
-     const selection=await readDraft();
-     if(selection.length){setDraft(selection);setEntry(data.tableNumber)}
+     iniciarAtendimentoNaMesa(dados);
+     const selection=await lerRascunho();
+     if(selection.length){setDraft(selection);setEntry(dados.tableNumber)}
      else go('/atendimento-mesa',{replace:true});
-   }catch(e){setError(e.message)}
-   finally{setBusy(false)}
+   }catch(e){definirErro(e.message)}
+   finally{definirOcupado(false)}
  }
  useEffect(()=>{
    if(once.current)return;
    once.current=true;
-   const raw=location.hash.slice(1);
+   const bruto=location.hash.slice(1);
    if(sessionStorage.getItem('ks_visit_ended')){
      sessionStorage.removeItem('ks_visit_ended');
-     if(!raw)setError('Esta visita terminou. Para abrir outra mesa, leia o QR na pizzaria.');
+     if(!bruto)definirErro('Esta visita terminou. Para abrir outra mesa, leia o QR na pizzaria.');
    }
-   if(!raw||raw==='root'||raw==='cardapio')return;
+   if(!bruto||bruto==='root'||bruto==='cardapio')return;
    history.replaceState({},'',location.pathname+location.search);
-   if(raw.startsWith('visita='))verify({pass:raw.slice(7)});
-   else verify({token:raw.replace(/^token=/,'')});
+   if(bruto.startsWith('visita='))verify({pass:bruto.slice(7)});
+   else verify({token:bruto.replace(/^token=/,'')});
  },[]);
- function choose(channel){
-   chooseChannel(channel);
+ function escolher(canal){
+   escolherCanal(canal);
    go('/cardapio?modo=celular');
  }
  function resume(useDraft){
-   if(useDraft)sessionStorage.setItem('ks_cart',JSON.stringify(draft));
+   if(useDraft)sessionStorage.setItem('ks_cart',JSON.stringify(rascunho));
    sessionStorage.removeItem('ks_cart_DINE_IN');
    sessionStorage.removeItem('ks_order_idem_DINE_IN');
-   clearDraft();
+   limparRascunho();
    go(useDraft?'/resumo-pedido':'/atendimento-mesa',{replace:true});
  }
- const message=error&&<p role="alert" className="house-error">{error}</p>;
- return <Front view="site" action={<Link to="/solucoes" className="house-link">Ver cardápio <Icon name="book"/></Link>}
-   footer={<><Link className="house-link" to="/privacidade">Privacidade</Link><Link className="house-link" to="/login">Área da equipe</Link></>}>
-   {entry?<div className="entry-form">
-    <span className="house-label">Mesa {entry}</span><h1>Retomar seu pedido?</h1>
-    <p>Você já escolheu {draft.reduce((n,p)=>n+p.quantity,0)} {draft.reduce((n,p)=>n+p.quantity,0)===1?'item':'itens'} neste aparelho. Confira antes de enviar.</p>
-    <button className="house-action" onClick={()=>resume(true)}>Revisar pedido</button>
-    <button className="house-link" onClick={()=>resume(false)}>Começar de novo</button>
-   </div>:proof?<form className="entry-form" onSubmit={e=>{e.preventDefault();verify({token:proof.token,code})}}>
-    <span className="house-label">Mesa {proof.number}</span><h1>Confirme sua mesa</h1>
-    <p>Peça ao garçom a liberação deste celular. Digite os seis números que ele mostrar aqui na mesa.</p>
-    <label>Liberação da mesa<input className="entry-pin" inputMode="numeric" autoComplete="off" pattern="[0-9]{6}" maxLength={6} required value={code} onChange={e=>setCode(e.target.value.replace(/\D/g,''))}/></label>
-    {message}
-    <button className="house-action" disabled={busy||code.length!==6}>{busy?'Conferindo…':'Abrir mesa'}</button>
-    <button type="button" className="house-link" onClick={()=>{setProof(null);setError('')}} disabled={busy}>Voltar ao site</button>
-   </form>:busy?<p role="status">Conferindo sua mesa…</p>:<>
-    <span className="house-label">Pedir pelo site</span>
-    <h1>Como vai ser hoje?</h1>
-    {message}
-    {hasVisit&&<Link className="entry-visit" to="/atendimento-mesa" onClick={()=>chooseChannel('TABLE')}>Voltar à mesa {table}<Icon name="arrow"/></Link>}
-    <div className="entry-choices">
-     <Choice title="Retirar no balcão" icon="bag" onClick={()=>choose('PICKUP')}>Acompanhe o preparo e pague ao retirar.</Choice>
-     <Choice title="Comer na pizzaria" icon="slice" onClick={()=>choose('DINE_IN')}>Escolha agora. Na mesa, leia o QR e confirme com a equipe.</Choice>
-     <Choice title="Delivery" icon="pin" onClick={()=>choose('DELIVERY')}>Consulte o frete para Lorena ou Canas.</Choice>
-    </div>
-    {last&&sessionStorage.getItem('ks_tracking')&&<Link to={'/status/'+last} className="house-link entry-track">Acompanhar pedido #{last}<Icon name="arrow"/></Link>}
-   </>}
- </Front>;
+ const mensagem=erro&&<p role="alert" className="house-error">{erro}</p>;
+ return (
+   <EntradaDaCasa view="site" action={<Link to="/solucoes" className="house-link">Ver cardápio <Icone name="book"/></Link>}
+     footer={<><Link className="house-link" to="/privacidade">Privacidade</Link><Link className="house-link" to="/login">Área da equipe</Link></>}>
+     {entrada?<div className="entry-form">
+      <span className="house-label">Mesa {entrada}</span><h1>Retomar seu pedido?</h1>
+      <p>Você já escolheu {rascunho.reduce((n,p)=>n+p.quantity,0)} {rascunho.reduce((n,p)=>n+p.quantity,0)===1?'item':'itens'} neste aparelho. Confira antes de enviar.</p>
+      <button className="house-action" onClick={()=>resume(true)}>Revisar pedido</button>
+      <button className="house-link" onClick={()=>resume(false)}>Começar de novo</button>
+     </div>:proof?<form className="entry-form" onSubmit={e=>{e.preventDefault();verify({token:proof.token,code: codigo})}}>
+      <span className="house-label">Mesa {proof.number}</span><h1>Confirme sua mesa</h1>
+      <p>Peça ao garçom a liberação deste celular. Digite os seis números que ele mostrar aqui na mesa.</p>
+      <label>Liberação da mesa<input className="entry-pin" inputMode="numeric" autoComplete="off" pattern="[0-9]{6}" maxLength={6} required value={codigo} onChange={e=>setCode(e.target.value.replace(/\D/g,''))}/></label>
+      {mensagem}
+      <button className="house-action" disabled={ocupado||codigo.length!==6}>{ocupado?'Conferindo…':'Abrir mesa'}</button>
+      <button type="button" className="house-link" onClick={()=>{setProof(null);definirErro('')}} disabled={ocupado}>Voltar ao site</button>
+     </form>:ocupado?<p role="status">Conferindo sua mesa…</p>:<>
+      <span className="house-label">Pedir pelo site</span>
+      <h1>Como vai ser hoje?</h1>
+      {mensagem}
+      {hasVisit&&<Link className="entry-visit" to="/atendimento-mesa" onClick={()=>escolherCanal('TABLE')}>Voltar à mesa {mesa}<Icone name="arrow"/></Link>}
+      <div className="entry-choices">
+       <Opcao title="Retirar no balcão" icon="bag" onClick={()=>escolher('PICKUP')}>Acompanhe o preparo e pague ao retirar.</Opcao>
+       <Opcao title="Comer na pizzaria" icon="slice" onClick={()=>escolher('DINE_IN')}>Escolha agora. Na mesa, leia o QR e confirme com a equipe.</Opcao>
+       <Opcao title="Delivery" icon="pin" onClick={()=>escolher('DELIVERY')}>Consulte o frete para Lorena ou Canas.</Opcao>
+      </div>
+      {ultimo&&sessionStorage.getItem('ks_tracking')&&<Link to={'/status/'+ultimo} className="house-link entry-track">Acompanhar pedido #{ultimo}<Icone name="arrow"/></Link>}
+     </>}
+   </EntradaDaCasa>
+ );
 }
+
+export { Inicio as default };

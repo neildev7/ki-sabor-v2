@@ -1,7 +1,7 @@
-import {ensureOpsEnv,command,composeArgs,checkDocker,projectName} from './dev-common.mjs';
+import {ensureOpsEnv as prepararAmbienteLocal,command as executarComando,composeArgs as argumentosDoCompose,checkDocker as verificarDocker,projectName as nomeDoProjeto} from './dev-common.mjs';
 try{
-  const env={...process.env,...ensureOpsEnv()};
-  checkDocker();
-  command('docker',composeArgs(['down','-v']),{env});
-  console.log(`[dev] Banco local do projeto ${projectName} apagado. No próximo npm run dev ele será recriado e populado.`);
+  const ambiente={...process.env,...prepararAmbienteLocal()};
+  verificarDocker();
+  executarComando('docker',argumentosDoCompose(['down','-v']),{env: ambiente});
+  console.log(`[dev] Banco local do projeto ${nomeDoProjeto} apagado. No próximo npm run dev ele será recriado e populado.`);
 }catch(e){console.error(`[dev] ${e.message}`);process.exit(1)}
