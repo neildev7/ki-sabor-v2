@@ -8,7 +8,7 @@ SRC=${1:-}
 for f in database.sql uploads.tar.gz manifest.json SHA256SUMS SHA256SUMS.sha256;do [ -f "$SRC/$f" ] || { echo "Backup incompleto: $f" >&2;exit 2;};done
 ( cd "$SRC" && sha256sum -c SHA256SUMS.sha256 >/dev/null && sha256sum -c SHA256SUMS )
 ABS_SRC=$(CDPATH= cd -- "$SRC" && pwd)
-docker compose -f "$COMPOSE" run --rm --no-deps -v "$ABS_SRC:/backup:ro" backend node scripts/verify-backup-keys.js /backup/manifest.json
+docker compose -f "$COMPOSE" run --rm --no-deps -T backend node scripts/verify-backup-keys.js - < "$ABS_SRC/manifest.json"
 PRE="$ROOT/backups/pre-restore-$(date -u +%Y%m%dT%H%M%SZ)"
 echo 'Parando entrada pública e aplicação antes do snapshot pré-restore...'
 docker compose -f "$COMPOSE" stop caddy backend maintenance >/dev/null 2>&1 || true
