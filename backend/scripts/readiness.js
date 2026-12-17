@@ -1,1 +1,1 @@
-import 'dotenv/config';import { technicalReadiness } from '../src/services/readiness.js';import { pool } from '../src/db/pool.js';const r=await technicalReadiness();console.log(JSON.stringify(r,null,2));await pool.end();process.exit(r.ready?0:1);
+import 'dotenv/config';import { technicalReadiness as verificarProntidao } from '../src/services/readiness.js';import { pool as conexoes } from '../src/db/pool.js';const r=await verificarProntidao();console.log(JSON.stringify(r,null,2));await conexoes.end();process.exit(r.ready?0:1);

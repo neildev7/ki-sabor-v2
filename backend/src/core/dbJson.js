@@ -1,9 +1,8 @@
-/**
- * mysql2 can return MySQL JSON columns either as parsed JavaScript values
- * or as serialized JSON strings, depending on the connection configuration.
- */
-export function parseDbJson(value, fallback = {}) {
-  if (value === null || value === undefined) return fallback;
-  if (typeof value === 'string' || Buffer.isBuffer(value)) return JSON.parse(String(value));
-  return value;
+// O mysql2 pode devolver colunas JSON como valores ou como texto serializado.
+function interpretarJsonDoBanco(valor, alternativa = {}) {
+  if (valor === null || valor === undefined) return alternativa;
+  if (typeof valor === 'string' || Buffer.isBuffer(valor)) return JSON.parse(String(valor));
+  return valor;
 }
+
+export { interpretarJsonDoBanco as parseDbJson };

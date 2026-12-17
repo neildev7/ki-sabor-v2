@@ -20,6 +20,10 @@ Veja o [roteiro completo e a arquitetura dos pedidos](docs/PEDIDOS-V2.md), as [c
 
 Os arquivos de Docker e implantação ficam em `ops/`. Os comandos de desenvolvimento e teste ficam em `scripts/`.
 
+### Idioma do código
+
+Use português do Brasil em funções internas, variáveis, comentários e mensagens de manutenção. Use identificadores sem acentos. Nomes exportados já usados por outros módulos podem aparecer como aliases nos imports e exports. Campos JSON, rotas da API, variáveis de ambiente, tabelas, migrações existentes e nomes exigidos pelas bibliotecas seguem seus contratos originais.
+
 ## Histórico da V1 | Ki Sabor Lorena
 
 Versão de 15 de dezembro de 2026 para apresentação local. A interface do cliente começa no QR da mesa. Os caixas dos dois salões trabalham com os garçons. O caixa da frente cuida das retiradas e dos motoboys. Cada caixa abre e fecha o próprio turno.

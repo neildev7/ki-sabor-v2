@@ -1,45 +1,50 @@
 import {useEffect,useRef,useState} from 'react';
-import {desks} from '../../lib/desk';
-import {parseMoneyToCents} from '../../lib/money';
+import {desks as postos} from '../../lib/desk';
+import {parseMoneyToCents as converterReaisEmCentavos} from '../../lib/money';
 import api from '../../services/api';
 
-const labels={OPEN:'Abrir caixa',CLOSE:'Fechar caixa',SUPPLY:'Registrar suprimento',WITHDRAWAL:'Registrar sangria'};
-const money=c=>(Number(c)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
-export default function ShiftDialog({desk,action,onCancel,onDone}){
-  const dialog=useRef(null),key=useRef(null);
-  const [busy,setBusy]=useState(false),[error,setError]=useState('');
-  const {type,id}=action;
-  const movement=['SUPPLY','WITHDRAWAL'].includes(type);
+const rotulos={OPEN:'Abrir caixa',CLOSE:'Fechar caixa',SUPPLY:'Registrar suprimento',WITHDRAWAL:'Registrar sangria'};
+const formatarReais=c=>(Number(c)/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+
+function DialogoDeTurno({desk: posto,action: acao,onCancel,onDone}) {
+  const dialog=useRef(null),chave=useRef(null);
+  const [ocupado,definirOcupado]=useState(false),[erro,definirErro]=useState('');
+  const {type: tipo,id}=acao;
+  const movement=['SUPPLY','WITHDRAWAL'].includes(tipo);
   useEffect(()=>{dialog.current.showModal()},[]);
-  async function submit(event){
-    event.preventDefault();
-    if(busy)return;
-    const values=new FormData(event.currentTarget);
-    const cents=parseMoneyToCents(values.get('amount'));
-    const reason=String(values.get('reason')||'').trim();
-    if(!String(values.get('amount')).trim()||!Number.isSafeInteger(cents)||cents<(movement?1:0))return setError('Confira o valor informado.');
-    if(movement&&reason.length<3)return setError('Descreva o motivo da movimentação.');
-    const body=movement?{type,amountCents:cents,reason}:type==='OPEN'?{openingCents:cents}:{countedCents:cents};
-    const payload=JSON.stringify(body);
-    if(key.current?.payload!==payload)key.current={payload,token:crypto.randomUUID()};
-    setBusy(true);setError('');
+  async function enviarFormulario(evento){
+    evento.preventDefault();
+    if(ocupado)return;
+    const valores=new FormData(evento.currentTarget);
+    const centavos=converterReaisEmCentavos(valores.get('amount'));
+    const motivo=String(valores.get('reason')||'').trim();
+    if(!String(valores.get('amount')).trim()||!Number.isSafeInteger(centavos)||centavos<(movement?1:0))return definirErro('Confira o valor informado.');
+    if(movement&&motivo.length<3)return definirErro('Descreva o motivo da movimentação.');
+    const corpo=movement?{type: tipo,amountCents:centavos,reason: motivo}:tipo==='OPEN'?{openingCents:centavos}:{countedCents:centavos};
+    const dadosPedido=JSON.stringify(corpo);
+    if(chave.current?.payload!==dadosPedido)chave.current={payload: dadosPedido,token:crypto.randomUUID()};
+    definirOcupado(true);definirErro('');
     try{
-      const headers={'X-KS-Register':desk,'Idempotency-Key':key.current.token};
-      if(id)headers['X-KS-Shift']=String(id);
-      const {data}=await api.post(`/staff/pdv/cash/${movement?'movement':type.toLowerCase()}`,body,{headers});
-      onDone(desks[desk]+' · '+(type==='CLOSE'?'Fechado. Esperado '+money(data.expectedCents)+' · Contado '+money(data.countedCents)+' · Diferença '+money(data.differenceCents):type==='OPEN'?'Turno aberto com '+money(cents):'Movimento registrado de '+money(cents)));
-    }catch(e){setError(e.message);setBusy(false)}
+      const cabecalhos={'X-KS-Register':posto,'Idempotency-Key':chave.current.token};
+      if(id)cabecalhos['X-KS-Shift']=String(id);
+      const {data: dados}=await api.post(`/staff/pdv/cash/${movement?'movement':tipo.toLowerCase()}`,corpo,{headers: cabecalhos});
+      onDone(postos[posto]+' · '+(tipo==='CLOSE'?'Fechado. Esperado '+formatarReais(dados.expectedCents)+' · Contado '+formatarReais(dados.countedCents)+' · Diferença '+formatarReais(dados.differenceCents):tipo==='OPEN'?'Turno aberto com '+formatarReais(centavos):'Movimento registrado de '+formatarReais(centavos)));
+    }catch(e){definirErro(e.message);definirOcupado(false)}
   }
-  return <dialog className="pos-dialog" ref={dialog} aria-labelledby="shift-title" onCancel={e=>{e.preventDefault();if(!busy)onCancel()}}>
-    <form onSubmit={submit}>
-      <div><small>{desks[desk]}{id?' · Turno #'+id:''}</small><h2 id="shift-title">{labels[type]}</h2></div>
-      <label>{type==='OPEN'?'Fundo inicial':type==='CLOSE'?'Dinheiro contado':'Valor'} (R$)
-        <input autoFocus name="amount" inputMode="decimal" required placeholder="0,00" autoComplete="off" maxLength={14}/>
-      </label>
-      {movement&&<label>Motivo<input name="reason" required minLength={3} maxLength={200}/></label>}
-      {type==='CLOSE'&&<p>Conte todo o dinheiro da gaveta. O fechamento vale só para este posto.</p>}
-      {error&&<p className="house-error" role="alert">{error}</p>}
-      <footer><button type="button" onClick={onCancel} disabled={busy}>Cancelar</button><button disabled={busy} className="pos-primary">{busy?'Salvando…':labels[type]}</button></footer>
-    </form>
-  </dialog>;
+  return (
+    <dialog className="pos-dialog" ref={dialog} aria-labelledby="shift-title" onCancel={e=>{e.preventDefault();if(!ocupado)onCancel()}}>
+      <form onSubmit={enviarFormulario}>
+        <div><small>{postos[posto]}{id?' · Turno #'+id:''}</small><h2 id="shift-title">{rotulos[tipo]}</h2></div>
+        <label>{tipo==='OPEN'?'Fundo inicial':tipo==='CLOSE'?'Dinheiro contado':'Valor'} (R$)
+          <input autoFocus name="amount" inputMode="decimal" required placeholder="0,00" autoComplete="off" maxLength={14}/>
+        </label>
+        {movement&&<label>Motivo<input name="reason" required minLength={3} maxLength={200}/></label>}
+        {tipo==='CLOSE'&&<p>Conte todo o dinheiro da gaveta. O fechamento vale só para este posto.</p>}
+        {erro&&<p className="house-error" role="alert">{erro}</p>}
+        <footer><button type="button" onClick={onCancel} disabled={ocupado}>Cancelar</button><button disabled={ocupado} className="pos-primary">{ocupado?'Salvando…':rotulos[tipo]}</button></footer>
+      </form>
+    </dialog>
+  );
 }
+
+export { DialogoDeTurno as default };

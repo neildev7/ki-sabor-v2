@@ -1,45 +1,47 @@
-import {orderContext,clearDraft} from '../../lib/orderChannel.js';
+import {orderContext as contextoDoPedido,clearDraft as limparRascunho} from '../../lib/orderChannel.js';
 import {useEffect,useState} from 'react';
 import {useNavigate,useSearchParams} from 'react-router-dom';
 import api from '../../services/api';
-import PizzaConfigurator,{money} from '../../components/PizzaConfigurator.jsx';
-import {MenuBook} from './MenuBook';
-import {Dialog,Icon,OvenLoading} from '../../components/House';
-import MenuConsultation from './MenuConsultation.jsx';
+import ConfiguradorDePizza,{money as formatarReais} from '../../components/PizzaConfigurator.jsx';
+import {MenuBook as LivroDoCardapio} from './MenuBook';
+import {Dialog as CaixaDeDialogo,Icon as Icone,OvenLoading as CarregamentoForno} from '../../components/House';
+import ConsultaDoCardapio from './MenuConsultation.jsx';
 
 export default function Cardapio(){
- const navigate=useNavigate();
+ const navegar=useNavigate();
  const [searchParams]=useSearchParams();
- const {tableNumber,session,table,channel,valid,label,cartKey:CART_KEY}=orderContext();
- const [menu,setMenu]=useState({products:[],sizes:[],overrides:[],crusts:[],operation:{}});
- const [loading,setLoading]=useState(true),[error,setError]=useState(''),[selected,setSelected]=useState(null);
- const [cart,setCart]=useState(()=>{try{return JSON.parse(sessionStorage.getItem(CART_KEY)||'[]')}catch{return[]}});
+ const {tableNumber: numeroMesa,session: sessao,table: mesa,channel: canal,valid: valido,label: rotulo,cartKey:CART_KEY}=contextoDoPedido();
+ const [menu,definirCardapio]=useState({products:[],sizes:[],overrides:[],crusts:[],operation:{}});
+ const [carregando,definirCarregamento]=useState(true),[erro,definirErro]=useState(''),[selecionado,definirSelecao]=useState(null);
+ const [carrinho,setCart]=useState(()=>{try{return JSON.parse(sessionStorage.getItem(CART_KEY)||'[]')}catch{return[]}});
  const [added,setAdded]=useState(null);
  useEffect(()=>{
   if(!added)return;
-  const timer=setTimeout(()=>setAdded(null),2600);
-  return ()=>clearTimeout(timer);
+  const temporizador=setTimeout(()=>setAdded(null),2600);
+  return ()=>clearTimeout(temporizador);
  },[added]);
  const orderingEnabled=menu.operation?.tableOrderEnabled===true;
  const requestedDirectOrder=searchParams.get('modo')==='celular';
- const directOrder=!table||(orderingEnabled&&requestedDirectOrder);
- useEffect(()=>{if(!valid){navigate('/',{replace:true});return;}api.get('/public/menu').then(({data})=>setMenu(data)).catch(e=>setError(e.message)).finally(()=>setLoading(false));},[navigate,tableNumber,session,valid]);
- useEffect(()=>{sessionStorage.setItem(CART_KEY,JSON.stringify(cart))},[cart]);
- const sum=cart.reduce((a,i)=>a+Number(i.unitEstimateCents)*Number(i.quantity),0);
- const count=cart.reduce((a,i)=>a+Number(i.quantity),0);
- if(!valid||((requestedDirectOrder||!table)&&loading))return <OvenLoading>Abrindo o cardápio…</OvenLoading>;
- if(!directOrder)return <MenuConsultation menu={menu} loading={loading} error={error} onRetry={()=>location.reload()} tableNumber={tableNumber} session={session}/>;
- const closed=channel==='PICKUP'&&!menu.operation?.pickupEnabled||channel==='DELIVERY'&&!menu.operation?.deliveryEnabled;
- return <MenuBook channelLabel={!table?label:null} menu={menu} tableNumber={tableNumber} onSelect={setSelected} loading={loading} error={error} onRetry={()=>location.reload()}>
-  {closed&&!error&&<p className="entry-closed" role="status">{label} indisponível no momento. Você pode consultar os produtos e voltar mais tarde.</p>}
-  {selected&&<Dialog className="menu-dialog" label={'Personalizar '+selected.name} onClose={()=>setSelected(null)}>
-    <PizzaConfigurator key={selected.id} product={selected} menu={menu} allowTiming={table||channel==='DINE_IN'} onClose={()=>setSelected(null)}
-      onAdd={item=>{if(channel==='DINE_IN')clearDraft();sessionStorage.removeItem(orderContext().idemKey);setCart(old=>[...old,item]);setAdded(item);setSelected(null)}}/>
-  </Dialog>}
-  {count>0&&<div className="menu-dock">
-    {added&&<span className="item-added" role="status" key={added.id}><Icon name="check"/><span>{added.quantity}× {added.flavorNames.join(' / ')}{added.isPizza?' · '+added.sizeName:''} no pedido</span></span>}
-    <div aria-live="polite" key={count} className="cart-count"><small>{count} {count===1?'item':'itens'}</small><strong>{money(sum)}</strong></div>
-    <button className="house-action" disabled={closed} onClick={()=>navigate('/resumo-pedido')}><Icon name="bag"/>Ver pedido</button>
-  </div>}
- </MenuBook>;
+ const directOrder=!mesa||(orderingEnabled&&requestedDirectOrder);
+ useEffect(()=>{if(!valido){navegar('/',{replace:true});return;}api.get('/public/menu').then(({data: dados})=>definirCardapio(dados)).catch(e=>definirErro(e.message)).finally(()=>definirCarregamento(false));},[navegar,numeroMesa,sessao,valido]);
+ useEffect(()=>{sessionStorage.setItem(CART_KEY,JSON.stringify(carrinho))},[carrinho]);
+ const soma=carrinho.reduce((a,i)=>a+Number(i.unitEstimateCents)*Number(i.quantity),0);
+ const contagem=carrinho.reduce((a,i)=>a+Number(i.quantity),0);
+ if(!valido||((requestedDirectOrder||!mesa)&&carregando))return <CarregamentoForno>Abrindo o cardápio…</CarregamentoForno>;
+ if(!directOrder)return <ConsultaDoCardapio menu={menu} loading={carregando} error={erro} onRetry={()=>location.reload()} tableNumber={numeroMesa} session={sessao}/>;
+ const fechado=canal==='PICKUP'&&!menu.operation?.pickupEnabled||canal==='DELIVERY'&&!menu.operation?.deliveryEnabled;
+ return (
+  <LivroDoCardapio channelLabel={!mesa?rotulo:null} menu={menu} tableNumber={numeroMesa} onSelect={definirSelecao} loading={carregando} error={erro} onRetry={()=>location.reload()}>
+   {fechado&&!erro&&<p className="entry-closed" role="status">{rotulo} indisponível no momento. Você pode consultar os produtos e voltar mais tarde.</p>}
+   {selecionado&&<CaixaDeDialogo className="menu-dialog" label={'Personalizar '+selecionado.name} onClose={()=>definirSelecao(null)}>
+     <ConfiguradorDePizza key={selecionado.id} product={selecionado} menu={menu} allowTiming={mesa||canal==='DINE_IN'} onClose={()=>definirSelecao(null)}
+       onAdd={item=>{if(canal==='DINE_IN')limparRascunho();sessionStorage.removeItem(contextoDoPedido().idemKey);setCart(anterior=>[...anterior,item]);setAdded(item);definirSelecao(null)}}/>
+   </CaixaDeDialogo>}
+   {contagem>0&&<div className="menu-dock">
+     {added&&<span className="item-added" role="status" key={added.id}><Icone name="check"/><span>{added.quantity}× {added.flavorNames.join(' / ')}{added.isPizza?' · '+added.sizeName:''} no pedido</span></span>}
+     <div aria-live="polite" key={contagem} className="cart-count"><small>{contagem} {contagem===1?'item':'itens'}</small><strong>{formatarReais(soma)}</strong></div>
+     <button className="house-action" disabled={fechado} onClick={()=>navegar('/resumo-pedido')}><Icone name="bag"/>Ver pedido</button>
+   </div>}
+  </LivroDoCardapio>
+ );
 }

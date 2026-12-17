@@ -1,4 +1,4 @@
-import { fail } from './errors.js';
+import { fail as falhar } from './errors.js';
 const DEVICE_BY_ROLE=Object.freeze({
   MANAGER:'PDV',
   CASHIER:'PDV',
@@ -10,8 +10,11 @@ const DEVICE_BY_ROLE=Object.freeze({
   DELIVERY:'DELIVERY',
   COURIER:'COURIER'
 });
-export function assertDeviceTypeForRole(role,deviceType){
-  const expected=DEVICE_BY_ROLE[String(role||'')];
-  if(!expected||String(deviceType||'')!==expected)fail('INVALID_INPUT',400);
-  return expected;
+
+function validarAparelhoDoPapel(papel, deviceType) {
+  const esperado=DEVICE_BY_ROLE[String(papel||'')];
+  if(!esperado||String(deviceType||'')!==esperado)falhar('INVALID_INPUT',400);
+  return esperado;
 }
+
+export { validarAparelhoDoPapel as assertDeviceTypeForRole };

@@ -1,42 +1,49 @@
-import {tx} from '../db/pool.js';
+import {tx as transacao} from '../db/pool.js';
 import {sha256} from '../core/security.js';
-import {fail} from '../core/errors.js';
+import {fail as falhar} from '../core/errors.js';
 
-export function serviceCents(subtotal){
+function servicoEmCentavos(subtotal) {
   return Math.round(subtotal/10);
 }
 
-export async function servicePreference({session,number,register,body}){
-  const {includeService,orderIds}=body||{};
-  if(typeof includeService!=='boolean'||!Array.isArray(orderIds)||!orderIds.length)fail('INVALID_INPUT',400);
-  return tx(async c=>{
-    let table;
-    if(register){
-      [[table]]=await c.execute('SELECT id,group_id,floor FROM tables WHERE active=1 AND number=? FOR UPDATE',[number]);
-      if(table?.floor!==register)fail('WRONG_REGISTER',409);
+export { servicoEmCentavos as serviceCents };
+
+async function preferenciaDeServico({session: sessao,number: numero,register: caixa,body: corpo}) {
+  const {includeService: incluirServico,orderIds: pedidosIds}=corpo||{};
+  if(typeof incluirServico!=='boolean'||!Array.isArray(pedidosIds)||!pedidosIds.length)falhar('INVALID_INPUT',400);
+  return transacao(async c=>{
+    let mesa;
+    if(caixa){
+      [[mesa]]=await c.execute('SELECT id,group_id,floor FROM tables WHERE active=1 AND number=? FOR UPDATE',[numero]);
+      if(mesa?.floor!==caixa)falhar('WRONG_REGISTER',409);
     }else{
-      if(!session)fail('TABLE_NOT_FOUND',404);
-      [[table]]=await c.execute('SELECT t.id,t.group_id FROM table_sessions s JOIN tables t ON t.id=s.table_id WHERE t.active=1 AND s.token_hash=? AND s.expires_at>NOW() FOR UPDATE',[sha256(session)]);
+      if(!sessao)falhar('TABLE_NOT_FOUND',404);
+      [[mesa]]=await c.execute('SELECT t.id,t.group_id FROM table_sessions s JOIN tables t ON t.id=s.table_id WHERE t.active=1 AND s.token_hash=? AND s.expires_at>NOW() FOR UPDATE',[sha256(sessao)]);
     }
-    if(!table)fail('TABLE_NOT_FOUND',404);
-    const [orders]=await c.execute(`SELECT o.id FROM orders o JOIN tables t ON t.id=o.table_id
+    if(!mesa)falhar('TABLE_NOT_FOUND',404);
+    const [pedidos]=await c.execute(`SELECT o.id FROM orders o JOIN tables t ON t.id=o.table_id
       WHERE (t.id=? OR t.group_id=?) AND t.active=1 AND o.status NOT IN ('CANCELLED','FINALIZED')
-      ORDER BY o.id FOR UPDATE`,[table.id,table.group_id]);
-    const ids=new Set(orderIds.map(Number));
-    if(orders.length!==orderIds.length||orders.some(o=>!ids.has(Number(o.id))))fail('ACCOUNT_CHANGED',409);
-    await c.query('UPDATE orders SET service_declined=? WHERE id IN (?)',[includeService?0:1,orders.map(o=>o.id)]);
-    return {includeService};
+      ORDER BY o.id FOR UPDATE`,[mesa.id,mesa.group_id]);
+    const ids=new Set(pedidosIds.map(Number));
+    if(pedidos.length!==pedidosIds.length||pedidos.some(o=>!ids.has(Number(o.id))))falhar('ACCOUNT_CHANGED',409);
+    await c.query('UPDATE orders SET service_declined=? WHERE id IN (?)',[incluirServico?0:1,pedidos.map(o=>o.id)]);
+    return {includeService: incluirServico};
   });
 }
+
+export { preferenciaDeServico as servicePreference };
+
 // A última venda encerrada termina a visita de todo o grupo de mesas.
-export async function endVisitIfSettled(c,tableId){
- if(!tableId)return;
- const [[table]]=await c.execute('SELECT id,group_id FROM tables WHERE id=? FOR UPDATE',[tableId]);
- if(!table)return;
- const [group]=table.group_id?await c.execute('SELECT id FROM tables WHERE group_id=? ORDER BY id FOR UPDATE',[table.group_id]):[[table]];
- const ids=group.map(t=>t.id);
- const [pending]=await c.query("SELECT id FROM orders WHERE table_id IN (?) AND status NOT IN ('FINALIZED','CANCELLED') LIMIT 1 FOR UPDATE",[ids]);
- if(pending.length)return;
+async function encerrarVisitaLiquidada(c, mesaId) {
+ if(!mesaId)return;
+ const [[mesa]]=await c.execute('SELECT id,group_id FROM tables WHERE id=? FOR UPDATE',[mesaId]);
+ if(!mesa)return;
+ const [grupo]=mesa.group_id?await c.execute('SELECT id FROM tables WHERE group_id=? ORDER BY id FOR UPDATE',[mesa.group_id]):[[mesa]];
+ const ids=grupo.map(t=>t.id);
+ const [pendente]=await c.query("SELECT id FROM orders WHERE table_id IN (?) AND status NOT IN ('FINALIZED','CANCELLED') LIMIT 1 FOR UPDATE",[ids]);
+ if(pendente.length)return;
  await c.query('DELETE FROM table_admissions WHERE table_id IN (?)',[ids]);
  await c.query('DELETE FROM table_sessions WHERE table_id IN (?)',[ids]);
 }
+
+export { encerrarVisitaLiquidada as endVisitIfSettled };

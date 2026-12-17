@@ -1,131 +1,131 @@
-import {currentDesk} from '../lib/desk.js';
+import {currentDesk as postoAtual} from '../lib/desk.js';
 let csrfToken = null;
-let operator = null;
+let operador = null;
 let checkingSession = null;
 
-function identity(user) {
-  return user?.id && user.role ? String(user.id) + '/' + user.role : null;
+function identity(usuario) {
+  return usuario?.id && usuario.role ? String(usuario.id) + '/' + usuario.role : null;
 }
 
 // O token da equipe fica em memória. As abas só compartilham o aviso de troca de sessão.
 const browser=typeof window!=='undefined';
-const channel=browser&&typeof BroadcastChannel==='function'?new BroadcastChannel('ks-staff-session'):null;
+const canal=browser&&typeof BroadcastChannel==='function'?new BroadcastChannel('ks-staff-session'):null;
 let lastInput=0;
 function resetStaff(){
   csrfToken=null;
-  operator=null;
+  operador=null;
   if(!browser)return;
-  for(const key of ['ks_register','ks_waiter_floor','ks_device_id'])sessionStorage.removeItem(key);
+  for(const chave of ['ks_register','ks_waiter_floor','ks_device_id'])sessionStorage.removeItem(chave);
   if(!['/','/login','/conta','/solucoes','/cardapio','/resumo-pedido','/atendimento-mesa','/rastreio-motoboy'].includes(location.pathname)&&!location.pathname.startsWith('/status/')){
     location.replace('/login');
   }
 }
 if(browser){
-  for(const event of ['pointerdown','keydown','wheel','touchstart']){
-    window.addEventListener(event,e=>{if(e.isTrusted)lastInput=Date.now()},{passive:true});
+  for(const evento of ['pointerdown','keydown','wheel','touchstart']){
+    window.addEventListener(evento,e=>{if(e.isTrusted)lastInput=Date.now()},{passive:true});
   }
-  channel?.addEventListener('message',()=>{if(operator)resetStaff()});
-  window.addEventListener('pageshow',e=>{if(e.persisted&&operator)location.reload()});
+  canal?.addEventListener('message',()=>{if(operador)resetStaff()});
+  window.addEventListener('pageshow',e=>{if(e.persisted&&operador)location.reload()});
 }
 
 function endGuestVisit(){
-  for(const key of ['ks_table_number','ks_table_session','ks_cart','ks_order_idem','ks_channel'])sessionStorage.removeItem(key);
+  for(const chave of ['ks_table_number','ks_table_session','ks_cart','ks_order_idem','ks_channel'])sessionStorage.removeItem(chave);
   sessionStorage.setItem('ks_visit_ended','1');
   location.replace('/');
 }
 
 // Uma revalidação não pode repetir a operação em nome de outro usuário.
-async function confirmSession(expected) {
-  checkingSession ??= request('GET', '/auth/session', undefined, {}, true)
+async function confirmSession(esperado) {
+  checkingSession ??= solicitar('GET', '/auth/session', undefined, {}, true)
     .finally(() => { checkingSession = null; });
-  const {data} = await checkingSession;
-  if (expected !== operator || expected !== identity(data.user) || !data.csrfToken) return false;
-  csrfToken = data.csrfToken;
+  const {data: dados} = await checkingSession;
+  if (esperado !== operador || esperado !== identity(dados.user) || !dados.csrfToken) return false;
+  csrfToken = dados.csrfToken;
   return true;
 }
 
-function normalizePath(path) {
-  return path.startsWith('/api/') ? path : `/api${path.startsWith('/') ? path : `/${path}`}`;
+function normalizePath(caminho) {
+  return caminho.startsWith('/api/') ? caminho : `/api${caminho.startsWith('/') ? caminho : `/${caminho}`}`;
 }
 
-async function request(method, path, body, options = {}, retry = false) {
-  const route=normalizePath(path);
-  if(!route.startsWith('/api/')||route.includes('\\')||route.split(/[?#]/)[0].split('/').includes('..'))throw new Error('Rota inválida.');
-  const staff=route.startsWith('/api/staff/');
-  const expected = operator;
-  const headers = { Accept: 'application/json', ...(options.headers || {}) };
-  if(staff&&expected){
-    headers['X-KS-Operator']=expected;
-    if(browser&&expected.endsWith('/CASHIER')&&route.startsWith('/api/staff/pdv/'))headers['X-KS-Register']??=currentDesk();
-    if(browser&&Date.now()-lastInput<45000)headers['X-KS-Active']='1';
+async function solicitar(metodo, caminho, corpo, opcoes = {}, retry = false) {
+  const rota=normalizePath(caminho);
+  if(!rota.startsWith('/api/')||rota.includes('\\')||rota.split(/[?#]/)[0].split('/').includes('..'))throw new Error('Rota inválida.');
+  const staff=rota.startsWith('/api/staff/');
+  const esperado = operador;
+  const cabecalhos = { Accept: 'application/json', ...(opcoes.headers || {}) };
+  if(staff&&esperado){
+    cabecalhos['X-KS-Operator']=esperado;
+    if(browser&&esperado.endsWith('/CASHIER')&&rota.startsWith('/api/staff/pdv/'))cabecalhos['X-KS-Register']??=postoAtual();
+    if(browser&&Date.now()-lastInput<45000)cabecalhos['X-KS-Active']='1';
   }
-  let payload;
+  let dadosPedido;
 
-  if (body !== undefined && body !== null) {
-    if (body instanceof FormData || body instanceof Blob || body instanceof ArrayBuffer) {
-      payload = body;
+  if (corpo !== undefined && corpo !== null) {
+    if (corpo instanceof FormData || corpo instanceof Blob || corpo instanceof ArrayBuffer) {
+      dadosPedido = corpo;
     } else {
-      headers['Content-Type'] = 'application/json';
-      payload = JSON.stringify(body);
+      cabecalhos['Content-Type'] = 'application/json';
+      dadosPedido = JSON.stringify(corpo);
     }
   }
 
-  if ((staff||route==='/api/auth/logout') && csrfToken && !['GET', 'HEAD', 'OPTIONS'].includes(method)) {
-    headers['X-CSRF-Token'] = csrfToken;
+  if ((staff||rota==='/api/auth/logout') && csrfToken && !['GET', 'HEAD', 'OPTIONS'].includes(metodo)) {
+    cabecalhos['X-CSRF-Token'] = csrfToken;
   }
 
-  const response = await fetch(route, {
+  const resposta = await fetch(rota, {
     redirect:'error',
-    method,
-    headers,
-    body: payload,
+    method: metodo,
+    headers: cabecalhos,
+    body: dadosPedido,
     credentials: 'same-origin',
     cache: 'no-store',
   });
 
-  const type = response.headers.get('content-type') || '';
-  const data = type.includes('application/json')
-    ? await response.json().catch(() => ({}))
-    : type.includes('xml') ? await response.blob() : await response.text().catch(() => '');
+  const tipo = resposta.headers.get('content-type') || '';
+  const dados = tipo.includes('application/json')
+    ? await resposta.json().catch(() => ({}))
+    : tipo.includes('xml') ? await resposta.blob() : await resposta.text().catch(() => '');
 
-  if (response.ok && !retry && data?.csrfToken) {
-    csrfToken = data.csrfToken;
-    operator = identity(data.user);
-    if(route==='/api/auth/login')channel?.postMessage('login');
+  if (resposta.ok && !retry && dados?.csrfToken) {
+    csrfToken = dados.csrfToken;
+    operador = identity(dados.user);
+    if(rota==='/api/auth/login')canal?.postMessage('login');
   }
 
-  if(response.ok&&route==='/api/auth/logout'){
-    channel?.postMessage('logout');
+  if(resposta.ok&&rota==='/api/auth/logout'){
+    canal?.postMessage('logout');
     resetStaff();
   }
-  if (!response.ok) {
-    if(staff&&response.status===401&&expected&&expected===operator)resetStaff();
-    if(browser&&headers['X-Table-Session']&&headers['X-Table-Session']===sessionStorage.getItem('ks_table_session')&&data?.error==='TABLE_NOT_FOUND')endGuestVisit();
+  if (!resposta.ok) {
+    if(staff&&resposta.status===401&&esperado&&esperado===operador)resetStaff();
+    if(browser&&cabecalhos['X-Table-Session']&&cabecalhos['X-Table-Session']===sessionStorage.getItem('ks_table_session')&&dados?.error==='TABLE_NOT_FOUND')endGuestVisit();
     // Só a recusa explícita do middleware permite uma nova tentativa.
     // Preserva posto, turno e chave de idempotência. Nunca repete após falha de rede.
-    if (!retry && expected && expected === operator && headers['X-CSRF-Token'] &&
-        response.status === 403 && data?.error === 'FORBIDDEN' && data.message === 'Origem não permitida.' &&
-        /^\/api\/staff\/(pdv|expedition|kds)\//.test(route) &&
-        await confirmSession(expected)) {
-      return request(method, path, body, options, true);
+    if (!retry && esperado && esperado === operador && cabecalhos['X-CSRF-Token'] &&
+        resposta.status === 403 && dados?.error === 'FORBIDDEN' && dados.message === 'Origem não permitida.' &&
+        /^\/api\/staff\/(pdv|expedition|kds)\//.test(rota) &&
+        (await confirmSession(esperado))) {
+      return solicitar(metodo, caminho, corpo, opcoes, true);
     }
-    const error = new Error(data?.message || 'Não foi possível concluir a operação.');
-    error.status = response.status;
-    error.code = data?.error;
-    error.data = data;
-    throw error;
+    const erro = new Error(dados?.message || 'Não foi possível concluir a operação.');
+    erro.status = resposta.status;
+    erro.code = dados?.error;
+    erro.data = dados;
+    throw erro;
   }
 
-  return { data, status: response.status };
+  return { data: dados, status: resposta.status };
 }
 
 const api = {
-  get: (path, options) => request('GET', path, undefined, options),
-  post: (path, body, options) => request('POST', path, body, options),
-  put: (path, body, options) => request('PUT', path, body, options),
-  delete: (path, options) => request('DELETE', path, undefined, options),
-  request,
-  clearCsrf: () => { csrfToken = null; operator = null; },
+  get: (caminho, opcoes) => solicitar('GET', caminho, undefined, opcoes),
+  post: (caminho, corpo, opcoes) => solicitar('POST', caminho, corpo, opcoes),
+  put: (caminho, corpo, opcoes) => solicitar('PUT', caminho, corpo, opcoes),
+  delete: (caminho, opcoes) => solicitar('DELETE', caminho, undefined, opcoes),
+  request: solicitar,
+  clearCsrf: () => { csrfToken = null; operador = null; },
 };
 
 export default api;

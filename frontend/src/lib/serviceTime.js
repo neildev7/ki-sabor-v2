@@ -1,19 +1,19 @@
-export function minutesSince(value, now) {
-  const start = value ? new Date(value).getTime() : NaN;
-  return Number.isFinite(start) ? Math.max(0,Math.floor((now.getTime()-start)/60000)) : 0;
+export function minutesSince(valor, agora) {
+  const iniciar = valor ? new Date(valor).getTime() : NaN;
+  return Number.isFinite(iniciar) ? Math.max(0,Math.floor((agora.getTime()-iniciar)/60000)) : 0;
 }
 
-export function waitLabel(minutes) {
-  if (minutes < 60) return minutes+' min';
-  const hours = Math.floor(minutes/60);
-  if (hours < 24) return hours+'h'+String(minutes%60).padStart(2,'0');
-  return Math.floor(hours/24)+'d '+hours%24+'h';
+export function waitLabel(minutos) {
+  if (minutos < 60) return minutos+' min';
+  const horas = Math.floor(minutos/60);
+  if (horas < 24) return horas+'h'+String(minutos%60).padStart(2,'0');
+  return Math.floor(horas/24)+'d '+horas%24+'h';
 }
 
-export function callTime(value) {
-  const date = new Date(value);
-  if (!Number.isFinite(date.getTime())) return '';
-  const day = date.toDateString() === new Date().toDateString() ? '' :
-    date.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' ';
-  return day+date.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+export function callTime(valor) {
+  const dataCalendario = new Date(valor);
+  if (!Number.isFinite(dataCalendario.getTime())) return '';
+  const dia = dataCalendario.toDateString() === new Date().toDateString() ? '' :
+    dataCalendario.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' ';
+  return dia+dataCalendario.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
 }

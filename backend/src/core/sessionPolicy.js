@@ -1,3 +1,5 @@
-export function inactivityMinutes(role){
-  return ['MANAGER','CASHIER'].includes(role)?60:480;
+function minutosDeInatividade(papel) {
+  return ['MANAGER','CASHIER'].includes(papel)?60:480;
 }
+
+export { minutosDeInatividade as inactivityMinutes };

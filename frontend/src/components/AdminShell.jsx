@@ -1,4 +1,4 @@
-import {Brand} from './House';
+import {Brand as Marca} from './House';
 import { useEffect, useRef, useState } from 'react';
 import { NavLink, useLocation, useNavigate } from 'react-router-dom';
 import api from '../services/api';
@@ -28,10 +28,10 @@ const PATHS = {
   phone: <><rect x="6.5" y="2.5" width="11" height="19" rx="2"/><path d="M10 5h4M11 18h2"/></>,
   spark: <><path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7L12 3Z"/><path d="m19 16 .8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/></>,
 };
-export function Ico({name, size=19, ...rest}) { return <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...rest}>{PATHS[name]||PATHS.grid}</svg>; }
+export function Ico({name: nome, size: tamanho=19, ...rest}) { return <svg viewBox="0 0 24 24" width={tamanho} height={tamanho} fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" {...rest}>{PATHS[nome]||PATHS.grid}</svg>; }
 
 // Cada sessão apresenta apenas o ambiente da função. O dashboard pertence à gerência.
-const items = [
+const itens = [
   {label:'Visão geral',path:'/dashboard',icon:'dashboard',roles:['MANAGER'],group:'GERÊNCIA'},
   {label:'Gerenciar pizzaria',path:'/gerencia',icon:'settings',roles:['MANAGER'],group:'GERÊNCIA'},
   {label:'Clientes',path:'/clientes',icon:'users',roles:['MANAGER'],group:'GERÊNCIA'},
@@ -39,42 +39,46 @@ const items = [
   {label:'Caixa',path:'/caixa',icon:'wallet',roles:['CASHIER'],group:'CAIXA'},
   {label:'Registrar pedido',path:'/novo-pedido',icon:'plus',roles:['CASHIER'],group:'CAIXA'},
 ];
-const names = {'/dashboard':['Visão geral','Indicadores e desempenho'], '/novo-pedido':['Novo pedido','Atendimento e vendas'], '/caixa':['Caixa','Operação e turnos'], '/cozinha':['Produção','Painel de cozinha'], '/pizzaiolos':['Pizzaiolos','Estação de montagem'], '/clientes':['Clientes','Relacionamento'], '/gerencia':['Gerência','Configurações e equipe'], '/simulacao-entregas':['Entregas','Simulação de mapa • Lorena/SP'], '/motoboy':['Minhas entregas','Rota do entregador']};
+const nomes = {'/dashboard':['Visão geral','Indicadores e desempenho'], '/novo-pedido':['Novo pedido','Atendimento e vendas'], '/caixa':['Caixa','Operação e turnos'], '/cozinha':['Produção','Painel de cozinha'], '/pizzaiolos':['Pizzaiolos','Estação de montagem'], '/clientes':['Clientes','Relacionamento'], '/gerencia':['Gerência','Configurações e equipe'], '/simulacao-entregas':['Entregas','Simulação de mapa • Lorena/SP'], '/motoboy':['Minhas entregas','Rota do entregador']};
 const roleNames = {MANAGER:'Administrador', CASHIER:'Operador de caixa', KITCHEN:'Cozinha', PIZZAIOLO:'Pizzaiolo', COURIER:'Entregador'};
 
-export default function AdminShell({user,children}) {
-  const location=useLocation(), navigate=useNavigate();
-  const [open,setOpen]=useState(false),[time,setTime]=useState(new Date());
+function EstruturaAdministrativa({user: usuario,children: filhos}) {
+  const localizacao=useLocation(), navegar=useNavigate();
+  const [aberto,setOpen]=useState(false),[horario,definirHorario]=useState(new Date());
   const opener=useRef(null),closer=useRef(null);
   useEffect(()=>{
-    if(!open)return;
+    if(!aberto)return;
     closer.current?.focus();
-    function escape(event){
-      if(event.key==='Escape'){
+    function escape(evento){
+      if(evento.key==='Escape'){
         setOpen(false);
         opener.current?.focus();
       }
     }
     document.addEventListener('keydown',escape);
     return ()=>document.removeEventListener('keydown',escape);
-  },[open]);
-  useEffect(()=>{setOpen(false)},[location.pathname]);
-  useEffect(()=>{const id=setInterval(()=>setTime(new Date()),30000);return()=>clearInterval(id)},[]);
-  const [title,description]=names[location.pathname]||['Ki Sabor','Central de operações'];
-  async function exit(){try{await api.post('/auth/logout',{})}catch(e){if(e.status!==401){window.alert('Não foi possível encerrar a sessão. Confira a conexão e tente sair novamente.');return;}}api.clearCsrf();navigate('/login',{replace:true})}
-  return <div className="ks-admin">
-    <div className={`ks-mobile-backdrop ${open?'open':''}`} onClick={()=>setOpen(false)}/>
-    <aside id="staff-navigation" className={`ks-sidebar ${open?'open':''}`}>
-      <NavLink to={user?.role==='MANAGER'?'/dashboard':'/caixa'} className="ks-brand" aria-label="Ki Sabor, início"><Brand/></NavLink>
-      <button type="button" ref={closer} className="staff-close" aria-label="Fechar menu" onClick={()=>{setOpen(false);opener.current?.focus()}}>×</button>
-      <div className="ks-sidebar-divider"/>
-      <nav className="ks-navigation" aria-label="Menu administrativo">{['GERÊNCIA','CAIXA','PIZZARIA'].map(group=>{const groupItems=items.filter(i=>i.group===group&&i.roles.includes(user?.role));return groupItems.length?<div className="ks-menu-group" key={group}><span className="ks-menu-label">{group}</span>{groupItems.map(item=><NavLink key={item.path} to={item.path} onClick={()=>setOpen(false)} className={({isActive})=>`ks-menu-link ${isActive?'active':''}`}><Ico name={item.icon} size={18}/><span>{item.label}</span></NavLink>)}</div>:null})}</nav>
-      <div className="ks-sidebar-bottom"><button className="house-link" onClick={exit}><Ico name="logout" size={18}/>Sair da conta</button></div>
-    </aside>
-    <div className="ks-admin-body">
-      <header className="ks-appbar"><div className="ks-appbar-heading"><button className="ks-hamburger" type="button" ref={opener} aria-label="Abrir menu" aria-controls="staff-navigation" aria-expanded={open} onClick={()=>setOpen(o=>!o)}><Ico name="menu"/></button><div className="ks-breadcrumb"><b>{description}</b></div></div><div className="ks-appbar-actions"><span className="ks-clock">{time.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})} · {time.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span><div className="ks-profile"><span><strong>{user?.name||'Operador'}</strong><small>{roleNames[user?.role]||'Equipe'}</small></span></div><button className="ks-logout" aria-label="Encerrar sessão" title="Sair com segurança" onClick={exit}><Ico name="logout" size={18}/></button></div></header>
-      <div className="ks-page-subheader"><div><h1>{title}</h1></div>{user?.role==='CASHIER'&&location.pathname!=='/novo-pedido'&&<NavLink className="ks-primary-link" to="/novo-pedido"><Ico name="plus" size={17}/> Novo pedido</NavLink>}</div>
-      <div className="ks-page-content">{children}</div>
+  },[aberto]);
+  useEffect(()=>{setOpen(false)},[localizacao.pathname]);
+  useEffect(()=>{const id=setInterval(()=>definirHorario(new Date()),30000);return()=>clearInterval(id)},[]);
+  const [titulo,descricao]=nomes[localizacao.pathname]||['Ki Sabor','Central de operações'];
+  async function exit(){try{await api.post('/auth/logout',{})}catch(e){if(e.status!==401){window.alert('Não foi possível encerrar a sessão. Confira a conexão e tente sair novamente.');return;}}api.clearCsrf();navegar('/login',{replace:true})}
+  return (
+    <div className="ks-admin">
+      <div className={`ks-mobile-backdrop ${aberto?'open':''}`} onClick={()=>setOpen(false)}/>
+      <aside id="staff-navigation" className={`ks-sidebar ${aberto?'open':''}`}>
+        <NavLink to={usuario?.role==='MANAGER'?'/dashboard':'/caixa'} className="ks-brand" aria-label="Ki Sabor, início"><Marca/></NavLink>
+        <button type="button" ref={closer} className="staff-close" aria-label="Fechar menu" onClick={()=>{setOpen(false);opener.current?.focus()}}>×</button>
+        <div className="ks-sidebar-divider"/>
+        <nav className="ks-navigation" aria-label="Menu administrativo">{['GERÊNCIA','CAIXA','PIZZARIA'].map(grupo=>{const groupItems=itens.filter(i=>i.group===grupo&&i.roles.includes(usuario?.role));return groupItems.length?<div className="ks-menu-group" key={grupo}><span className="ks-menu-label">{grupo}</span>{groupItems.map(item=><NavLink key={item.path} to={item.path} onClick={()=>setOpen(false)} className={({isActive})=>`ks-menu-link ${isActive?'active':''}`}><Ico name={item.icon} size={18}/><span>{item.label}</span></NavLink>)}</div>:null;})}</nav>
+        <div className="ks-sidebar-bottom"><button className="house-link" onClick={exit}><Ico name="logout" size={18}/>Sair da conta</button></div>
+      </aside>
+      <div className="ks-admin-body">
+        <header className="ks-appbar"><div className="ks-appbar-heading"><button className="ks-hamburger" type="button" ref={opener} aria-label="Abrir menu" aria-controls="staff-navigation" aria-expanded={aberto} onClick={()=>setOpen(o=>!o)}><Ico name="menu"/></button><div className="ks-breadcrumb"><b>{descricao}</b></div></div><div className="ks-appbar-actions"><span className="ks-clock">{horario.toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})} · {horario.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</span><div className="ks-profile"><span><strong>{usuario?.name||'Operador'}</strong><small>{roleNames[usuario?.role]||'Equipe'}</small></span></div><button className="ks-logout" aria-label="Encerrar sessão" title="Sair com segurança" onClick={exit}><Ico name="logout" size={18}/></button></div></header>
+        <div className="ks-page-subheader"><div><h1>{titulo}</h1></div>{usuario?.role==='CASHIER'&&localizacao.pathname!=='/novo-pedido'&&<NavLink className="ks-primary-link" to="/novo-pedido"><Ico name="plus" size={17}/> Novo pedido</NavLink>}</div>
+        <div className="ks-page-content">{filhos}</div>
+      </div>
     </div>
-  </div>;
+  );
 }
+
+export { EstruturaAdministrativa as default };

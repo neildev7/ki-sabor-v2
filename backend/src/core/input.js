@@ -1,16 +1,20 @@
-import { fail } from './errors.js';
+import { fail as falhar } from './errors.js';
 
-export function asObject(value){
-  return value&&typeof value==='object'&&!Array.isArray(value)?value:{};
+function comoObjeto(valor) {
+  return valor&&typeof valor==='object'&&!Array.isArray(valor)?valor:{};
 }
 
-export function positiveInteger(value){
-  const n=Number(value);
-  if(!Number.isInteger(n)||n<=0)fail('INVALID_INPUT',400);
+export { comoObjeto as asObject };
+
+function inteiroPositivo(valor) {
+  const n=Number(valor);
+  if(!Number.isInteger(n)||n<=0)falhar('INVALID_INPUT',400);
   return n;
 }
 
-export function oneOf(value,allowed){
-  if(!Array.isArray(allowed)||!allowed.includes(value))fail('INVALID_INPUT',400);
-  return value;
+export { inteiroPositivo as positiveInteger };
+
+export function oneOf(valor,permitido){
+  if(!Array.isArray(permitido)||!permitido.includes(valor))falhar('INVALID_INPUT',400);
+  return valor;
 }

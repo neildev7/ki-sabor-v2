@@ -1,18 +1,23 @@
-import { fail } from './errors.js';
-import { asObject } from './input.js';
+import { fail as falhar } from './errors.js';
+import { asObject as comoObjeto } from './input.js';
 
-export function normalizePhone(value) {
-  const phone = String(value || '').replace(/\D/g, '');
-  if (!/^\d{10,13}$/.test(phone)) fail('INVALID_INPUT', 400);
-  return phone;
+function normalizarTelefone(valor) {
+  const telefone = String(valor || '').replace(/\D/g, '');
+  if (!/^\d{10,13}$/.test(telefone)) falhar('INVALID_INPUT', 400);
+  return telefone;
 }
-export function customerInput(body) {
-  const b = asObject(body), name = String(b.name || '').trim(), phone = normalizePhone(b.phone);
-  const notes = String(b.notes || '').trim();
-  if (!name || name.length > 120 || notes.length > 500) fail('INVALID_INPUT', 400);
-  const raw = asObject(b.address);
-  const address = Object.fromEntries(['street', 'number', 'complement', 'neighborhood', 'city', 'zip'].map(k => [k, String(raw[k] || '').trim()]));
-  if (Object.values(address).some(x => x.length > 160) || (address.zip && !/^\d{8}$/.test(address.zip.replace(/\D/g, '')))) fail('INVALID_INPUT', 400);
-  address.zip = address.zip.replace(/\D/g, '');
-  return { name, phone, profile: { notes, address } };
+
+export { normalizarTelefone as normalizePhone };
+
+function dadosDoCliente(corpo) {
+  const b = comoObjeto(corpo), nome = String(b.name || '').trim(), telefone = normalizarTelefone(b.phone);
+  const observacoes = String(b.notes || '').trim();
+  if (!nome || nome.length > 120 || observacoes.length > 500) falhar('INVALID_INPUT', 400);
+  const bruto = comoObjeto(b.address);
+  const endereco = Object.fromEntries(['street', 'number', 'complement', 'neighborhood', 'city', 'zip'].map(k => [k, String(bruto[k] || '').trim()]));
+  if (Object.values(endereco).some(x => x.length > 160) || (endereco.zip && !/^\d{8}$/.test(endereco.zip.replace(/\D/g, '')))) falhar('INVALID_INPUT', 400);
+  endereco.zip = endereco.zip.replace(/\D/g, '');
+  return { name: nome, phone: telefone, profile: { notes: observacoes, address: endereco } };
 }
+
+export { dadosDoCliente as customerInput };
