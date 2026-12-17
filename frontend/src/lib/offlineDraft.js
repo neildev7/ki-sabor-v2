@@ -58,14 +58,14 @@ async function salvarRascunhoDoGarcom(rascunho, usuarioId) {
 
 export { salvarRascunhoDoGarcom as saveWaiterDraft };
 
-// Entre abas, salve apenas a seleção de produtos. Nunca salve autorizações, contatos ou endereço.
+// O rascunho guarda os itens e a identificação cifrada pelo servidor. A liberação da mesa é independente.
 const dineKey='dine-selection-v2';
 
-function salvarRascunho(itens) {
+function salvarRascunho(itens,dineContactToken) {
  const produtos=itens.map(({id,flavorIds,flavorNames: nomesDosSabores,sizeCode: codigoTamanho,sizeName,sliceCounts: quantidadesDeFatias,crustId: bordaId,crustName,quantity: quantidade,unitEstimateCents,isPizza: ehPizza,isDrink,serviceTiming: momentoDeServir,notes: observacoes})=>({
    id,flavorIds,flavorNames: nomesDosSabores,sizeCode: codigoTamanho,sizeName,sliceCounts: quantidadesDeFatias,crustId: bordaId,crustName,quantity: quantidade,unitEstimateCents,isPizza: ehPizza,isDrink,serviceTiming: momentoDeServir,notes: observacoes
  }));
- return withStore('readwrite',armazenamento=>armazenamento.put({items:produtos,expires:Date.now()+1800000},dineKey));
+ return withStore('readwrite',armazenamento=>armazenamento.put({items:produtos,dineContactToken,expires:Date.now()+1800000},dineKey));
 }
 
 export { salvarRascunho as saveDraft };
@@ -83,9 +83,11 @@ async function lerRascunho() {
      requisicao.onsuccess=()=>{if(requisicao.result&&!(requisicao.result.expires>Date.now()))armazenamento.delete(dineKey)};
      return requisicao;
    });
-   if(saved?.expires>Date.now()&&Array.isArray(saved.items))return saved.items;
+   if(saved?.expires>Date.now()&&Array.isArray(saved.items)){
+     return {items:saved.items,dineContactToken:typeof saved.dineContactToken==='string'?saved.dineContactToken:null};
+   }
  }catch{}
- return [];
+ return {items:[],dineContactToken:null};
 }
 
 export { lerRascunho as readDraft };

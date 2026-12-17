@@ -32,6 +32,20 @@ try {
 async function exercise(){
 const {default:app}=await import('../backend/server.js');
 const {pool: conexoes}=await import('../backend/src/db/pool.js');
+const {decryptJson: decifrarJson}=await import('../backend/src/core/security.js');
+const contato={customerName:'Teste de integração',customerPhone:'+55 (12) 90000-0000',customerCpf:'529.982.247-25'};
+const cpfDeTeste='52998224725';
+function semCpf(valor){
+ const serializado=JSON.stringify(valor);
+ assert.ok(!serializado.includes(cpfDeTeste)&&!serializado.includes(contato.customerCpf)&&!serializado.includes('cpf_cipher'));
+}
+async function conferirIdentificacao(orderId){
+ const [[dados]]=await conexoes.execute('SELECT o.customer_name,o.customer_phone,i.cpf_cipher FROM orders o JOIN order_identities i ON o.id=i.order_id WHERE o.id=?',[orderId]);
+ assert.equal(dados.customer_name,contato.customerName);
+ assert.equal(dados.customer_phone,'12900000000');
+ semCpf(dados.cpf_cipher);
+ assert.equal(decifrarJson(dados.cpf_cipher,process.env.DATA_ENCRYPTION_KEY).cpf,cpfDeTeste);
+}
 const servidor=app.listen(0,'127.0.0.1');
 await new Promise(ok=>servidor.once('listening',ok));
 const base='http://127.0.0.1:'+servidor.address().port+'/api/';
@@ -81,7 +95,6 @@ try{
   await solicitar('public/table/session',{pass:anterior.target.split('#visita=')[1]},{},409);
   const pass=ticket.target.split('#visita=')[1];
   const [[qr]]=await conexoes.execute('SELECT qr_token_cipher FROM tables WHERE number=?',[numeroMesa]);
-  const {decryptJson: decifrarJson}=await import('../backend/src/core/security.js');
   const {token}=decifrarJson(qr.qr_token_cipher,process.env.DATA_ENCRYPTION_KEY);
   const previa=await solicitar('public/table/session',{token});
   assert.ok(!previa.session&&previa.needsPresence);
@@ -109,10 +122,31 @@ try{
   }
   itens[0]=pizzaItem;
   const id={'idempotency-key':randomUUID()};
-  const place=()=>i?pdv('assisted',{tableNumber: numeroMesa,items: itens},id):solicitar('public/orders',{items: itens},{...guest,...id});
+  let dineContactToken;
+  if(!i){
+   const caminho='public/dine-in/contact';
+   const invalido=await solicitar(caminho,{...contato,customerCpf:undefined},{},400);
+   assert.equal(invalido.error,'INVALID_CUSTOMER_CPF');
+   const preparado=await solicitar(caminho,contato);
+   semCpf(preparado);
+   dineContactToken=preparado.dineContactToken;
+   assert.match(dineContactToken,/^v1[.]/);
+   assert.equal((await solicitar('public/table/account',null,guest)).orders.length,0);
+   await solicitar('public/orders',{items:itens,dineContactToken},{},404);
+   const antigo=await solicitar('public/orders',{items:itens,dineContactToken:'v1.expirado'},guest,409);
+   assert.equal(antigo.error,'DINE_CONTACT_EXPIRED');
+  }
+  const place=()=>i?pdv('assisted',{tableNumber: numeroMesa,items: itens},id):solicitar('public/orders',{items: itens,dineContactToken},{...guest,...id});
   const pedido=await place();
   assert.equal((await place()).orderId,pedido.orderId);
   const {orderId: pedidoId,totalCents: totalEmCentavos}=pedido;
+  if(!i){
+   await conferirIdentificacao(pedidoId);
+   const detalheComContato=await pdv('table/'+numeroMesa);
+   assert.equal(detalheComContato.orders[0].customer_phone,'12900000000');
+   semCpf(detalheComContato);
+  }
+  semCpf(pedido);
   assert.equal(Number(totalEmCentavos),esperado);
   const detalhe=()=>pdv('table/'+numeroMesa);
   assert.equal((await detalhe()).orders.length,1);
@@ -152,7 +186,10 @@ try{
   assert.equal((await detalhe()).orders[0].status,'DELIVERED');
   const account=()=>solicitar('public/table/account',null,guest);
   assert.equal((await account()).includeService,true);
-  const charge=(await account()).orders[0].items;
+  const contaPublica=await account();
+  assert.ok(!JSON.stringify(contaPublica).includes('12900000000'));
+  semCpf(contaPublica);
+  const charge=contaPublica.orders[0].items;
   assert.equal(charge[0].sizeCode,tamanho);
   assert.equal(charge[1].sizeCode,null);
   console.log(posto,tamanho,prep.flavors,esperado);
@@ -173,7 +210,7 @@ try{
   assert.equal((await a.pdv('pay',dadosPedido,id)).receiptId,pago.receiptId);
   const comprovante='receipts/'+pago.receiptId;
   const {sale: venda,state: estado,connected}=await a.pdv(comprovante);
-  assert.equal(estado,'NEW'); assert.equal(connected,false);
+  assert.equal(estado,'NEW'); assert.equal(connected,false);semCpf(venda);
   assert.ok(venda.items[0].name.includes(i?'Brotinho':'Média'));assert.ok(venda.items[0].sku.endsWith(i?'-B':'-M'));
   assert.equal(venda.items.length,2);assert.equal(venda.total,a.totalCents);
   assert.equal(venda.service,i?440:0);
@@ -208,20 +245,28 @@ try{
  front['X-KS-Shift']=String(turno.open?turno.shift.id:(await posto('cash/open',{openingCents:0})).shiftId);
  for(const canal of ['PICKUP','DELIVERY']){
    const entrega=canal==='DELIVERY';
-   const dadosPedido={customerName:'Teste de integração',customerPhone:'12900000000',items:[item('Calabresa','WITH_PIZZA')]};
+   const dadosPedido={...contato,items:[item('Calabresa','WITH_PIZZA')]};
    const cotacao=entrega?await solicitar('public/delivery/quote',{demoPoint:'MATRIZ'}):null;
    const cabecalhos={'idempotency-key':randomUUID(),...(cotacao?{'X-Delivery-Quote':cotacao.quoteToken}:{})};
    const enviar=()=>solicitar('public/orders/'+canal.toLowerCase(),dadosPedido,cabecalhos);
    if(entrega)assert.equal(cotacao.address.demo,true);
    dadosPedido.expectedTotalCents=4800+(cotacao?.feeCents||0);
+   for(const customerCpf of [undefined,'11111111111']){
+     const rejeitado=await solicitar('public/orders/'+canal.toLowerCase(),{...dadosPedido,customerCpf},{...cabecalhos,'idempotency-key':randomUUID()},400);
+     assert.equal(rejeitado.error,'INVALID_CUSTOMER_CPF');
+   }
    await solicitar('public/orders/'+canal.toLowerCase(),{...dadosPedido,expectedTotalCents:1},{...cabecalhos,'idempotency-key':randomUUID()},409);
    const criado=await enviar();
    const {orderId: pedidoId,totalCents: totalEmCentavos,trackingToken: tokenRastreio}=criado;
    assert.equal(totalEmCentavos,dadosPedido.expectedTotalCents);
    assert.equal((await enviar()).orderId,pedidoId);
+   await conferirIdentificacao(pedidoId);
+   semCpf(criado);
    const track=()=>solicitar('public/track',{trackingToken: tokenRastreio});
    assert.equal((await track()).channel,canal);
-   assert.ok((await posto('counter-ready')).incoming.some(o=>o.id===pedidoId));
+   const recebido=(await posto('counter-ready')).incoming.find(o=>o.id===pedidoId);
+   assert.equal(recebido.customer_phone,'12900000000');
+   semCpf(recebido);
    for(const [estacao,auth] of [['KITCHEN',cozinha],['PIZZAIOLO',pizza],['BAR',front]]){
      const {tasks: tarefas}=await solicitar('staff/kds/'+estacao,null,auth);
      for(const tarefa of tarefas.filter(x=>x.order_id===pedidoId)){

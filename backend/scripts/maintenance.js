@@ -21,6 +21,8 @@ await conexoes.query(`DELETE FROM delivery_quotes WHERE (used_at IS NOT NULL AND
 await conexoes.execute(`DELETE c FROM customers c WHERE c.updated_at<DATE_SUB(NOW(),INTERVAL ? DAY)
   AND NOT EXISTS (SELECT 1 FROM orders o WHERE o.customer_phone=c.phone AND o.created_at>=DATE_SUB(NOW(),INTERVAL ? DAY))`,[days,days]);
 await conexoes.execute(`UPDATE orders SET customer_name=NULL,customer_phone=NULL,address_cipher=NULL,tracking_hash=NULL,tracking_cipher=NULL WHERE created_at<DATE_SUB(NOW(),INTERVAL ? DAY) AND (customer_name IS NOT NULL OR customer_phone IS NOT NULL OR address_cipher IS NOT NULL OR tracking_hash IS NOT NULL OR tracking_cipher IS NOT NULL)`,[days]);
+await conexoes.execute(`DELETE i FROM order_identities i JOIN orders o ON o.id=i.order_id
+  WHERE o.created_at<DATE_SUB(NOW(),INTERVAL ? DAY)`,[days]);
 await conexoes.execute(`UPDATE ratings r JOIN orders o ON o.id=r.order_id SET r.comment=NULL,r.anonymized_at=NOW() WHERE r.anonymized_at IS NULL AND o.created_at<DATE_SUB(NOW(),INTERVAL ? DAY)`,[days]);
 await limparArquivosOrfaos();
 console.log(`Manutenção concluída. Prazo de retenção: ${days} dias`);await conexoes.end();

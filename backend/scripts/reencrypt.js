@@ -15,6 +15,7 @@ async function rotateTable({select: selecionar,fields: campos,update,idField='id
 try{
   await rotateTable({select:`SELECT id,'tables' __table,qr_token_cipher FROM tables WHERE qr_token_cipher IS NOT NULL ORDER BY id`,fields:['qr_token_cipher']});
   await rotateTable({select:`SELECT id,'orders' __table,address_cipher,tracking_cipher FROM orders WHERE address_cipher IS NOT NULL OR tracking_cipher IS NOT NULL ORDER BY id`,fields:['address_cipher','tracking_cipher']});
+  await rotateTable({select:`SELECT order_id,'order_identities' __table,cpf_cipher FROM order_identities ORDER BY order_id`,fields:['cpf_cipher'],idField:'order_id'});
   await rotateTable({select:`SELECT id,'delivery_quotes' __table,address_cipher FROM delivery_quotes WHERE address_cipher IS NOT NULL ORDER BY created_at,id`,fields:['address_cipher']});
   await rotateTable({select:`SELECT id,'whatsapp_sessions' __table,state_cipher FROM whatsapp_sessions ORDER BY id`,fields:['state_cipher']});
   await rotateTable({select:`SELECT id,'whatsapp_messages' __table,payload_cipher,reply_cipher FROM whatsapp_messages WHERE payload_cipher IS NOT NULL OR reply_cipher IS NOT NULL ORDER BY id`,fields:['payload_cipher','reply_cipher']});

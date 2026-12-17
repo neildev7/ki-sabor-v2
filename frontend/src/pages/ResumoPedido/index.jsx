@@ -4,6 +4,7 @@ import api from '../../services/api';
 import {Brand as Marca,Icon as Icone} from '../../components/House';
 
 import {orderContext as contextoDoPedido,saveDraft as salvarRascunho,clearDraft as limparRascunho} from '../../lib/orderChannel.js';
+import IdentificacaoPedido from './IdentificacaoPedido.jsx';
 import DadosDoPedidoOnline from './SiteDetails.jsx';
 import './SiteCheckout.css';
 const formatarReais = (centavos) => (Number(centavos || 0) / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -13,7 +14,8 @@ export default function ResumoPedido() {
   const {channel: canal,label: rotulo,table: mesa,valid: valido,tableNumber:numeroMesa,session:sessaoMesa,cartKey:CART_KEY,idemKey}=contextoDoPedido();
   const site=canal==='PICKUP'||canal==='DELIVERY';
   const entrega=canal==='DELIVERY',dine=canal==='DINE_IN';
-  const [contato,setContact]=useState({customerName:'',customerPhone:''});
+  const [contato,setContact]=useState({customerName:'',customerPhone:'',customerCpf:''});
+  const [tokenMesa,definirTokenMesa]=useState(()=>mesa?sessionStorage.getItem('ks_dine_in_review'):null);
   const [cotacao,setQuote]=useState(null);
   const [saved,setSaved]=useState(false);
   const [blocked,setBlocked]=useState(false);
@@ -40,20 +42,22 @@ export default function ResumoPedido() {
   }
   async function enviarPedidoParaCozinha(e) {
     e.preventDefault();
-    if(!valido||blocked)return;
+    if(!valido||blocked||enviando||!carrinho.length||(dine&&saved))return;
     if(dine){
       setEnviando(true);
-      try{await salvarRascunho(carrinho);setSaved(true);setErro('')}
-      catch{setErro('O navegador não permitiu guardar os itens. Tente habilitar o armazenamento local e salve novamente.')}
+      setErro('');
+      try{
+        const {data: dados}=await api.post('/public/dine-in/contact',contato);
+        try{await salvarRascunho(carrinho,dados.dineContactToken);setSaved(true)}
+        catch{setErro('O navegador não permitiu guardar os itens. Tente habilitar o armazenamento local e salve novamente.')}
+      }catch(e){setErro(e.message)}
       finally{setEnviando(false)}
       return;
     }
-    if(site&&(!contato.customerName.trim()||!/^\d{10,13}$/.test(contato.customerPhone.replace(/\D/g,''))))return setErro('Informe seu nome e o telefone com DDD.');
     if(entrega&&(!cotacao||cotacao.until<=Date.now())){
       setQuote(null);
       return setErro('Calcule o frete antes de enviar.');
     }
-    if (!carrinho.length || enviando) return;
     setErro('');
     setEnviando(true);
     const chaveIdempotencia = sessionStorage.getItem(idemKey) || crypto.randomUUID();
@@ -69,14 +73,25 @@ export default function ResumoPedido() {
         serviceTiming: item.serviceTiming === 'NOW' ? 'NOW' : 'WITH_PIZZA',
       }));
       const cabecalhos={'Idempotency-Key':chaveIdempotencia};
+      let token=tokenMesa;
+      if(mesa&&token===''){
+        const {data: dados}=await api.post('/public/dine-in/contact',contato);
+        token=dados.dineContactToken;
+        sessionStorage.setItem('ks_dine_in_review',token);
+        definirTokenMesa(token);
+      }
       const dadosPedido={items: itens,expectedTotalCents:grand,...(site?contato:{})};
+      if(mesa&&token)dadosPedido.dineContactToken=token;
       const {data: dados}=mesa
         ?await api.post('/public/orders',dadosPedido,{headers:{...cabecalhos,'X-Table-Session':sessaoMesa}})
         :entrega
           ?await api.post('/public/orders/delivery',dadosPedido,{headers:{...cabecalhos,'X-Delivery-Quote':cotacao.quoteToken}})
           :await api.post('/public/orders/pickup',dadosPedido,{headers: cabecalhos});
       sessionStorage.setItem('ks_last_channel',canal);
-      if(mesa)sessionStorage.setItem('ks_last_table',String(numeroMesa));
+      if(mesa){
+        sessionStorage.setItem('ks_last_table',String(numeroMesa));
+        sessionStorage.removeItem('ks_dine_in_review');
+      }
       else sessionStorage.removeItem('ks_last_table');
       sessionStorage.setItem('ks_tracking', dados.trackingToken);
       sessionStorage.setItem('ks_last_order', String(dados.orderId));
@@ -86,6 +101,11 @@ export default function ResumoPedido() {
       navegar(`/status/${dados.orderId}`, { replace: true });
     } catch (e) {
       if(['INVALID_QUOTE','QUOTE_USED'].includes(e.code))setQuote(null);
+      if(e.code==='DINE_CONTACT_EXPIRED'&&mesa){
+        sessionStorage.setItem('ks_dine_in_review','');
+        sessionStorage.removeItem(idemKey);
+        definirTokenMesa('');
+      }
       setErro(e.message);
     } finally {
       setEnviando(false);
@@ -108,12 +128,13 @@ export default function ResumoPedido() {
 
       <span className="visually-hidden" role="status">{removed}</span>
 
+      <form className="review-form" onSubmit={enviarPedidoParaCozinha}>
       <main className="lista-carrinho">
         {!carrinho.length ? (
           <div className="carrinho-vazio">
             <h2>Nenhum item no pedido</h2>
             <p>Volte ao cardápio e escolha o que deseja pedir.</p>
-            <button className="house-action" onClick={() => navegar('/cardapio?modo=celular')}>Ver cardápio</button>
+            <button type="button" className="house-action" onClick={() => navegar('/cardapio?modo=celular')}>Ver cardápio</button>
           </div>
         ) : carrinho.map((item) => (
           <article key={item.id} className="item-carrinho">
@@ -126,11 +147,12 @@ export default function ResumoPedido() {
             {item.notes&&<p className="item-detalhes">{item.notes}</p>}
             <div className="review-options">
              {item.isDrink&&<strong className="guest-timing"><Icone name="clock"/>{item.serviceTiming === 'NOW' ? 'Levar agora' : 'Junto com a pizza'}</strong>}
-             <button className="house-link" aria-label={'Remover '+item.flavorNames.join(' / ')} disabled={enviando} onClick={() => removerItem(item)}>Remover</button>
+             <button type="button" className="house-link" aria-label={'Remover '+item.flavorNames.join(' / ')} disabled={enviando} onClick={() => removerItem(item)}>Remover</button>
             </div>
           </article>
         ))}
-        {!!carrinho.length&&site&&<DadosDoPedidoOnline delivery={entrega} contact={contato} onContact={dados=>{edited();setContact(dados)}} onEdit={edited} busy={enviando} quote={cotacao} setQuote={setQuote} setBlocked={setBlocked}/>}
+        {!!carrinho.length&&(site||dine||(mesa&&tokenMesa===''))&&<IdentificacaoPedido contato={contato} aoAlterar={dados=>{edited();setContact(dados)}} ocupado={enviando||saved}/>}
+        {!!carrinho.length&&site&&<DadosDoPedidoOnline delivery={entrega} onEdit={edited} busy={enviando} quote={cotacao} setQuote={setQuote} setBlocked={setBlocked}/>}
         {!!carrinho.length&&dine&&<section className="site-details">
           <h2>Confirme na pizzaria</h2>
           <p>Guarde os itens neste navegador por 30 minutos. Ao chegar, leia o QR da mesa e peça a liberação ao garçom. Depois, revise e envie o pedido.</p>
@@ -147,12 +169,13 @@ export default function ResumoPedido() {
           <small className="resumo-preco-info">{itemCount===1?'1 item':itemCount+' itens'} · Confira antes de enviar.</small>
           <div className="review-actions">
           <button type="button" className="house-link review-more" disabled={enviando} onClick={()=>navegar('/cardapio?modo=celular')}><Icone name="plus"/>Mais itens</button>
-          <button type="button" className="house-action resumo-confirmar" onClick={enviarPedidoParaCozinha} disabled={enviando||blocked||(entrega&&!cotacao)||(dine&&saved)}>
+          <button type="submit" className="house-action resumo-confirmar" disabled={enviando||blocked||(entrega&&!cotacao)||(dine&&saved)}>
             {enviando?(dine?'Guardando…':'Enviando…'):dine?(saved?'Itens guardados':'Guardar seleção'):mesa?'Confirmar · Mesa '+numeroMesa:entrega?'Pedir delivery':'Pedir retirada'}
           </button>
           </div>
         </footer>
       )}
+      </form>
     </div>
   );
 }
