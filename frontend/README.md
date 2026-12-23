@@ -37,7 +37,7 @@ Use o perfil `caixa` e confira o **Posto de caixa** antes de abrir um turno. A e
 
 No mapa, digite o número da mesa e pressione Enter. Abra **Lançar pedido** para montar uma pizza e escolher quando servir a bebida. Em **Para levar às mesas**, confirme cada entrega. Na comanda, use **Conferir pagamento** para revisar a mesa, o salão, a forma de recebimento e o valor antes de confirmar.
 
-**Bebidas** fica no próprio caixa. Em **Conferência**, marque cada item pronto e libere o pedido. Essa etapa substitui a necessidade de um operador separado de expedição. Os perfis antigos continuam disponíveis para compatibilidade. O garçom pode filtrar o salão no celular. Cozinha e pizzaiolo trabalham em filas distintas no tablet. A gerência vê quais postos estão abertos.
+As bebidas ficam na fila do Caixa. Na **Expedição**, confira qual pizza pertence a cada mesa, anote a identificação num papel, coloque-o perto da pizza e libere o pedido para os garçons. Cozinha e pizzaiolos trabalham em filas distintas no tablet. A gerência vê quais postos estão abertos.
 
 Se o banco anterior tinha um turno em andamento, a migração 014 o atribui ao salão de baixo e preserva os lançamentos. Turnos antigos encerrados ficam no histórico anterior. Faça uma cópia do banco antes de atualizar uma instalação em uso e preserve `ops/.env`. Não redefina a base para instalar esta versão.
 
@@ -56,7 +56,7 @@ Para calcular a distância e o tempo em entregas reais, defina `GOOGLE_ROUTES_AP
 - **Mostre o atendimento humano.** Em Cardápio digital, consulte ingredientes e chame o garçom. Abra o chamado no perfil de garçom. Ele pode consultar a comanda e registrar o pedido ali.
 - **Mostre o autoatendimento.** Volte a Atendimento e escolha Pedir pelo celular. Monte uma pizza com os sabores desejados. Inclua um refrigerante e escolha Levar agora ou Junto com a pizza. Confira o total e a mesa antes de enviar.
 - **Passe ao caixa.** Entre no Caixa antes de confirmar o pedido para ver o aviso de chegada. O painel consulta o servidor a cada 10 segundos. O garçom atualiza a cada 15 segundos. Quem abre depois pode consultar as mesas ocupadas e a fila de itens.
-- **Finalize o preparo.** Em Bebidas e Pizzaiolos, inicie e conclua as tarefas. Se houver pré-preparo, conclua primeiro a tarefa da Cozinha. Em Conferência, no caixa responsável, confira os itens e libere o pedido.
+- **Finalize o preparo.** No Caixa, conclua a bebida; em Pizzaiolos, conclua a pizza. Se houver pré-preparo, conclua primeiro a tarefa da Cozinha. Na Expedição, anote a mesa e a pizza num papel, deixe o papel junto da pizza e libere o pedido para os garçons.
 - **Mostre o controle de entrega.** No Caixa ou em Garçom, confirme apenas um item na fila. Mostre que o outro continua pendente. Confirme o restante e confira a comanda. Não é necessário processar um pagamento para demonstrar este percurso.
 
 Na Gerência, a aba **QR das mesas** abre a placa de cada mesa com acesso ao SVG original e à impressão. Para apresentar em outro dispositivo, é preciso configurar uma origem acessível, conexão apropriada e testar a leitura em rede. O teste local não valida esse acesso.

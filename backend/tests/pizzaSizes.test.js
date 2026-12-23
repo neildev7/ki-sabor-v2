@@ -29,7 +29,7 @@ for(const [index,tamanho] of tamanhos.entries()){
  });
 }
 test('Tamanhos menores são exclusivos de pizza e respeitam a disponibilidade dos dois sabores',()=>{
- for(const estacao of ['BAR','KITCHEN']){
+ for(const estacao of ['CASHIER','KITCHEN']){
   const other={...pizza,station: estacao,price_cents:600};
   assert.deepEqual(tamanhosDisponiveis({sizes: tamanhos},[other]),[tamanhos[0]]);
   assert.equal(precoDosSabores([other],tamanhos[2]),600);

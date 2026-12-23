@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import {canRunStation as podeOperarEstacao,registerOf as postoDaRequisicao,checkShift as conferirTurno,assertOrderDesk as validarPostoDoPedido,frontDeskOnly as somenteCaixaDaFrente} from '../src/core/register.js';
 import {courierRoute as rotaDoMotoboy} from '../src/core/courierRoute.js';
 
-test('Caixa opera bebidas, cozinha e pizza continuam separadas',()=>{
-  for(const papel of ['KITCHEN','PIZZAIOLO','BAR','MANAGER','CASHIER','WAITER','COURIER']){
-    for(const estacao of ['KITCHEN','PIZZAIOLO','BAR']){
-      assert.equal(podeOperarEstacao(papel,estacao),papel==='MANAGER'||papel===estacao||(papel==='CASHIER'&&estacao==='BAR'));
+test('Caixa opera bebidas sem perfil de Bar; cozinha e pizzaiolo continuam separados',()=>{
+  for(const papel of ['KITCHEN','PIZZAIOLO','MANAGER','CASHIER','WAITER','COURIER']){
+    for(const estacao of ['KITCHEN','PIZZAIOLO','CASHIER']){
+      assert.equal(podeOperarEstacao(papel,estacao),papel==='MANAGER'||papel===estacao);
     }
   }
 });

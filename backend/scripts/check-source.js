@@ -33,7 +33,7 @@ for(const acao of ['DELIVERY_BATCH_ASSIGNED','DELIVERY_ROUTE_STARTED','DELIVERY_
 if(!settlement.includes('DELIVERY_SETTLED'))falhar('Acerto de motoboy precisa gerar auditoria');
 if(!manutencao.includes('tracking_hash=NULL')||!manutencao.includes('tracking_cipher=NULL'))falhar('Maintenance precisa apagar tracking/PII conforme retenção');
 if(!http.includes('function normalizarIdDaRequisicao')||!http.includes('/^[A-Za-z0-9][A-Za-z0-9._:-]{0,79}$/'))falhar('X-Request-Id precisa ser sanitizado');
-if(!admin.includes("oneOf(b.kind,['SAVORY','SWEET'])")||!admin.includes("oneOf(b.station,['KITCHEN','PIZZAIOLO','BAR'])"))falhar('Admin precisa validar enums');
+if(!admin.includes("oneOf(b.kind,['SAVORY','SWEET'])")||!admin.includes("oneOf(b.station,['KITCHEN','PIZZAIOLO','CASHIER'])"))falhar('Admin precisa validar enums');
 for(const rota of ['kds.js','pdv.js','admin.js','delivery.js'])if(!ler(`backend/src/routes/${rota}`).includes('parametrosNumericos(r);'))falhar(`${rota} precisa validar params numéricos`);
 for(const obrigatorio of ['Migração desconhecida no banco','É necessária recuperação manual','checksum divergente','const [registradas]=await c.query'])if(!migrate.includes(obrigatorio))falhar(`Migrator sem preflight: ${obrigatorio}`);
 if(migrate.indexOf('const [registradas]=await c.query')>migrate.indexOf("INSERT INTO schema_migrations(name,checksum,state)"))falhar('Migrator deve fazer preflight antes do DDL');

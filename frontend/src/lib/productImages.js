@@ -20,7 +20,7 @@ export const showProductPhotos=false;
 function imagemIlustrativaDoProduto(produto) {
   if(!showProductPhotos)return null;
   if (produto?.image_path) return produto.image_path;
-  if(produto?.station==='BAR'||produto?.kind==='SWEET')return null;
+  if(produto?.station==='CASHIER'||produto?.kind==='SWEET')return null;
   const imagem=sabores.get(termos(produto?.name).replace(/^pizza (de )?/,''));
   return imagem?`/demo/pizza-${imagem}.webp`:null;
 }

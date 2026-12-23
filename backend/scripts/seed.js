@@ -116,8 +116,8 @@ const combos=cozinha('Combos',[
  ['Combo 4',45,'Tábua de frios e salame'],
 ]);
 const bebidas=[
- ...['laranja','limão','abacaxi','abacaxi com hortelã','acerola','morango','maracujá','uva'].map(flavor=>['Suco de '+flavor,'Sucos','',1000,'SAVORY',0,'BAR',0,1]),
- ...[['lata 350 ml',600],['600 ml',800],['1 litro',1200],['2 litros',1700]].map(([tamanho,preco])=>['Refrigerante '+tamanho,'Refrigerantes','',preco,'SAVORY',0,'BAR',0,1]),
+ ...['laranja','limão','abacaxi','abacaxi com hortelã','acerola','morango','maracujá','uva'].map(flavor=>['Suco de '+flavor,'Sucos','',1000,'SAVORY',0,'CASHIER',0,1]),
+ ...[['lata 350 ml',600],['600 ml',800],['1 litro',1200],['2 litros',1700]].map(([tamanho,preco])=>['Refrigerante '+tamanho,'Refrigerantes','',preco,'SAVORY',0,'CASHIER',0,1]),
 ];
 const bordas=[
  ['Mussarela',1200,1],
@@ -157,7 +157,6 @@ const initialUsers=[
  ['CASHIER','INITIAL_CASHIER','Caixa local'],
  ['KITCHEN','INITIAL_KITCHEN','Cozinha local'],
  ['PIZZAIOLO','INITIAL_PIZZAIOLO','Pizzaiolo local'],
- ['BAR','INITIAL_BAR','Bar local'],
  ['EXPEDITION','INITIAL_EXPEDITION','Expedição local'],
  ['COURIER','INITIAL_COURIER','Motoboy local'],
 ];

@@ -42,8 +42,8 @@ function roteadorDaGerencia(ambiente) {const r=Router();parametrosNumericos(r);r
  return r;}
 
 export { roteadorDaGerencia as adminRouter };
-function validRole(x){return['MANAGER','CASHIER','KITCHEN','PIZZAIOLO','BAR','EXPEDITION','WAITER','DELIVERY','COURIER'].includes(x)}
-function productInput(b){b=comoObjeto(b);const nome=String(b.name||'').trim().slice(0,140),preco=centavos(b.priceCents,1),tipo=oneOf(b.kind,['SAVORY','SWEET']),estacao=oneOf(b.station,['KITCHEN','PIZZAIOLO','BAR']);if(!nome)falhar('INVALID_INPUT',400);return [nome,String(b.category||'Pizzas').trim().slice(0,80),String(b.description||'').slice(0,1000),preco,tipo,b.halfHalfEnabled?1:0,estacao,b.requiresPrep?1:0,b.available===false?0:1,b.featured?1:0,String(b.ingredients||'').slice(0,2000),String(b.allergens||'').slice(0,1000),b.foodInfoReviewed?1:0];}
+function validRole(x){return['MANAGER','CASHIER','KITCHEN','PIZZAIOLO','EXPEDITION','WAITER','DELIVERY','COURIER'].includes(x)}
+function productInput(b){b=comoObjeto(b);const nome=String(b.name||'').trim().slice(0,140),preco=centavos(b.priceCents,1),tipo=oneOf(b.kind,['SAVORY','SWEET']),estacao=oneOf(b.station,['KITCHEN','PIZZAIOLO','CASHIER']);if(!nome)falhar('INVALID_INPUT',400);return [nome,String(b.category||'Pizzas').trim().slice(0,80),String(b.description||'').slice(0,1000),preco,tipo,b.halfHalfEnabled?1:0,estacao,b.requiresPrep?1:0,b.available===false?0:1,b.featured?1:0,String(b.ingredients||'').slice(0,2000),String(b.allergens||'').slice(0,1000),b.foodInfoReviewed?1:0];}
 function centavos(v,min=0){return validarCentavos(Number(v),min);}
 function rangedNumber(v,min,max){const n=Number(v);if(!Number.isFinite(n)||n<min||n>max)falhar('INVALID_INPUT',400);return n}
 function rangedInteger(v,min,max){const n=Number(v);if(!Number.isInteger(n)||n<min||n>max)falhar('INVALID_INPUT',400);return n}

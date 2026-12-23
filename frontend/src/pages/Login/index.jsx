@@ -4,7 +4,7 @@ import api from '../../services/api';
 import {Front as EntradaDaCasa,Icon as Icone} from '../../components/House';
 
 const HOME_BY_ROLE = {
-  MANAGER: '/dashboard', CASHIER: '/caixa', KITCHEN: '/cozinha', PIZZAIOLO: '/pizzaiolos', BAR: '/bar', EXPEDITION: '/expedicao', WAITER: '/garcom', COURIER: '/motoboy',
+  MANAGER: '/dashboard', CASHIER: '/caixa', KITCHEN: '/cozinha', PIZZAIOLO: '/pizzaiolos', EXPEDITION: '/expedicao', WAITER: '/garcom', COURIER: '/motoboy',
 };
 
 function Entrar() {

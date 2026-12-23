@@ -200,7 +200,7 @@ function Register({desk: posto,changeDesk,user: usuario,seenQR}){
       {acao&&<DialogoDeTurno desk={posto} action={acao} onCancel={()=>setAction(null)} onDone={async texto=>{setMessage(texto);setAction(null);setHistory(null);await carregar()}}/>}
       {erro&&<div className="caixa-alerta" role="alert">{erro}</div>}{mensagem&&<div className="caixa-sucesso" role="status">{mensagem}{lastReceipt&&mensagem.includes('registrado')&&<button className="last-receipt" onClick={()=>{definirAba('receipts');setMessage('')}}>Ver comprovante</button>}<button onClick={()=>setMessage('')} aria-label="Fechar aviso">×</button></div>}
       {!detalhe&&<Arrivals label="Novo pedido pelo QR" tables={novosPedidos} onOpen={abrirMesa}/>}
-      <div hidden={aba!=='drinks'} className="station-app pos-sub"><Cozinha user={usuario} initialStation="BAR" desk={posto} onCount={setDrinkCount} onChange={refreshDetail}/></div>
+      <div hidden={aba!=='drinks'} className="station-app pos-sub"><Cozinha user={usuario} initialStation="CASHIER" desk={posto} onCount={setDrinkCount} onChange={refreshDetail}/></div>
       <div hidden={aba!=='check'} className="pos-sub"><Expedicao user={usuario} desk={posto} onCount={setCheckCount} onChange={refreshDetail}/></div>
       {front&&<div hidden={aba!=='riders'}><DespachoDeEntregas shift={caixa.shift?.id} reload={carregar} onCount={setRouteCount}/></div>}
       {aba==='receipts'&&<PostoDeComprovantes desk={posto} initialId={lastReceipt}/>}

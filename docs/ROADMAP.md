@@ -20,7 +20,7 @@ Este roadmap separa a fundação operacional que pode ser comprovada no reposit�
 - Produtos, tamanhos, pizzas com até quatro sabores, bordas e cálculo monetário no backend.
 - Pedidos de mesa, assistidos, balcão, telefone, retirada e entrega.
 - Caixa, pagamentos, agrupamento/separação/transferência de mesas e auditoria de ações relevantes.
-- KDS para cozinha, pizzaiolo, bar e expedição.
+- KDS para cozinha e pizzaiolos; o Caixa atende as bebidas e a Expedição identifica as pizzas por mesa e libera o pedido para os garçons.
 - Cardápio por QR com duas escolhas: consulta e chamada à equipe ou pedido direto opcional pelo celular.
 - Momento de serviço por item (`Levar agora` ou `Junto com a pizza`), fila de entrega no Caixa/Garçom e confirmação individual de entrega.
 - Experiência responsiva de garçom em `/garcom`, com rascunho persistido em IndexedDB.
@@ -32,7 +32,7 @@ Este roadmap separa a fundação operacional que pode ser comprovada no reposit�
 | Garçom | Parcial | Interface responsiva dedicada ao papel `WAITER` existe em `/garcom`; login, chamado e entrega verificados no navegador e MySQL locais. Falta um turno com a equipe. |
 | Mapa de mesas | Parcial | Estados operacionais claros, busca, abertura de comanda e ações concorrentes testadas. |
 | Pedidos | Parcial | Fluxos de adicionais, retirada de ingredientes e cancelamento autorizado revisados de ponta a ponta. |
-| KDS | Parcial | Estação de bar, rota `/bar` e migration `012_v1_bar_station.sql` existem; migration e ciclo da bebida e pizza verificados na demonstração. Falta exercitar a operação simultânea. |
+| KDS | Parcial | Cozinha e pizzaiolos têm filas próprias. As bebidas ficam na fila do Caixa. A migration `021_cashier_handles_drinks.sql` transfere o papel antigo de Bar para Caixa. Falta exercitar a operação simultânea após a atualização do banco. |
 | Sincronização | Pendente | Contrato de eventos, reconciliação após reconexão e confirmação de recebimento sem depender exclusivamente de mensagens em tempo real. |
 | Contingência | Parcial | Rascunho do garçom é preservado no dispositivo; catálogo em cache, fila de transmissão, status de conectividade e reconciliação seguem pendentes. |
 | QR e entrega de salão | Parcial | Consulta/chamada à equipe e pedido direto são implementados; a API controla `NOW`/`WITH_PIZZA` por item e o painel mostra a pendência por mesa. O ciclo passou no navegador e MySQL locais. Falta validar impressão e escaneamento físico. |
@@ -84,6 +84,6 @@ Decisões que devem ocorrer somente no momento adequado:
 ## Marcos de entrega
 
 1. **Marco A — Homologar garçom e mesas:** fluxo responsivo do papel `WAITER` contra API e MySQL reais.
-2. **Marco B — Homologar produção completa:** bar, cozinha, pizzaiolo e expedição recebendo os itens corretos.
+2. **Marco B — Homologar produção completa:** cozinha e pizzaiolos recebem os itens corretos, Caixa atende bebidas e Expedição encaminha pizzas aos garçons.
 3. **Marco C — Resiliência:** pedidos pendentes, reconciliação e recuperação de conexão comprovadas por testes.
 4. **Marco D — Homologação V1:** Docker/MySQL, testes integrados, E2E e revisão de segurança concluídos com evidências em `docs/TEST_REPORT.md`.

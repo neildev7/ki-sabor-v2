@@ -10,7 +10,7 @@ function usarRotulosDeBebidas(produtos) {
   api.get('/public/menu').then(({data: dados})=>{if(ativo)setCatalog(dados.products||[])}).catch(()=>{});
   return ()=>{ativo=false};
  },[produtos]);
- return new Set((produtos||catalogo).filter(p=>p.station==='BAR').map(p=>p.name));
+ return new Set((produtos||catalogo).filter(p=>p.station==='CASHIER').map(p=>p.name));
 }
 
 export { usarRotulosDeBebidas as useDrinkLabels };

@@ -44,7 +44,7 @@ test('imagem com MIME divergente é recusada',()=>{const b=Buffer.alloc(24);Buff
 test('roteamento de produção respeita estação e pré-preparo',()=>{
   assert.deepEqual(planejarProducao([{station:'PIZZAIOLO',requires_prep:1}]),{makeStation:'PIZZAIOLO',needsPrep:true,prepStation:'KITCHEN'});
   assert.deepEqual(planejarProducao([{station:'KITCHEN',requires_prep:1}]),{makeStation:'KITCHEN',needsPrep:false,prepStation:null});
-  assert.deepEqual(planejarProducao([{station:'BAR',requires_prep:0}]),{makeStation:'BAR',needsPrep:false,prepStation:null});
+  assert.deepEqual(planejarProducao([{station:'CASHIER',requires_prep:0}]),{makeStation:'CASHIER',needsPrep:false,prepStation:null});
 });
 
 test('meio a meio não mistura estações de produção',()=>{
@@ -167,7 +167,7 @@ test('delivery só pode ficar ativo com Google Routes configurado',()=>{
 
 
 test('heartbeat não permite falsificar tipo de dispositivo por papel',()=>{
-  for(const [papel,tipo] of Object.entries({MANAGER:'PDV',CASHIER:'PDV',KITCHEN:'KITCHEN',PIZZAIOLO:'PIZZAIOLO',BAR:'BAR',EXPEDITION:'EXPEDITION',WAITER:'WAITER',DELIVERY:'DELIVERY',COURIER:'COURIER'}))assert.equal(validarAparelhoDoPapel(papel,tipo),tipo);
+  for(const [papel,tipo] of Object.entries({MANAGER:'PDV',CASHIER:'PDV',KITCHEN:'KITCHEN',PIZZAIOLO:'PIZZAIOLO',EXPEDITION:'EXPEDITION',WAITER:'WAITER',DELIVERY:'DELIVERY',COURIER:'COURIER'}))assert.equal(validarAparelhoDoPapel(papel,tipo),tipo);
   assert.throws(()=>validarAparelhoDoPapel('WAITER','KITCHEN'),e=>e?.code==='INVALID_INPUT'&&e?.status===400);
   assert.throws(()=>validarAparelhoDoPapel('COURIER','PDV'),e=>e?.code==='INVALID_INPUT'&&e?.status===400);
 });
@@ -180,7 +180,7 @@ test('limite monetário central rejeita valor acima do motor de preço',()=>{
 
 test('enum administrativo rejeita kind/station desconhecidos',()=>{
   assert.equal(oneOf('SWEET',['SAVORY','SWEET']),'SWEET');
-  assert.equal(oneOf('KITCHEN',['KITCHEN','PIZZAIOLO','BAR']),'KITCHEN');
+  assert.equal(oneOf('CASHIER',['KITCHEN','PIZZAIOLO','CASHIER']),'CASHIER');
   for(const bad of ['sweet','DRINK','',null,undefined])assert.throws(()=>oneOf(bad,['SAVORY','SWEET']),e=>e?.code==='INVALID_INPUT');
 });
 

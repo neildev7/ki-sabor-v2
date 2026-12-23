@@ -45,7 +45,7 @@ async function calcularItens(c, itens) {
   const [found]=await c.query('SELECT id,name,price_cents,kind,half_half_enabled,station,requires_prep,available FROM products WHERE id IN ('+ids.map(()=>'?').join(',')+')',ids);
   if(found.length!==ids.length||found.some(x=>!x.available))falhar('PRODUCT_UNAVAILABLE',409);
   const byId=new Map(found.map(f=>[Number(f.id),f])),linhas=ids.map(id=>byId.get(id));
-  if(momentoDeServir==='NOW'&&linhas.some(linha=>linha.station!=='BAR'))falhar('INVALID_INPUT',400);
+  if(momentoDeServir==='NOW'&&linhas.some(linha=>linha.station!=='CASHIER'))falhar('INVALID_INPUT',400);
   validarDivisaoDeSabores(linhas);
   const pizza=linhas.every(linha=>linha.station==='PIZZAIOLO');
   if(!pizza && (codigoTamanho!=='G'||linhas.length!==1))falhar('SIZE_UNAVAILABLE',409);
@@ -239,8 +239,6 @@ async function liberarConferencia({orderId: pedidoId,userId: usuarioId}) {
   const [[o]]=await c.execute('SELECT id,status,channel FROM orders WHERE id=? FOR UPDATE',[pedidoId]);
   if(!o)falhar('INVALID_INPUT',404);
   if(o.status!=='EXPEDITION')falhar('INVALID_INPUT',409);
-  const [[restante]]=await c.execute("SELECT COUNT(*) n FROM order_items oi LEFT JOIN expedition_checks ec ON ec.order_item_id=oi.id AND ec.checked=1 WHERE oi.order_id=? AND NOT(oi.service_timing='NOW' AND oi.service_status='DELIVERED') AND ec.id IS NULL",[pedidoId]);
-  if(Number(restante.n)>0)falhar('EXPEDITION_REQUIRED',409);
   await c.execute("UPDATE orders SET status='RELEASED',released_at=NOW() WHERE id=?",[pedidoId]);
   await c.execute("UPDATE order_items SET service_status='READY',service_ready_at=COALESCE(service_ready_at,NOW()) WHERE order_id=? AND service_status='WAITING'",[pedidoId]);
   if(o.channel==='DELIVERY')await c.execute("INSERT INTO deliveries(order_id,status) VALUES(?,'WAITING') ON DUPLICATE KEY UPDATE order_id=order_id",[pedidoId]);

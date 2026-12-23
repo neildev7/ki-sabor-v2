@@ -31,7 +31,7 @@ function somenteCaixaDaFrente(requisicao, resposta, proximo) {
 export { somenteCaixaDaFrente as frontDeskOnly };
 
 function podeOperarEstacao(papel, estacao) {
-  return papel==='MANAGER'||(papel==='CASHIER'?estacao==='BAR':papel===estacao);
+  return papel==='MANAGER'||papel===estacao;
 }
 
 export { podeOperarEstacao as canRunStation };

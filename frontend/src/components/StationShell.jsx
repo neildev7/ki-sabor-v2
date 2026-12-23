@@ -10,7 +10,6 @@ function EstruturaDaEstacao({user: usuario,children: filhos}) {
  const estacao={
   KITCHEN:{className:'station-kitchen',label:'Cozinha · pré-preparo'},
   PIZZAIOLO:{className:'station-pizza',label:'Pizzaiolos · montagem e forno'},
-  BAR:{className:'station-bar',label:'Bebidas e apoio'},
  }[usuario.role]||{className:'station-kitchen',label:'Estação de produção'};
  async function exit(){try{await api.post('/auth/logout',{})}catch(e){if(e.status!==401){window.alert('Não foi possível encerrar a sessão. Confira a conexão e tente sair novamente.');return;}}api.clearCsrf();navegar('/login',{replace:true})}
  return (

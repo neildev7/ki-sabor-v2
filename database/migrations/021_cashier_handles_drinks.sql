@@ -1,0 +1,23 @@
+-- Move beverage production into the cashier station and retire the separate Bar role.
+ALTER TABLE products
+  MODIFY COLUMN station ENUM('KITCHEN','PIZZAIOLO','BAR','CASHIER') NOT NULL DEFAULT 'PIZZAIOLO';
+
+ALTER TABLE kds_tasks
+  MODIFY COLUMN station ENUM('KITCHEN','PIZZAIOLO','BAR','CASHIER') NOT NULL;
+
+UPDATE products SET station='CASHIER' WHERE station='BAR';
+UPDATE kds_tasks SET station='CASHIER' WHERE station='BAR';
+UPDATE users SET role='CASHIER' WHERE role='BAR';
+UPDATE device_heartbeats SET device_type='PDV' WHERE device_type='BAR';
+
+ALTER TABLE products
+  MODIFY COLUMN station ENUM('KITCHEN','PIZZAIOLO','CASHIER') NOT NULL DEFAULT 'PIZZAIOLO';
+
+ALTER TABLE kds_tasks
+  MODIFY COLUMN station ENUM('KITCHEN','PIZZAIOLO','CASHIER') NOT NULL;
+
+ALTER TABLE users
+  MODIFY COLUMN role ENUM('MANAGER','CASHIER','KITCHEN','PIZZAIOLO','EXPEDITION','WAITER','DELIVERY','COURIER') NOT NULL;
+
+ALTER TABLE device_heartbeats
+  MODIFY COLUMN device_type ENUM('KITCHEN','PIZZAIOLO','EXPEDITION','PDV','WAITER','DELIVERY','COURIER') NOT NULL;

@@ -20,7 +20,7 @@ function tocarAlerta() {
 }
 
 export default function Cozinha({ user: usuario, initialStation, desk: posto, onCount, onChange: aoAlterar }) {
-  const estacao = initialStation || (usuario?.role === 'PIZZAIOLO' ? 'PIZZAIOLO' : usuario?.role === 'BAR' ? 'BAR' : 'KITCHEN');
+  const estacao = initialStation || (usuario?.role === 'PIZZAIOLO' ? 'PIZZAIOLO' : 'KITCHEN');
   const [dados, setDados] = useState({ tasks: [], recentDone: [], allDay: [], productionTotals: [] });
   const [horaAtual, setHoraAtual] = useState(new Date());
   const [modoConsolidado, setModoConsolidado] = useState(false);
@@ -57,7 +57,7 @@ export default function Cozinha({ user: usuario, initialStation, desk: posto, on
 
   const filaNovos = dados.tasks.filter((t) => ['READY', 'WAITING'].includes(t.status));
   const filaPreparo = dados.tasks.filter((t) => t.status === 'IN_PROGRESS');
-  const titleByStation = { PIZZAIOLO:['Fila dos pizzaiolos','Montagem e forno'], BAR:['Fila de bebidas','Bebidas e apoio'], KITCHEN:['Fila da cozinha','Pré-preparo e cozinha'] };
+  const titleByStation = { PIZZAIOLO:['Fila dos pizzaiolos','Montagem e forno'], CASHIER:['Fila de bebidas','Caixa e bebidas'], KITCHEN:['Fila da cozinha','Pré-preparo e cozinha'] };
   const [titulo, subtitulo] = titleByStation[estacao] || titleByStation.KITCHEN;
 
   const totais = useMemo(() => dados.productionTotals || [], [dados.productionTotals]);
@@ -108,7 +108,7 @@ function KdsColuna({ station: estacao, titulo, tarefas, agora, tipo, onAction, u
           return (
             <article key={tarefa.id} className={`kds-card ${sla}`}>
               <div className="card-topo"><span className="kds-mesa">{tarefa.table_number ? `Mesa ${tarefa.table_number}` : `Pedido #${tarefa.order_id}`}</span><span className={`kds-tempo ${min >= 25 ? 'atrasado' : ''}`}>{waitLabel(min)}</span></div>
-              <div className="kds-item"><span className="kds-tamanho">{tarefa.quantity}×{estacao==='PIZZAIOLO'&&' · '+nomeDoTamanhoDaPizza(tarefa.size_code)}</span><div className="kds-sabor">{tarefa.flavors}</div>{estacao==='BAR'&&<div className="ks-drink-time">{tarefa.table_number?(tarefa.service_timing==='NOW'?'Levar agora':'Com a pizza'):tarefa.channel==='DELIVERY'?'Entrega':'Retirada no balcão'}</div>}{tarefa.crust_name && <div className="kds-obs">Borda: {tarefa.crust_name}</div>}{tarefa.notes && <div className="kds-obs">{tarefa.notes}</div>}</div>
+              <div className="kds-item"><span className="kds-tamanho">{tarefa.quantity}×{estacao==='PIZZAIOLO'&&' · '+nomeDoTamanhoDaPizza(tarefa.size_code)}</span><div className="kds-sabor">{tarefa.flavors}</div>{estacao==='CASHIER'&&<div className="ks-drink-time">{tarefa.table_number?(tarefa.service_timing==='NOW'?'Levar agora':'Com a pizza'):tarefa.channel==='DELIVERY'?'Entrega':'Retirada no balcão'}</div>}{tarefa.crust_name && <div className="kds-obs">Borda: {tarefa.crust_name}</div>}{tarefa.notes && <div className="kds-obs">{tarefa.notes}</div>}</div>
               {tarefa.status === 'WAITING' ? <div className="kds-dependencia">Aguardando etapa anterior</div> : tarefa.status === 'READY' ? <button className="kds-btn btn-iniciar" disabled={updatingId!==null} onClick={() => onAction(tarefa.id, 'start')}>Começar</button> : <button className="kds-btn btn-finalizar" disabled={updatingId!==null} onClick={() => onAction(tarefa.id, 'complete')}>Concluir</button>}
             </article>
           );

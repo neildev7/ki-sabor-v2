@@ -29,7 +29,6 @@ const ROLE_HOME = {
   CASHIER: '/caixa',
   KITCHEN: '/cozinha',
   PIZZAIOLO: '/pizzaiolos',
-  BAR: '/bar',
   EXPEDITION: '/expedicao',
   WAITER: '/garcom',
   COURIER: '/motoboy',
@@ -40,7 +39,6 @@ const DEVICE_TYPE = {
   CASHIER: 'PDV',
   KITCHEN: 'KITCHEN',
   PIZZAIOLO: 'PIZZAIOLO',
-  BAR: 'BAR',
   EXPEDITION: 'EXPEDITION',
   WAITER: 'WAITER',
   COURIER: 'COURIER',
@@ -75,14 +73,14 @@ function RotaProtegida({ children: filhos, roles: papeis }) {
   if (estado.loading) return <CarregamentoForno>Validando acesso…</CarregamentoForno>;
   if (!estado.user) return <Navigate to="/login" replace />;
   if (papeis && !papeis.includes(estado.user.role)) return <Navigate to={ROLE_HOME[estado.user.role] || '/login'} replace />;
-  return ['KITCHEN','PIZZAIOLO','BAR'].includes(estado.user.role) ? <EstruturaDaEstacao user={estado.user}>{filhos(estado.user)}</EstruturaDaEstacao> : ['MANAGER','CASHIER'].includes(estado.user.role) ? <EstruturaAdministrativa user={estado.user}>{filhos(estado.user)}</EstruturaAdministrativa> : filhos(estado.user);
+  return ['KITCHEN','PIZZAIOLO'].includes(estado.user.role) ? <EstruturaDaEstacao user={estado.user}>{filhos(estado.user)}</EstruturaDaEstacao> : ['MANAGER','CASHIER'].includes(estado.user.role) ? <EstruturaAdministrativa user={estado.user}>{filhos(estado.user)}</EstruturaAdministrativa> : filhos(estado.user);
 }
 
 const pageTitles={
   '/':'Pizzaria em Lorena', '/cardapio':'Cardápio', '/solucoes':'Cardápio e atendimento',
   '/atendimento-mesa':'Atendimento à mesa', '/resumo-pedido':'Seu pedido', '/conta':'Conta da mesa',
   '/privacidade':'Privacidade', '/login':'Área da equipe', '/caixa':'Caixa', '/garcom':'Garçom',
-  '/cozinha':'Cozinha', '/pizzaiolos':'Pizzaiolos', '/bar':'Bebidas', '/expedicao':'Conferência',
+  '/cozinha':'Cozinha', '/pizzaiolos':'Pizzaiolos', '/expedicao':'Expedição',
   '/dashboard':'Painel', '/gerencia':'Gerência', '/clientes':'Clientes', '/novo-pedido':'Novo pedido',
   '/motoboy':'Entregas', '/rastreio-motoboy':'Rastreio do motoboy',
 };
@@ -134,11 +132,6 @@ function App() {
         <Route path="/pizzaiolos" element={
           <RotaProtegida roles={['PIZZAIOLO']}>
             {(usuario) => <Cozinha user={usuario} initialStation="PIZZAIOLO" />}
-          </RotaProtegida>
-        } />
-        <Route path="/bar" element={
-          <RotaProtegida roles={['BAR']}>
-            {(usuario) => <Cozinha user={usuario} initialStation="BAR" />}
           </RotaProtegida>
         } />
         <Route path="/garcom" element={

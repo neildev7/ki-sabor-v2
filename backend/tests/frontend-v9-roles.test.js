@@ -10,7 +10,7 @@ test('painéis da equipe são independentes e dashboard exclusivo de gerente',()
  const app=ler('frontend/src/App.jsx'),shell=ler('frontend/src/components/AdminShell.jsx');
  assert.match(app, /path="\/cozinha" element=\{[\s\S]*?roles=\{\['KITCHEN'\]\}/);
  assert.match(app, /path="\/pizzaiolos" element=\{[\s\S]*?roles=\{\['PIZZAIOLO'\]\}/);
- assert.match(app, /path="\/bar" element=\{[\s\S]*?roles=\{\['BAR'\]\}/);
+ assert.doesNotMatch(app, /path="\/bar"/);
  assert.match(app, /path="\/garcom" element=\{[\s\S]*?roles=\{\['WAITER'\]\}/);
  assert.match(app, /path="\/expedicao" element=\{[\s\S]*?roles=\{\['EXPEDITION'\]\}/);
  assert.match(app, /path="\/caixa" element=\{[\s\S]*?roles=\{\['CASHIER'\]\}/);
@@ -51,7 +51,8 @@ test('QR separa atendimento humano do pedido direto e controla a entrega por ite
  assert.match(configurator,/Junto com a pizza/);
  assert.match(resumo,/serviceTiming: item\.serviceTiming/);
  assert.match(pedidos,/momentoDeServir==='NOW'/);
- assert.match(pedidos,/linha\.station!=='BAR'/);
+ assert.match(pedidos,/linha\.station!=='CASHIER'/);
+ assert.match(pedidos,/async function liberarConferencia/);
  assert.match(pedidos,/confirmServiceItemDelivery/);
  assert.match(pdv,/r\.get\('\/deliveries'/);
  assert.match(pdv,/delivery-item\/:id\/deliver/);
@@ -71,7 +72,9 @@ test('quantidade de fatias configurável pela gerência e acesso ao KDS restrito
  assert.match(gerencia,/Tamanhos e divisão de fatias/);
  assert.match(gerencia,/\/staff\/admin\/sizes/);
  assert.match(admin,/slices_count=VALUES\(slices_count\)/);
- assert.match(kds,/r\.get\('\/kds\/:station',papeis\('MANAGER','KITCHEN','PIZZAIOLO','BAR','CASHIER'\)/);
+ assert.match(kds,/r\.get\('\/kds\/:station',papeis\('MANAGER','KITCHEN','PIZZAIOLO','CASHIER'\)/);
+ assert.match(kds,/MAX\(p\.station='PIZZAIOLO'\) is_pizza/);
+ assert.doesNotMatch(ler('frontend/src/pages/Expedicao/index.jsx'),/toggleItem|checkbox/);
 });
 
 test('base PWA tem manifesto e ícones locais, sem declarar sincronização offline',()=>{

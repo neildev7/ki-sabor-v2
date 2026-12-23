@@ -39,7 +39,7 @@ function ConfiguradorDePizza(
   const foto=imagemIlustrativaDoProduto(produto);
   const pizza=ehPizza(produto);
   const canMix=pizza&&!!Number(produto.half_half_enabled);
-  const showServiceTiming=allowTiming&&mode!=='cashier'&&produto.station==='BAR';
+  const showServiceTiming=allowTiming&&mode!=='cashier'&&produto.station==='CASHIER';
   const sabores=ids.map(id=>menu.products.find(p=>Number(p.id)===Number(id))).filter(Boolean);
   const eligible=menu.products.filter(p=>p.half_half_enabled && p.kind===produto.kind && p.station===produto.station && p.category!=='Bebidas');
   const tamanhos=tamanhosDisponiveis(menu,sabores);
