@@ -19,6 +19,7 @@ function Inicio() {
  const [erro,definirErro]=useState('');
  const [entrada,setEntry]=useState(null);
  const [rascunho,setDraft]=useState(null);
+ const [boasVindas,setBoasVindas]=useState(()=>/^#(?:token=|visita=|[a-zA-Z0-9_-]{32,128}$)/.test(location.hash));
  const ultimo=sessionStorage.getItem('ks_last_order');
  const mesa=sessionStorage.getItem('ks_table_number');
  const hasVisit=mesa&&sessionStorage.getItem('ks_table_session')?.startsWith('v2.');
@@ -52,6 +53,7 @@ function Inicio() {
    if(bruto.startsWith('visita='))verify({pass:bruto.slice(7)});
    else verify({token:bruto.replace(/^token=/,'')});
  },[]);
+ useEffect(()=>{if(!boasVindas)return;const timer=setTimeout(()=>setBoasVindas(false),2600);return()=>clearTimeout(timer)},[boasVindas]);
  function escolher(canal){
    escolherCanal(canal);
    go('/cardapio?modo=celular');
@@ -68,7 +70,7 @@ function Inicio() {
  }
  const mensagem=erro&&<p role="alert" className="house-error">{erro}</p>;
  return (
-   <EntradaDaCasa view="site" action={<Link to="/solucoes" className="house-link">Ver cardápio <Icone name="book"/></Link>}
+   <><EntradaDaCasa view="site" action={<Link to="/solucoes" className="house-link">Ver cardápio <Icone name="book"/></Link>}
      footer={<><Link className="house-link" to="/privacidade">Privacidade</Link><Link className="house-link" to="/login">Área da equipe</Link></>}>
      {entrada?<div className="entry-form">
       <span className="house-label">Mesa {entrada}</span><h1>Retomar seu pedido?</h1>
@@ -94,7 +96,7 @@ function Inicio() {
       </div>
       {ultimo&&sessionStorage.getItem('ks_tracking')&&<Link to={'/status/'+ultimo} className="house-link entry-track">Acompanhar pedido #{ultimo}<Icone name="arrow"/></Link>}
      </>}
-   </EntradaDaCasa>
+   </EntradaDaCasa>{boasVindas&&<div className="qr-welcome" role="status" aria-label="Ki-Sabor, desde 1994"><div className="qr-welcome-name">Ki-Sabor</div><div className="qr-welcome-since">Desde 1994</div></div>}</>
  );
 }
 

@@ -15,7 +15,7 @@ async function criarPedidoDaMesa(
  {tableSession: sessaoMesa,payload: dadosPedido,idempotencyKey: chaveIdempotencia,dataKey: chaveDosDados,previousDataKey: chaveAnteriorDosDados=''}
 ) {
  dadosPedido=comoObjeto(dadosPedido);
- return transacao(async c=>comIdempotencia(c,{scope:'ORDER_CREATE',key:chaveIdempotencia,payload:{tableSessionHash:sha256(String(sessaoMesa||'')),items:dadosPedido.items,dineContactToken:dadosPedido.dineContactToken},...orderIdempotencyPolicy(chaveDosDados,chaveAnteriorDosDados)},async()=>{
+ return transacao(async c=>comIdempotencia(c,{scope:'ORDER_CREATE',key:chaveIdempotencia,payload:{tableSessionHash:sha256(String(sessaoMesa||'')),items:dadosPedido.items,dineContactToken:dadosPedido.dineContactToken,tableMemberName:dadosPedido.tableMemberName},...orderIdempotencyPolicy(chaveDosDados,chaveAnteriorDosDados)},async()=>{
   const [[mesa]]=await c.execute("SELECT t.id,t.number,t.active,s.expires_at FROM table_sessions s JOIN tables t ON t.id=s.table_id WHERE s.token_hash=? FOR UPDATE",[sha256(sessaoMesa)]);
   if(!mesa||!mesa.active||new Date(mesa.expires_at)<=new Date())falhar('TABLE_NOT_FOUND',404);
   const [[pause]]=await c.execute("SELECT value_json FROM settings WHERE setting_key='operation'");
@@ -24,10 +24,12 @@ async function criarPedidoDaMesa(
   if(operacao.tableOrderEnabled!==true)falhar('TABLE_ORDER_DISABLED',409);
   await assertChannelOpen(c,'QR');
   const identificacao=dadosPedido.dineContactToken===undefined?null:lerIdentificacaoParaMesa(dadosPedido.dineContactToken,chaveDosDados,chaveAnteriorDosDados);
+  const nomePessoa=typeof dadosPedido.tableMemberName==='string'?dadosPedido.tableMemberName.trim():'';
+  if(nomePessoa.length<2||nomePessoa.length>60||!/[^\s]/u.test(nomePessoa)||/[\p{Cc}]/u.test(nomePessoa))falhar('INVALID_INPUT',400);
   const itensCalculados=await calcularItens(c,dadosPedido.items),total=calcularTotalDoPedido(itensCalculados.items);
   if(dadosPedido.expectedTotalCents!=null&&dadosPedido.expectedTotalCents!==total)falhar('PRICE_CHANGED',409);
   const rastreio=gerarTokenAleatorio(32),hashRastreio=sha256(rastreio),rastreioCifrado=cifrarJson({token:rastreio},chaveDosDados);
-  const [r]=await c.execute("INSERT INTO orders(channel,table_id,status,total_cents,customer_name,customer_phone,tracking_hash,tracking_cipher,created_at) VALUES('TABLE',?,'CONFIRMED',?,?,?,?,?,NOW())",[mesa.id,total,identificacao?.nome??null,identificacao?.telefone??null,hashRastreio,rastreioCifrado]);
+  const [r]=await c.execute("INSERT INTO orders(channel,table_id,status,total_cents,customer_name,customer_phone,tracking_hash,tracking_cipher,created_at) VALUES('TABLE',?,'CONFIRMED',?,?,?,?,?,NOW())",[mesa.id,total,nomePessoa,identificacao?.telefone??null,hashRastreio,rastreioCifrado]);
   await guardarCpf(c,r.insertId,identificacao,chaveDosDados);
   await persistItems(c,r.insertId,itensCalculados.items);
   await registrarAuditoria(c,null,'ORDER_CREATED','ORDER',r.insertId,{channel:'TABLE',tableNumber:mesa.number,total});

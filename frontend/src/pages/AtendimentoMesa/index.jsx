@@ -30,6 +30,11 @@ export default function AtendimentoMesa(){
    <h1>Como quer pedir?</h1>
    {erro&&<div className="house-error" role="alert">{erro} <button className="house-link" onClick={()=>location.reload()}>Tentar novamente</button></div>}
    <div className="order-modes">
+    <button type="button" className="order-mode" onClick={()=>navegar('/cardapio?modo=celular&dividir=1')}>
+     <span className="mode-title"><Icone name="plus"/>Dividir a conta</span>
+     <span className="mode-explain">Adicione as pessoas da mesa. Cada uma escolhe um nome e faz o próprio pedido; a conta mostra o total de cada pessoa.</span>
+     <span className="mode-go">Adicionar pessoas <Icone name="arrow"/></span>
+    </button>
     <button type="button" className="order-mode" onClick={()=>navegar('/cardapio?modo=garcom')}>
      <span className="mode-title"><Icone name="book"/>Com o garçom</span>
      <span className="mode-explain">Escolha os sabores e chame o garçom. Ele vem à mesa anotar seu pedido.</span>
