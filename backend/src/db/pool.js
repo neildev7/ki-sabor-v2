@@ -1,7 +1,7 @@
 import mysql from 'mysql2/promise';
 import { loadEnv as carregarAmbiente } from '../config/env.js';
 const ambiente=carregarAmbiente();
-const conexoes=mysql.createPool({host:ambiente.db.host,port:ambiente.db.port,user:ambiente.db.user,password:ambiente.db.password,database:ambiente.db.database,waitForConnections:true,connectionLimit:20,queueLimit:100,enableKeepAlive:true,timezone:'Z',decimalNumbers:true});
+const conexoes=mysql.createPool({host:ambiente.db.host,port:ambiente.db.port,user:ambiente.db.user,password:ambiente.db.password,database:ambiente.db.database,waitForConnections:true,connectionLimit:20,queueLimit:100,enableKeepAlive:true,timezone:'Z',decimalNumbers:true,allowPublicKeyRetrieval:ambiente.nodeEnv!=='production'});
 export { conexoes as pool };
 
 async function transacao(fn, {retries=3}={}) {

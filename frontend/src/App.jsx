@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, Link, useNavigate, useLocation } from 'react-router-dom';
 import api from './services/api';
 import {OvenLoading as CarregamentoForno} from './components/House';
@@ -10,19 +10,20 @@ import AtendimentoMesa from './pages/AtendimentoMesa';
 import Cardapio from './pages/Cardapio';
 import ResumoPedido from './pages/ResumoPedido';
 import Situacao from './pages/Status';
-import Cozinha from './pages/Cozinha';
 import ContaMesa from './pages/ContaMesa';
-import Caixa from './pages/Caixa';
-import Entrar from './pages/Login';
-import PainelDeIndicadores from './pages/Dashboard';
-import Gerencia from './pages/Gerencia';
-import Clientes from './pages/Clientes';
-import NovoPedido from './pages/NovoPedido';
-import RastreioMotoboy from './pages/RastreioMotoboy';
 import Solucoes from './pages/Solucoes';
-import Garcom from './pages/Garcom';
-import Expedicao from './pages/Expedicao';
 import Privacidade from './pages/Privacidade';
+
+const Cozinha=lazy(()=>import('./pages/Cozinha'));
+const Caixa=lazy(()=>import('./pages/Caixa'));
+const Entrar=lazy(()=>import('./pages/Login'));
+const PainelDeIndicadores=lazy(()=>import('./pages/Dashboard'));
+const Gerencia=lazy(()=>import('./pages/Gerencia'));
+const Clientes=lazy(()=>import('./pages/Clientes'));
+const NovoPedido=lazy(()=>import('./pages/NovoPedido'));
+const RastreioMotoboy=lazy(()=>import('./pages/RastreioMotoboy'));
+const Garcom=lazy(()=>import('./pages/Garcom'));
+const Expedicao=lazy(()=>import('./pages/Expedicao'));
 
 const ROLE_HOME = {
   MANAGER: '/dashboard',
@@ -112,7 +113,7 @@ function App() {
     <Router>
       <SkipLink/>
       <PagePosition/>
-      <Routes>
+      <Suspense fallback={<CarregamentoForno>Abrindo a tela…</CarregamentoForno>}><Routes>
         <Route path="/" element={<Inicio />} />
         <Route path="/atendimento-mesa" element={<AtendimentoMesa />} />
         <Route path="/cardapio" element={<Cardapio />} />
@@ -176,7 +177,7 @@ function App() {
           </RotaProtegida>
         } />
         <Route path="*" element={<main className="guest-slip"><h1>Página não encontrada</h1><Link className="house-action" to="/">Voltar ao início</Link></main>} />
-      </Routes>
+      </Routes></Suspense>
     </Router>
   );
 }

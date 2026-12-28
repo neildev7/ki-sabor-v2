@@ -129,7 +129,8 @@ const bordas=[
 if(!menuOnly)for(const [nome,preco,sort] of bordas)await conexoes.execute(`INSERT INTO crust_options(name,price_cents,active,sort_order) VALUES(?,?,1,?) ON DUPLICATE KEY UPDATE price_cents=VALUES(price_cents),active=1,sort_order=VALUES(sort_order)`,[nome,preco,sort]);
 
 const syncPhotoMenu=menuOnly||String(process.env.SYNC_PHOTO_MENU||'').trim()==='1';
-const catalogo=[...padroes,...portions,...combos,...bebidas];
+const pizzasComPreparoNaCozinha=new Set(['Costela','Escondidinho de Costela','Carne Seca','Escondidinho de Carne Seca','Escarola','Bacalhau','Atum','Ki-Sabor','Flately','Berinjela','Pizza de Batata Frita']);
+const catalogo=[...padroes.map(produto=>{const copia=[...produto];if(copia[6]==='PIZZAIOLO')copia[7]=Number(pizzasComPreparoNaCozinha.has(copia[0]));return copia;}),...portions,...combos,...bebidas];
 const connection=await conexoes.getConnection();
 try{
  await connection.beginTransaction();

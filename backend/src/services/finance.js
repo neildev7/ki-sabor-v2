@@ -1,4 +1,6 @@
 import {recordSale as registrarVenda} from './receiptDocuments.js';
+import {consumeOrderStock} from './ingredientStock.js';
+import {recordOrderEarning} from './loyalty.js';
 import {serviceCents as servicoEmCentavos,endVisitIfSettled as encerrarVisitaLiquidada} from './tableService.js';
 import {checkShift as conferirTurno,assertOrderDesk as validarPostoDoPedido} from '../core/register.js';
 import { tx as transacao } from '../db/pool.js';
@@ -56,6 +58,8 @@ async function receberPedidos(
       await c.execute(`INSERT INTO receipt_allocations(receipt_id,order_id,amount_cents) VALUES(?,?,?)`,[rr.insertId,o.id,restante]);
       await c.execute(`INSERT INTO fiscal_queue(order_id,status,created_at) VALUES(?,'PENDING',NOW()) ON DUPLICATE KEY UPDATE order_id=order_id`,[o.id]);
       if(['COUNTER','PHONE','PICKUP'].includes(o.channel))await c.execute(`UPDATE orders SET status='FINALIZED',delivered_at=COALESCE(delivered_at,NOW()),finalized_at=NOW() WHERE id=?`,[o.id]);else await c.execute(`UPDATE orders SET status='FINALIZED',finalized_at=NOW() WHERE id=?`,[o.id]);
+      await consumeOrderStock(c,o.id);
+      await recordOrderEarning(c,o.id);
     }
     await encerrarVisitaLiquidada(c,pedidos[0].table_id);
     await registrarVenda(c,rr.insertId);

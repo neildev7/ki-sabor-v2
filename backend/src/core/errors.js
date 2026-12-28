@@ -46,6 +46,8 @@ const MESSAGES = {
   CASH_SHIFT_BLOCKED: 'Existem pendências operacionais que impedem o fechamento do caixa.',
   IDEMPOTENCY_CONFLICT: 'Esta operação já foi enviada com dados diferentes.',
   DUPLICATE: 'Este registro já existe.',
+  INSUFFICIENT_POINTS: 'O saldo de pontos disponível é insuficiente.',
+  INSUFFICIENT_STOCK: 'O saldo de um ingrediente é insuficiente. Confira o estoque antes de finalizar a venda.',
   MIGRATION_NOT_READY: 'O banco de dados não está compatível com esta versão.',
   INVALID_JSON: 'O conteúdo enviado não é um JSON válido.',
   PAYLOAD_TOO_LARGE: 'O conteúdo enviado ultrapassa o limite permitido.',

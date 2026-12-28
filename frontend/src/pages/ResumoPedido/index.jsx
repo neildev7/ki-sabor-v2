@@ -15,10 +15,18 @@ export default function ResumoPedido() {
   const site=canal==='PICKUP'||canal==='DELIVERY';
   const entrega=canal==='DELIVERY',dine=canal==='DINE_IN';
   const [contato,setContact]=useState({customerName:'',customerPhone:'',customerCpf:''});
-  const [pessoas,setPessoas]=useState(()=>{try{return JSON.parse(sessionStorage.getItem('ks_table_people')||'[]')}catch{return []}});
+  const [pessoas,setPessoas]=useState([]);
   const [novaPessoa,setNovaPessoa]=useState('');
   const [pessoa,setPessoa]=useState('');
-  const adicionarPessoa=()=>{const nome=novaPessoa.trim();if(nome.length<2)return;const lista=[...new Set([...pessoas,nome])];setPessoas(lista);sessionStorage.setItem('ks_table_people',JSON.stringify(lista));setPessoa(nome);setNovaPessoa('')};
+  const [erroPessoas,setErroPessoas]=useState('');
+  const cabMesa={'X-Table-Session':sessaoMesa};
+  useEffect(()=>{
+    if(!mesa||!sessaoMesa)return;
+    let ativo=true;
+    const atualizar=()=>api.get('/public/table/members',{headers:{'X-Table-Session':sessaoMesa}}).then(({data})=>{if(ativo){setPessoas(data.members);setErroPessoas('')}}).catch(e=>{if(ativo)setErroPessoas(e.message)});
+    atualizar();const timer=setInterval(atualizar,8000);return()=>{ativo=false;clearInterval(timer)};
+  },[mesa,sessaoMesa]);
+  const adicionarPessoa=async()=>{const nome=novaPessoa.trim();if(nome.length<2)return;try{const {data}=await api.post('/public/table/members',{name:nome},{headers:cabMesa});setPessoas(data.members);setPessoa(String(data.members.at(-1).id));setNovaPessoa('');setErroPessoas('')}catch(e){setErroPessoas(e.message)}};
   const [tokenMesa,definirTokenMesa]=useState(()=>mesa?sessionStorage.getItem('ks_dine_in_review'):null);
   const [cotacao,setQuote]=useState(null);
   const [saved,setSaved]=useState(false);
@@ -85,7 +93,7 @@ export default function ResumoPedido() {
         definirTokenMesa(token);
       }
       if(mesa&&!pessoa){setErro('Escolha seu nome para separar este pedido na conta.');return;}
-      const dadosPedido={items: itens,expectedTotalCents:grand,...(site?contato:{}),...(mesa?{tableMemberName:pessoa}:{})};
+      const dadosPedido={items: itens,expectedTotalCents:grand,...(site?contato:{}),...(mesa?{tableMemberId:Number(pessoa)}:{})};
       if(mesa&&token)dadosPedido.dineContactToken=token;
       const {data: dados}=mesa
         ?await api.post('/public/orders',dadosPedido,{headers:{...cabecalhos,'X-Table-Session':sessaoMesa}})
@@ -156,7 +164,7 @@ export default function ResumoPedido() {
             </div>
           </article>
         ))}
-        {!!carrinho.length&&mesa&&<section className="site-details"><h2>Pedir por pessoa</h2><p>Adicione cada pessoa uma vez. O total individual considera os pedidos que ela enviar.</p><div className="member-add"><label htmlFor="nome-pessoa">Nome da pessoa</label><div><input id="nome-pessoa" value={novaPessoa} maxLength={60} onChange={e=>setNovaPessoa(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();adicionarPessoa()}}}/><button type="button" className="house-link" onClick={adicionarPessoa}>Adicionar</button></div></div>{pessoas.length>0&&<label>Quem está fazendo este pedido<select value={pessoa} onChange={e=>setPessoa(e.target.value)} required><option value="">Escolha uma pessoa</option>{pessoas.map(nome=><option key={nome} value={nome}>{nome}</option>)}</select></label>}</section>}
+        {!!carrinho.length&&mesa&&<section className="site-details"><h2>Pedir por pessoa</h2><p>Os nomes e valores são compartilhados com os celulares da mesa.</p><div className="member-add"><label htmlFor="nome-pessoa">Nome da pessoa</label><div><input id="nome-pessoa" value={novaPessoa} maxLength={60} onChange={e=>setNovaPessoa(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();adicionarPessoa()}}}/><button type="button" className="house-link" onClick={adicionarPessoa}>Adicionar</button></div></div>{erroPessoas&&<p role="alert">{erroPessoas}</p>}{pessoas.length>0&&<label>Quem está fazendo este pedido<select value={pessoa} onChange={e=>setPessoa(e.target.value)} required><option value="">Escolha uma pessoa</option>{pessoas.map(m=><option key={m.id} value={String(m.id)}>{m.name} · {formatarReais(m.totalCents)} · #{m.id}</option>)}</select></label>}</section>}
         {!!carrinho.length&&(site||dine||(mesa&&tokenMesa===''))&&<IdentificacaoPedido contato={contato} aoAlterar={dados=>{edited();setContact(dados)}} ocupado={enviando||saved}/>}
         {!!carrinho.length&&site&&<DadosDoPedidoOnline delivery={entrega} onEdit={edited} busy={enviando} quote={cotacao} setQuote={setQuote} setBlocked={setBlocked}/>}
         {!!carrinho.length&&dine&&<section className="site-details">

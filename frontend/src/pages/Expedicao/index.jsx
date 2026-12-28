@@ -31,7 +31,6 @@ function orderLabel(pedido) {
 }
 
 export default function Expedicao({ user: usuario,desk: posto,onCount,onChange: aoAlterar }) {
-  const bebidas=usarRotulosDeBebidas();
   const navegar = useNavigate();
   const [dadosPedido, setPayload] = useState({ items: [] });
   const [carregando, definirCarregamento] = useState(true);

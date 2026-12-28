@@ -20,6 +20,18 @@ function roteadorDoPainel() {
   const vendas=salesRows[0][0],anterior=previousRows[0][0];
   const [[queues]]=await conexoes.query(`SELECT SUM(status IN('WAITING','READY','IN_PROGRESS')) tasks,SUM(status='WAITING') blocked,MIN(CASE WHEN status IN('WAITING','READY','IN_PROGRESS') THEN created_at END) oldest_task FROM kds_tasks`);
   const [stationTimes]=await conexoes.query(`SELECT station,ROUND(AVG(TIMESTAMPDIFF(SECOND,COALESCE(started_at,created_at),completed_at))) avg_seconds,MAX(TIMESTAMPDIFF(SECOND,created_at,COALESCE(completed_at,NOW()))) max_seconds FROM kds_tasks WHERE created_at>=CURRENT_DATE() AND status='DONE' GROUP BY station`);
+  const [productionPeriods]=await conexoes.execute(`SELECT t.station,COUNT(*) samples,
+   ROUND(AVG(TIMESTAMPDIFF(SECOND,t.created_at,t.started_at))) wait_seconds,
+   ROUND(AVG(TIMESTAMPDIFF(SECOND,t.started_at,t.completed_at))) prep_seconds
+   FROM kds_tasks t JOIN orders o ON o.id=t.order_id
+   WHERE t.created_at>=? AND t.created_at<DATE_ADD(?,INTERVAL 1 DAY)
+   AND t.started_at IS NOT NULL AND t.completed_at IS NOT NULL AND o.status<>'CANCELLED'
+   GROUP BY t.station`,[intervalo.from,intervalo.to]);
+  const [[orderTimes]]=await conexoes.execute(`SELECT
+   COUNT(*) samples,ROUND(AVG(TIMESTAMPDIFF(SECOND,created_at,delivered_at))) total_seconds,
+   ROUND(AVG(CASE WHEN released_at IS NOT NULL THEN TIMESTAMPDIFF(SECOND,released_at,delivered_at) END)) delivery_seconds
+   FROM orders WHERE created_at>=? AND created_at<DATE_ADD(?,INTERVAL 1 DAY)
+   AND delivered_at IS NOT NULL AND status<>'CANCELLED'`,[intervalo.from,intervalo.to]);
   const [[ops]]=await conexoes.query(`SELECT SUM(status='EXPEDITION') expedition,SUM(channel IN('PICKUP','COUNTER','PHONE') AND status='RELEASED') pickups_ready FROM orders WHERE status NOT IN('FINALIZED','CANCELLED')`);
   const [[entrega]]=await conexoes.query(`SELECT SUM(status='WAITING') waiting,SUM(status='ASSIGNED') assigned,SUM(status='IN_ROUTE') in_route,SUM(status='SETTLEMENT_PENDING') settlement_pending FROM deliveries`);
   const [[fiscal]]=await conexoes.query(`SELECT SUM(status='PENDING') pending,SUM(status='REJECTED') rejected FROM fiscal_queue`);
@@ -36,6 +48,10 @@ function roteadorDoPainel() {
    dailySales:dailySales[0].map(x=>({day:x.day,orders:Number(x.orders),revenueCents:Number(x.revenue_cents)})),
    topProducts:topProducts[0].map(x=>({id:x.id,name:x.name,selections:Number(x.selections)})),
    queues:{tasks:Number(queues.tasks||0),blocked:Number(queues.blocked||0),oldestTask:queues.oldest_task},stationTimes:times,
+   production:{stations:productionPeriods.map(x=>({station:x.station,samples:Number(x.samples),
+    waitSeconds:x.wait_seconds==null?null:Number(x.wait_seconds),prepSeconds:x.prep_seconds==null?null:Number(x.prep_seconds)})),
+    orderSamples:Number(orderTimes.samples),totalSeconds:orderTimes.total_seconds==null?null:Number(orderTimes.total_seconds),
+    deliverySeconds:orderTimes.delivery_seconds==null?null:Number(orderTimes.delivery_seconds)},
    expedition:Number(ops.expedition||0),pickupsReady:Number(ops.pickups_ready||0),
    deliveries:{waiting:Number(entrega.waiting||0),assigned:Number(entrega.assigned||0),inRoute:Number(entrega.in_route||0),settlementPending:Number(entrega.settlement_pending||0)},
    fiscal:{pending:Number(fiscal.pending||0),rejected:Number(fiscal.rejected||0)},cash:{registers: caixas,open:!!cash,id:cash?.id||null,openedAt:cash?.opened_at||null},

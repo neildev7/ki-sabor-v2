@@ -142,7 +142,11 @@ function Register({desk: posto,changeDesk,user: usuario,seenQR}){
   }
   async function deliverItem(id){setDeliveryBusy(id);setErro('');try{await api.post(`/staff/pdv/delivery-item/${id}/deliver`,{});setMessage('Item confirmado como entregue à mesa.');await Promise.all([carregar(),loadDeliveries(),selecionada?readTable(selecionada,true):Promise.resolve()])}catch(e){setErro(e.message||'Não foi possível confirmar a entrega do item.')}finally{setDeliveryBusy(null)}}
   async function verHistorico(){try{const {data: dados}=await api.get('/staff/pdv/cash/history',{headers: cabecalhos});setHistory(dados.shifts);setLegacy(dados.legacy||[]);setErro('')}catch(e){setErro(e.message)}}
-  async function receberBalcao(pedido){if(!caixa.open)return setErro('Abra o caixa para receber.');if(!window.confirm(`Receber ${formatarReais(pedido.total_cents)} do pedido #${pedido.id} via ${metodo}?`))return;definirOcupado(true);setErro('');try{const {data: dados}=await api.post('/staff/pdv/pay',{orderIds:[pedido.id],parts:[{method:metodo,amountCents:Number(pedido.total_cents)}]},cashHeaders());setLastReceipt(dados.receiptId);await carregar();setMessage(`Pagamento do pedido #${pedido.id} registrado.`)}catch(e){setErro(e.message)}finally{definirOcupado(false)}}
+  async function imprimirConferencia(id){
+    try{const {data}=await api.post(`/staff/pdv/receipts/${id}/print-conference`,{},{headers:cabecalhos});return data.printed?' Conferência enviada à impressora.':' '+data.message;}
+    catch{return ' Não foi possível confirmar a impressão. Confira a fila antes de reimprimir.';}
+  }
+  async function receberBalcao(pedido){if(!caixa.open)return setErro('Abra o caixa para receber.');if(!window.confirm(`Receber ${formatarReais(pedido.total_cents)} do pedido #${pedido.id} via ${metodo}?`))return;definirOcupado(true);setErro('');try{const {data: dados}=await api.post('/staff/pdv/pay',{orderIds:[pedido.id],parts:[{method:metodo,amountCents:Number(pedido.total_cents)}]},cashHeaders());setLastReceipt(dados.receiptId);setMessage(`Pagamento do pedido #${pedido.id} registrado.`+await imprimirConferencia(dados.receiptId));await carregar()}catch(e){setErro(e.message)}finally{definirOcupado(false)}}
   async function pagar(){
     if(ocupado||!revisao||!caixa.open||!payable.length||syncError)return;
     if(revisao.snapshot!==snapshot){setReview(null);setErro('A comanda mudou. Confira os valores novamente.');return}
@@ -150,7 +154,7 @@ function Register({desk: posto,changeDesk,user: usuario,seenQR}){
     try{
       const {data: dados}=await api.post('/staff/pdv/pay',{includeService: incluirServico,orderIds:payable.map(o=>o.id),parts:[{method:metodo,amountCents:payableTotal}]},cashHeaders(revisao.key));
       setLastReceipt(dados.receiptId);
-      setMessage('Mesa '+selecionada+' · Recebimento de '+formatarReais(payableTotal)+' registrado em '+methodLabel+'.');
+      setMessage('Mesa '+selecionada+' · Recebimento de '+formatarReais(payableTotal)+' registrado em '+methodLabel+'.'+await imprimirConferencia(dados.receiptId));
       closeDrawer();
       await Promise.all([carregar(),loadDeliveries()]);
     }catch(e){await refreshDetail();setErro(e.message)}

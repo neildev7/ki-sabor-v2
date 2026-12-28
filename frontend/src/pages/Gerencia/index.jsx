@@ -1,6 +1,8 @@
 import {terms as termos,productMatch as produtoCorresponde} from '../../lib/menuSearch';
 import {OvenLoading as CarregamentoForno} from '../../components/House';
 import PlacasDeMesa from './TablePrint';
+import IngredientStock from './IngredientStock';
+import Loyalty from './Loyalty';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import SimulacaoEntregas from '../SimulacaoEntregas';
@@ -14,7 +16,7 @@ const formatarReais=(c)=>(Number(c||0)/100).toLocaleString('pt-BR',{style:'curre
 const emptyProduct=()=>({name:'',category:'Pizzas',description:'',price:'',kind:'SAVORY',station:'PIZZAIOLO',ingredients:'',allergens:'',halfHalfEnabled:false,requiresPrep:false,featured:false,available:true,foodInfoReviewed:false});
 
 
-const sections=[['overview','Operação'],['motoboys','Motoboys e entregas'],['products','Cardápio'],['team','Equipe e permissões'],['tables','QR das mesas']];
+const sections=[['overview','Operação'],['motoboys','Motoboys e entregas'],['products','Cardápio'],['stock','Estoque'],['loyalty','Fidelidade'],['team','Equipe e permissões'],['tables','QR das mesas']];
 const roleLabels={WAITER:'Garçom',CASHIER:'Caixa e bebidas',MANAGER:'Gerente',KITCHEN:'Cozinha',PIZZAIOLO:'Pizzaiolo',EXPEDITION:'Expedição',COURIER:'Entregador'};
 
 export default function Gerencia({ user: usuario }){
@@ -128,7 +130,7 @@ export default function Gerencia({ user: usuario }){
      </article>
     <article className="gerencia-card gerencia-tables" hidden={aba!=='tables'}><h3>QR das mesas</h3><PlacasDeMesa tables={mesas}/></article>
     <article className="gerencia-card gerencia-delivery" hidden={aba!=='motoboys'}><div className="gerencia-active-panel"><div><h3>Entregas em andamento</h3><p className="gerencia-muted">Dados reais do sistema. Somente pedidos atribuídos a entregadores cadastrados.</p></div><strong>{activeDeliveries.length} {activeDeliveries.length===1?'ativa':'ativas'}</strong></div>{activeDeliveries.length?<div className="gerencia-active-list">{activeDeliveries.map(d=><div className="gerencia-active-row" key={d.deliveryId}><span><strong>{d.courierName}</strong><small>Pedido #{d.orderId} · Parada {d.stopOrder||1}</small></span><b>{d.status==='IN_ROUTE'?'Em rota':'Atribuído'}</b></div>)}</div>:<div className="gerencia-empty">Sem entregas atribuídas no momento.</div>}<hr className="gerencia-section-divider"/><span className="gerencia-live-marker">DADOS DO SISTEMA</span><h3>Despacho de entregas</h3><p className="gerencia-muted">Selecione até 3 pedidos e um motoboy.</p>{pronto.length?pronto.map(d=><label className={`gerencia-delivery-row ${selecionado.includes(d.deliveryId)?'selected':''}`} key={d.deliveryId}><input type="checkbox" checked={selecionado.includes(d.deliveryId)} onChange={()=>toggleDelivery(d.deliveryId)}/><span><strong>Pedido #{d.orderId} · {d.customerName}</strong><small>{d.address?.street}, {d.address?.number} · {d.address?.neighborhood}</small></span><b>{formatarReais(d.totalCents)}</b></label>):<p className="gerencia-muted">Nenhuma entrega aguardando despacho.</p>}<div className="gerencia-dispatch-actions"><select value={motoboy} onChange={e=>setCourier(e.target.value)}><option value="">Selecione o motoboy</option>{couriers.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select><button className="gerencia-primary" disabled={!selecionado.length||!motoboy} onClick={despachar}>Atribuir rota ({selecionado.length})</button></div></article>
-   </section>{aba==='motoboys'&&<div className="gerencia-riders-area"><div className="gerencia-riders-heading"><h3>Mapa de treinamento</h3><p>Simulação visual para apresentação e testes. Não representa entregas reais. Os despachos acima continuam conectados ao banco.</p></div><SimulacaoEntregas /></div>}</main>
+   </section>{aba==='stock'&&<IngredientStock/>}{aba==='loyalty'&&<Loyalty/>}{aba==='motoboys'&&<div className="gerencia-riders-area"><div className="gerencia-riders-heading"><h3>Mapa de treinamento</h3><p>Simulação visual para apresentação e testes. Não representa entregas reais. Os despachos acima continuam conectados ao banco.</p></div><SimulacaoEntregas /></div>}</main>
   </div>
  );
 }

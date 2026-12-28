@@ -32,7 +32,7 @@ if(ambiente.publicDemo)app.use((requisicao,resposta,proximo)=>{
 app.use(contextoDaRequisicao,limiteGlobalDeRequisicoes);
 app.use(regrasDaRequisicao);
 if(ambiente.whatsapp.enabled)app.use('/api/webhooks/whatsapp',roteadorDoWhatsApp(ambiente));
-app.use(validarMesmaOrigem(ambiente.appOrigin));
+app.use(validarMesmaOrigem(ambiente.appOrigin,ambiente.nodeEnv!=='production'));
 app.use('/api/public',limiteDeUsoPublico);
 app.use(['/api/auth','/api/public'],express.json({limit:'64kb',inflate:false}));
 app.use(express.json({limit:'512kb'}));
