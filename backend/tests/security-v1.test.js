@@ -94,8 +94,9 @@ test('mesas unidas ficam acessíveis até o último pedido pendente ser encerrad
   query:async(sql,[ids])=>{
    assert.deepEqual(ids,[1,2]);
    if(sql.startsWith('SELECT'))return [pendente?[{id:8}]:[]];
-   if(sql.startsWith('DELETE FROM table_admissions'))return [1];
-   assert.match(sql,/^DELETE FROM table_sessions/);
+  if(sql.startsWith('UPDATE table_visits'))return [];
+  if(sql.startsWith('DELETE FROM table_admissions'))return [1];
+  assert.match(sql,/^DELETE FROM table_sessions/);
    fechado.push(...ids);
   }
  };
