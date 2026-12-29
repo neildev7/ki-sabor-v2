@@ -46,6 +46,10 @@ export default function ResumoPedido() {
   const itemCount=carrinho.reduce((contagem,item)=>contagem+Number(item.quantity),0);
   const total = useMemo(() => carrinho.reduce((soma, item) => soma + Number(item.unitEstimateCents) * Number(item.quantity), 0), [carrinho]);
 
+  // Taxa de serviço opcional de 10% sobre o consumo (cobrada apenas na quitação, no caixa).
+  // Exibida aqui para o cliente comparar antes de fechar a conta.
+  const taxaServico=Math.round(total/10);
+  const totalComTaxa=total+taxaServico+Number(cotacao?.feeCents||0);
   const grand=total+Number(cotacao?.feeCents||0);
   function edited(){
     sessionStorage.removeItem(idemKey);
@@ -179,8 +183,9 @@ export default function ResumoPedido() {
         <footer className="rodape-finalizar">
           {cotacao&&<div className="linha-total"><span>Frete</span><span>{formatarReais(cotacao.feeCents)}</span></div>}
           {erro&&<div className="house-error" role="alert">{erro}</div>}
-          <div className="linha-total"><span>{entrega&&!cotacao?'Subtotal':'Total estimado'}</span><span className="valor-total">{formatarReais(grand)}</span></div>
-          <small className="resumo-preco-info">{itemCount===1?'1 item':itemCount+' itens'} · Confira antes de enviar.</small>
+          <div className="linha-total"><span>Consumo (sem taxa de serviço)</span><span className="valor-total">{formatarReais(total)}</span></div>
+          <div className="linha-total"><span>Com taxa de serviço opcional (10%)</span><span className="valor-total">{formatarReais(totalComTaxa)}</span></div>
+          <small className="resumo-preco-info">{itemCount===1?'1 item':itemCount+' itens'} · A taxa de serviço é confirmada no caixa ao pagar a conta.</small>
           <div className="review-actions">
           <button type="button" className="house-link review-more" disabled={enviando} onClick={()=>navegar('/cardapio?modo=celular')}><Icone name="plus"/>Mais itens</button>
           <button type="submit" className="house-action resumo-confirmar" disabled={enviando||blocked||(entrega&&!cotacao)||(dine&&saved)}>

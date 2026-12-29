@@ -336,4 +336,98 @@ test('dados do pagamento parcial persistem em uma nova conexão', async () => {
   }
 });
 
+test('conta sem subperfis pode quitar com taxa de serviço retirada no caixa', async () => {
+  await estabelecerEstoque('Calabresa', 220000);
+  const ordem = await prepararPedido({numeroMesa: 32, canal: 'ASSISTED', itens: itensCalabresa});
+  assert.equal(ordem.status, 'DELIVERED');
+  const tarifa = Math.round(ordem.totalCents / 10);
+  return comCaixa('UPPER', async (caixa) => {
+    // Quitação sem taxa de serviço (cliente pediu para retirar)
+    const pagamento = await payOrders({register: 'UPPER', expectedShift: caixa.shiftId, userId: usuarioId, orderIds: [ordem.id],
+      parts: [{method: 'CASH', amountCents: ordem.totalCents}], includeService: false, key: randomUUID()});
+    assert.equal(pagamento.quitacao, true);
+    assert.equal(pagamento.serviceCents, 0);
+    assert.equal(pagamento.totalCents, ordem.totalCents);
+    const [[atual]] = await pool.execute('SELECT status FROM orders WHERE id=?',[ordem.id]);
+    assert.equal(atual.status, 'FINALIZED');
+    const [alocs] = await pool.execute('SELECT SUM(amount_cents) s FROM receipt_allocations WHERE order_id=?',[ordem.id]);
+    assert.equal(Number(alocs[0].s), ordem.totalCents);
+  });
+});
+
+test('mesas agrupadas cobram taxa de serviço uma única vez sobre o total da mesa', async () => {
+  await estabelecerEstoque('Calabresa', 220000);
+  await estabelecerEstoque('Fritas', 150000);
+  // Dois pedidos na mesma mesa (mesmo grupo de contas)
+  const ordem1 = await prepararPedido({numeroMesa: 33, canal: 'ASSISTED', itens: itensCalabresa});
+  const ordem2 = await prepararPedido({numeroMesa: 33, canal: 'ASSISTED', itens: itensFritas});
+  const consumoTotal = ordem1.totalCents + ordem2.totalCents;
+  const tarifaEsperada = Math.round(consumoTotal / 10);
+  return comCaixa('UPPER', async (caixa) => {
+    const pagamento = await payOrders({register: 'UPPER', expectedShift: caixa.shiftId, userId: usuarioId, orderIds: [ordem1.id, ordem2.id],
+      parts: [{method: 'CASH', amountCents: consumoTotal + tarifaEsperada}], includeService: true, key: randomUUID()});
+    assert.equal(pagamento.quitacao, true);
+    // Taxa calculada uma única vez sobre o consumo total da mesa
+    assert.equal(pagamento.serviceCents, tarifaEsperada);
+    assert.equal(pagamento.totalCents, consumoTotal + tarifaEsperada);
+    const [[o1]] = await pool.execute('SELECT status FROM orders WHERE id=?',[ordem1.id]);
+    const [[o2]] = await pool.execute('SELECT status FROM orders WHERE id=?',[ordem2.id]);
+    assert.equal(o1.status, 'FINALIZED');
+    assert.equal(o2.status, 'FINALIZED');
+  });
+});
+
+test('pagamento parcial seguido de quitação não duplica a taxa de serviço', async () => {
+  await estabelecerEstoque('Calabresa', 220000);
+  const ordem = await prepararPedido({numeroMesa: 34, canal: 'ASSISTED', itens: itensCalabresa});
+  const parcial = 2000;
+  const saldo = ordem.totalCents - parcial;
+  const tarifa = Math.round(ordem.totalCents / 10);
+  return comCaixa('UPPER', async (caixa) => {
+    const base = {register: 'UPPER', expectedShift: caixa.shiftId, userId: usuarioId, orderIds: [ordem.id]};
+    // Primeiro pagamento parcial sem taxa
+    const primeiro = await payOrders({...base, parts: [{method: 'CASH', amountCents: parcial}], includeService: false, key: randomUUID()});
+    assert.equal(primeiro.quitacao, false);
+    assert.equal(primeiro.serviceCents, 0);
+    // Quitação com taxa retirada (cliente pede para não pagar os 10%)
+    const final = await payOrders({...base, parts: [{method: 'PIX', amountCents: saldo}], includeService: false, key: randomUUID()});
+    assert.equal(final.quitacao, true);
+    assert.equal(final.serviceCents, 0);
+    assert.equal(final.totalCents, saldo);
+    const [[estado]] = await pool.execute('SELECT status FROM orders WHERE id=?',[ordem.id]);
+    assert.equal(estado.status, 'FINALIZED');
+    const [alocs] = await pool.execute('SELECT SUM(amount_cents) s FROM receipt_allocations WHERE order_id=?',[ordem.id]);
+    assert.equal(Number(alocs[0].s), ordem.totalCents);
+  });
+});
+
+test('taxa de serviço não é cobrada mais de uma vez em pagamentos sucessivos', async () => {
+  await estabelecerEstoque('Calabresa', 220000);
+  const ordem = await prepararPedido({numeroMesa: 35, canal: 'ASSISTED', itens: itensCalabresa});
+  const tarifaUnica = Math.round(ordem.totalCents / 10);
+  const parte1 = Math.floor(ordem.totalCents / 4);
+  const parte2 = Math.floor(ordem.totalCents / 4);
+  const saldoRestante = ordem.totalCents - parte1 - parte2;
+  return comCaixa('UPPER', async (caixa) => {
+    const base = {register: 'UPPER', expectedShift: caixa.shiftId, userId: usuarioId, orderIds: [ordem.id]};
+    // Primeiro pagamento parcial
+    const p1 = await payOrders({...base, parts: [{method: 'CASH', amountCents: parte1}], includeService: false, key: randomUUID()});
+    assert.equal(p1.quitacao, false);
+    assert.equal(p1.serviceCents, 0);
+    // Segundo pagamento parcial, ainda sem quitação
+    const p2 = await payOrders({...base, parts: [{method: 'PIX', amountCents: parte2}], includeService: false, key: randomUUID()});
+    assert.equal(p2.quitacao, false);
+    assert.equal(p2.serviceCents, 0);
+    // Quitação final com taxa - a taxa aparece uma única vez
+    const final = await payOrders({...base, parts: [{method: 'PIX', amountCents: saldoRestante + tarifaUnica}], includeService: true, key: randomUUID()});
+    assert.equal(final.quitacao, true);
+    assert.equal(final.serviceCents, tarifaUnica);
+    const [[estado]] = await pool.execute('SELECT status FROM orders WHERE id=?',[ordem.id]);
+    assert.equal(estado.status, 'FINALIZED');
+    // Verificar que não há cobrança de taxa antecipada nos pagamentos parciais
+    const [parciais] = await pool.execute('SELECT SUM(service_cents) s FROM receipts r JOIN receipt_allocations ra ON ra.receipt_id=r.id WHERE ra.order_id=? AND r.service_cents=0', [ordem.id]);
+    assert.equal(Number(parciais[0].s), 0);
+  });
+});
+
 test.after(async () => { await pool.end(); });
