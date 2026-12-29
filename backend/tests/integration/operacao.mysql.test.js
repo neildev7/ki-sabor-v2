@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
+import {configureSyntheticStock} from './stock-fixture.js';
 
 // Run explicitly against a freshly prepared, isolated test database.
 if(process.env.DB_HOST!=='127.0.0.1'||!/^ki_sabor_test_[a-z0-9_]+$/.test(process.env.DB_NAME||'')){
@@ -11,6 +12,7 @@ const {membersAtAnchor,visitAnchor,mergeTableVisits,splitTableVisit}=await impor
 const {createAssistedOrder,completeTask,releaseExpedition,confirmTableDelivery}=await import('../../src/services/orders.js');
 const {openShift,payOrders,closeShift}=await import('../../src/services/finance.js');
 const {availableCredits,redeemReward,recordOrderEarning,assignEarning}=await import('../../src/services/loyalty.js');
+await configureSyntheticStock(pool);
 
 test('catálogo encaminha pré-preparo, porções, combos e bebidas às estações previstas',async()=>{
  const names=['Costela','Escondidinho de Costela','Carne Seca','Escondidinho de Carne Seca','Escarola','Bacalhau','Atum','Ki-Sabor','Flately','Berinjela','Pizza de Batata Frita'];

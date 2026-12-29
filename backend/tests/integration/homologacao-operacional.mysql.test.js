@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { configureSyntheticStock } from './stock-fixture.js';
 
 // Este teste cria pedidos e movimentos. Execute somente no banco descartável.
 if (process.env.DB_HOST !== '127.0.0.1' || !/^ki_sabor_test_[a-z0-9_]+$/.test(process.env.DB_NAME || '')) {
@@ -11,6 +12,7 @@ const { createAssistedOrder, completeTask, releaseExpedition, confirmTableDelive
   await import('../../src/services/orders.js');
 const { openShift, payOrders } = await import('../../src/services/finance.js');
 const dataKey = process.env.DATA_ENCRYPTION_KEY;
+await configureSyntheticStock(pool);
 
 async function product(name) {
   const [[row]] = await pool.execute('SELECT id FROM products WHERE name=?', [name]);
@@ -73,22 +75,34 @@ test('envios simultâneos à mesma mesa mantêm pedidos independentes', async ()
   assert.ok(rows.every(r => Number(r.total_cents) > 0));
 });
 
-test('pagamento incompleto é recusado e repetição não duplica a venda', async () => {
+test('pagamento parcial abaixo do devido é aceito e repetição não duplica a venda', async () => {
   const id = await product('Calabresa');
   const created = await order([{ flavorIds: [id], sizeCode: 'G', quantity: 1 }], 33);
   await deliver(created.orderId);
+  const [[abertos]] = await pool.query('SELECT COUNT(*) n FROM cash_shifts WHERE status=?', ['OPEN']);
+  assert.equal(Number(abertos.n), 0, 'suíte deve iniciar sem turno aberto');
   const shift = await openShift({ register: 'UPPER', userId: 1, openingCents: 0, key: randomUUID() });
   const base = { register: 'UPPER', expectedShift: shift.shiftId, userId: 1,
     orderIds: [created.orderId], includeService: false };
-  await assert.rejects(() => payOrders({ ...base, key: randomUUID(),
-    parts: [{ method: 'CASH', amountCents: created.totalCents - 1 }] }), code('INVALID_INPUT'));
-  const [[before]] = await pool.execute('SELECT status FROM orders WHERE id=?', [created.orderId]);
-  assert.equal(before.status, 'DELIVERED');
-  const request = { ...base, key: randomUUID(), parts: [{ method: 'CASH', amountCents: created.totalCents }] };
-  const [first, retry] = await Promise.all([payOrders(request), payOrders(request)]);
-  assert.equal(first.receiptId, retry.receiptId);
+  // Pagamento parcial abaixo do valor devido é aceito: o pedido fica DELIVERED, sem tarifa e sem baixar estoque.
+  const parcial = await payOrders({ ...base, key: randomUUID(),
+    parts: [{ method: 'CASH', amountCents: created.totalCents - 1 }] });
+  assert.equal(parcial.quitacao, false);
+  assert.equal(parcial.totalCents, created.totalCents - 1);
+  const [[antes]] = await pool.execute('SELECT status FROM orders WHERE id=?', [created.orderId]);
+  assert.equal(antes.status, 'DELIVERED');
+  const [[saldoAlocado]] = await pool.execute('SELECT COALESCE(SUM(amount_cents),0) s FROM receipt_allocations WHERE order_id=?', [created.orderId]);
+  assert.equal(Number(saldoAlocado.s), created.totalCents - 1);
+  // Quitação do restante com a mesma chave: idempotente, não duplica a venda nem o recebimento.
+  const request = { ...base, key: randomUUID(), parts: [{ method: 'CASH', amountCents: 1 }] };
+  const primeira = await payOrders(request);
+  const repeticao = await payOrders(request);
+  assert.equal(primeira.receiptId, repeticao.receiptId);
+  assert.equal(primeira.quitacao, true);
+  const [[depois]] = await pool.execute('SELECT status FROM orders WHERE id=?', [created.orderId]);
+  assert.equal(depois.status, 'FINALIZED');
   const [[alloc]] = await pool.execute('SELECT COUNT(*) n,SUM(amount_cents) total FROM receipt_allocations WHERE order_id=?', [created.orderId]);
-  assert.equal(Number(alloc.n), 1);
+  assert.equal(Number(alloc.n), 2);
   assert.equal(Number(alloc.total), created.totalCents);
   await assert.rejects(() => payOrders({ ...request, key: randomUUID() }), code('ORDER_NOT_PAYABLE'));
 });
@@ -112,4 +126,9 @@ test('dois recebimentos concorrentes da mesma venda geram uma única alocação'
   assert.equal(Number(allocation.total), created.totalCents);
 });
 
-test.after(async () => { await pool.end(); });
+test.after(async () => {
+  // Tear-down hermético: fecha qualquer turno UPPER deixado aberto, de modo que a
+  // próxima execução da suíte sobre o mesmo banco comece sem turno aberto.
+  try{await pool.execute(`UPDATE cash_shifts SET status='CLOSED',closed_at=NOW() WHERE status='OPEN' AND register_code='UPPER'`);}catch{}
+  await pool.end();
+});

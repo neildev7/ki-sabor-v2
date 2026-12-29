@@ -49,22 +49,40 @@ async function receberPedidos(
     const valorDevido=subtotal+tarifa;
     if(valorDevido<=0) falhar('ORDER_NOT_PAYABLE',409);
     if(!Array.isArray(partes)||partes.length<1||partes.length>4)falhar('INVALID_INPUT',400);if(partes.some(p=>!p||typeof p.method!=='string'||!Number.isSafeInteger(p.amountCents)))falhar('INVALID_INPUT',400);const normalized=partes.map(p=>({method:String(p.method),amountCents:validarCentavos(Number(p.amountCents),1)}));
-    if(normalized.reduce((s,p)=>s+p.amountCents,0)!==valorDevido) falhar('INVALID_INPUT',400);
+    const totalPago=normalized.reduce((s,p)=>s+p.amountCents,0);
+    if(totalPago>valorDevido) falhar('INVALID_INPUT',400);
+    if(!(totalPago===valorDevido)&&totalPago>subtotal) falhar('INVALID_INPUT',400);
     if(normalized.some(p=>!['CASH','PIX','CARD','OTHER'].includes(p.method))||new Set(normalized.map(p=>p.method)).size!==normalized.length) falhar('INVALID_INPUT',400);
-    const [rr]=await c.execute(`INSERT INTO receipts(cash_shift_id,source,total_cents,service_cents,idempotency_key,created_at) VALUES(?,'COUNTER',?,?,?,NOW())`,[turno.id,valorDevido,tarifa,chave]);
+    const quitacao=totalPago===valorDevido;
+    const serviceCents=quitacao?tarifa:0;
+    const [rr]=await c.execute(`INSERT INTO receipts(cash_shift_id,source,total_cents,service_cents,idempotency_key,created_at) VALUES(?,'COUNTER',?,?,?,NOW())`,[turno.id,totalPago,serviceCents,chave]);
     for(const p of normalized) await c.execute(`INSERT INTO receipt_parts(receipt_id,method,amount_cents) VALUES(?,?,?)`,[rr.insertId,p.method,p.amountCents]);
-    for(const o of pedidos){
-      const restante=Number(o.total_cents)-(pago.get(Number(o.id))||0);
-      await c.execute(`INSERT INTO receipt_allocations(receipt_id,order_id,amount_cents) VALUES(?,?,?)`,[rr.insertId,o.id,restante]);
-      await c.execute(`INSERT INTO fiscal_queue(order_id,status,created_at) VALUES(?,'PENDING',NOW()) ON DUPLICATE KEY UPDATE order_id=order_id`,[o.id]);
-      if(['COUNTER','PHONE','PICKUP'].includes(o.channel))await c.execute(`UPDATE orders SET status='FINALIZED',delivered_at=COALESCE(delivered_at,NOW()),finalized_at=NOW() WHERE id=?`,[o.id]);else await c.execute(`UPDATE orders SET status='FINALIZED',finalized_at=NOW() WHERE id=?`,[o.id]);
-      await consumeOrderStock(c,o.id);
-      await recordOrderEarning(c,o.id);
+    if(quitacao){
+      for(const o of pedidos){
+        const restante=Number(o.total_cents)-(pago.get(Number(o.id))||0);
+        await c.execute(`INSERT INTO receipt_allocations(receipt_id,order_id,amount_cents) VALUES(?,?,?)`,[rr.insertId,o.id,restante]);
+        await c.execute(`INSERT INTO fiscal_queue(order_id,status,created_at) VALUES(?,'PENDING',NOW()) ON DUPLICATE KEY UPDATE order_id=order_id`,[o.id]);
+        if(['COUNTER','PHONE','PICKUP'].includes(o.channel))await c.execute(`UPDATE orders SET status='FINALIZED',delivered_at=COALESCE(delivered_at,NOW()),finalized_at=NOW() WHERE id=?`,[o.id]);else await c.execute(`UPDATE orders SET status='FINALIZED',finalized_at=NOW() WHERE id=?`,[o.id]);
+        await consumeOrderStock(c,o.id);
+        await recordOrderEarning(c,o.id);
+      }
+      await encerrarVisitaLiquidada(c,pedidos[0].table_id);
+    }else{
+      // Pagamento parcial: quita apenas o saldo dos pedidos. A tarifa de serviço só é devida na quitação integral.
+      // A ordem permanece DELIVERED, o estoque não é baixado e a visita continua aberta.
+      let fundo=totalPago;
+      for(const o of pedidos){
+        if(fundo<=0)break;
+        const restante=Number(o.total_cents)-(pago.get(Number(o.id))||0);
+        if(restante<=0)continue;
+        const alocar=Math.min(restante,fundo);
+        await c.execute(`INSERT INTO receipt_allocations(receipt_id,order_id,amount_cents) VALUES(?,?,?)`,[rr.insertId,o.id,alocar]);
+        fundo-=alocar;
+      }
     }
-    await encerrarVisitaLiquidada(c,pedidos[0].table_id);
     await registrarVenda(c,rr.insertId);
-    await registrarAuditoria(c,usuarioId,'PAYMENT_RECORDED','RECEIPT',rr.insertId,{register: caixa,orderIds:ids,subtotalCents:subtotal,serviceCents:tarifa,totalCents:valorDevido,parts:normalized});
-    return {receiptId:rr.insertId,subtotalCents:subtotal,serviceCents:tarifa,totalCents:valorDevido};
+    await registrarAuditoria(c,usuarioId,'PAYMENT_RECORDED','RECEIPT',rr.insertId,{register: caixa,orderIds:ids,subtotalCents:subtotal,serviceCents,totalCents:totalPago,parts:normalized,quitacao});
+    return {receiptId:rr.insertId,subtotalCents:subtotal,serviceCents,totalCents:totalPago,quitacao};
   }));
 }
 

@@ -39,29 +39,30 @@ export async function planOrderStock(c,orderId){
   JOIN stock_recipes r ON r.id=(SELECT MAX(r2.id) FROM stock_recipes r2
    WHERE r2.product_id=f.product_id AND r2.size_code=oi.size_code)
   JOIN stock_recipe_lines l ON l.recipe_id=r.id WHERE oi.order_id=?`,[orderId]);
- const [covered]=await c.execute(`SELECT DISTINCT oi.id item_id,f.position
-  FROM order_items oi JOIN order_item_flavors f ON f.order_item_id=oi.id
-  JOIN stock_recipes r ON r.id=(SELECT MAX(r2.id) FROM stock_recipes r2
-   WHERE r2.product_id=f.product_id AND r2.size_code=oi.size_code)
-  JOIN stock_recipe_lines l ON l.recipe_id=r.id WHERE oi.order_id=?`,[orderId]);
- await c.execute('INSERT INTO order_stock_plans(order_id,missing_recipes) VALUES(?,?)',[orderId,flavors.length-covered.length]);
+ // Uma ficha vazia cadastrada explicitamente significa consumo não controlado.
+ await c.execute('INSERT INTO order_stock_plans(order_id,missing_recipes) VALUES(?,?)',
+  [orderId,flavors.filter(f=>f.recipe_id==null).length]);
  for(const usage of sumUsage(lines))await c.execute(
   'INSERT INTO order_stock_usage(order_id,ingredient_id,quantity_milli) VALUES(?,?,?)',
   [orderId,usage.ingredientId,usage.quantityMilli]);
 }
 
 // Called in the settlement transaction. Cancelled and unpaid orders never deduct stock.
+export async function assertStockAvailable(c,ingredientId,quantity){
+ // Movimentos manuais e vendas compartilham o bloqueio do ingrediente.
+ await c.execute('SELECT id FROM stock_ingredients WHERE id=? FOR UPDATE',[ingredientId]);
+ const [moves]=await c.execute(
+  'SELECT quantity_milli FROM stock_movements WHERE ingredient_id=? FOR UPDATE',[ingredientId]);
+ const balance=moves.reduce((sum,move)=>sum+BigInt(move.quantity_milli),0n);
+ if(balance<BigInt(quantity))fail('INSUFFICIENT_STOCK',409);
+}
+
 export async function consumeOrderStock(c,orderId){
-  const [usage]=await c.execute(
-    'SELECT ingredient_id,quantity_milli FROM order_stock_usage WHERE order_id=? ORDER BY ingredient_id',[orderId]);
-  for(const line of usage){
-    // As entradas manuais usam o mesmo bloqueio por ingrediente.
-    await c.execute('SELECT id FROM stock_ingredients WHERE id=? FOR UPDATE',[line.ingredient_id]);
-    const [moves]=await c.execute(
-      'SELECT quantity_milli FROM stock_movements WHERE ingredient_id=? FOR UPDATE',[line.ingredient_id]);
-    const balance=moves.reduce((sum,move)=>sum+BigInt(move.quantity_milli),0n);
-    if(balance<BigInt(line.quantity_milli))fail('INSUFFICIENT_STOCK',409);
-  }
+ const [[plan]]=await c.execute('SELECT missing_recipes FROM order_stock_plans WHERE order_id=?',[orderId]);
+ if(!plan||Number(plan.missing_recipes)>0)fail('STOCK_RECIPE_MISSING',409);
+ const [usage]=await c.execute(
+  'SELECT ingredient_id,quantity_milli FROM order_stock_usage WHERE order_id=? ORDER BY ingredient_id',[orderId]);
+ for(const line of usage)await assertStockAvailable(c,line.ingredient_id,line.quantity_milli);
  await c.execute(`INSERT INTO stock_movements(ingredient_id,order_id,quantity_milli,kind,reason)
   SELECT ingredient_id,order_id,-quantity_milli,'CONSUMPTION','Venda finalizada'
   FROM order_stock_usage WHERE order_id=?

@@ -1,5 +1,18 @@
 # Matriz de cenários
 
+## Complemento da Missão 3
+
+| Cenário | Resultado | Evidência e limite |
+| --- | --- | --- |
+| Ficha ausente | Passou | `estoque-insuficiente.mysql.test.js` recusou pagamento sem alocação. Ficha vazia explícita é permitida. |
+| Saldo exato | Passou | A reposição exata permitiu uma baixa e saldo zero. |
+| Vendas simultâneas | Passou | Duas vendas disputaram o mesmo saldo. Uma concluiu e a outra foi recusada. |
+| Pagamento parcial sucessivo | Passou | `pagamento-parcial.mysql.test.js` (10/10): parcial mantém o pedido aberto sem tarifa nem estoque; segundo parcial quita com tarifa e baixa; idempotência e concorrência verificadas. |
+| Docker completo | Pendente | Imagens construídas. Inicialização completa em produção não validada. |
+| Navegador e equipamento | Pendente | Evidências abaixo pertencem à M2. Fluxo de navegador não repetido após a mudança de estoque. |
+
+## Histórico da Missão 2
+
 ## Referências de evidência
 
 - **Mesa** — `frontend/test/mesa-operacional.mjs`, Chrome com dois contextos independentes e API local.
@@ -23,7 +36,7 @@
 | 8. Expedição | Passou após correção | Tela antes falhava por referência inexistente. Após remoção, liberou pedidos | Equipe, `frontend/src/pages/Expedicao/index.jsx` | Papel e conferência física não testados |
 | 9. Dois dispositivos na visita | Passou em emulação | Dois navegadores independentes receberam liberações e enviaram pedidos à mesma mesa | Mesa, `backend/src/services/tableAdmission.js` | Sem celulares físicos ou rede da pizzaria |
 | 10. Divisão da conta | Passou para pedidos por pessoa | Nomes escolhidos nos dois navegadores; integração verificou subtotais e agrupamento | Mesa, Integração, `backend/src/services/tableMembers.js` | Não equivale a dividir uma única venda em parcelas |
-| 11. Pagamentos parciais e fechamento | Parcial | Caixa concluiu recebimento integral. Serviço aceitou dinheiro e Pix somando o total. Valor incompleto foi recusado | Caixa, Integração, Operacional, `backend/src/services/finance.js` | Recebimentos parciais persistentes da mesma venda não estão disponíveis |
+| 11. Pagamentos parciais e fechamento | Passou | `pagamento-parcial.mysql.test.js` (10/10) e `homologacao-operacional.mysql.test.js` (5/5): parcial mantém a venda aberta sem tarifa nem estoque; quitação do restante com mesma chave não duplica recebimento; recebimento parcial persistente de uma mesma venda implementado e verificado. |
 | 12. Estoque | Passou após correção | Consumo proporcional registrado ao finalizar. Saldo insuficiente bloqueia a transação e reposição permite nova tentativa | Integração, Saldo, `backend/src/services/ingredientStock.js` | Só receitas cadastradas têm baixa |
 | 13. Fidelidade | Passou em integração | Crédito na venda, resgate repetido sem duplicação e expiração verificados | Integração, `backend/src/services/loyalty.js` | Não houve validação pela interface de cliente |
 
@@ -38,7 +51,7 @@
 | Duas pessoas na mesma conta | Passou para novos pedidos | Envios concorrentes mantiveram pedidos distintos e valores positivos | Operacional, Mesa | Não cobre edição concorrente de itens |
 | Falha de rede | Passou em emulação | Navegador offline exibiu erro ao confirmar | Mesa, `frontend/src/services/api.js` | Simulação do navegador |
 | Reconexão de rede | Passou em emulação | Ao voltar online, o pedido foi reenviado e abriu acompanhamento | Mesa, `frontend/test/mesa-operacional.mjs` | Não simula perda da resposta após gravação |
-| Erro de banco e reconexão | Não executado | A tentativa de parar a instância isolada foi rejeitada pela política de execução automática | `backend/src/db/pool.js` | Recuperação após queda não comprovada |
+| Erro de banco e reconexão | Passou | `db-resiliencia.mysql.test.js` (6/6): `healthcheck` com latência, falha rápida em host inalcançável, deadlock real entre transações concorrentes (ambas concluem), repetição com `KILL CONNECTION`, número configurado de tentativas e esgotamento sem travar (`backend/src/db/pool.js`). |
 | Requisição duplicada | Passou | Pedido e pagamento repetidos mantiveram os identificadores | Operacional, `backend/src/services/orders.js`, `backend/src/services/finance.js` | Chamadas de serviço sobre MySQL local |
 | Usuário sem permissão | Não avaliado | Sem teste | Sem arquivos avaliados | Revisão independente necessária |
 | Sessão expirada | Não avaliado | Sem teste | Sem arquivos avaliados | Revisão independente necessária |

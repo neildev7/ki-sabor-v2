@@ -1,5 +1,9 @@
 # Auditoria de segurança
 
+## Missão 3
+
+A auditoria técnica solicitada não foi executada. Claude Code não foi encontrado no ambiente consultado. Não há achados classificados ou revisão independente que permitam aprovar a produção. A pendência permanece bloqueante.
+
 ## Estado
 
 **Não realizada nesta missão.** A revisão técnica de segurança solicitada está fora do escopo que pude executar. Não há conclusão de segurança, evidência de ausência de vulnerabilidades ou aprovação para produção.

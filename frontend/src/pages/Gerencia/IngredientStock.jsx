@@ -58,7 +58,7 @@ export default function IngredientStock(){
     </div>)}
     <div className="gerencia-form-actions"><button type="button" onClick={()=>setLines(old=>[...old,{ingredientId:'',quantity:''}])}>Adicionar ingrediente</button><button className="gerencia-primary" disabled={busy||!product}>Salvar versão</button></div>
    </form>
-   <p>Uma versão sem ingredientes desativa o consumo desse produto e tamanho para novos pedidos.</p>
+   <p>Uma versão sem ingredientes registra explicitamente que este produto e tamanho não têm consumo controlado. Pedidos sem ficha não podem ser finalizados.</p>
   </section>
   <section className="gerencia-card"><h3>Últimas movimentações</h3>
    {!data.movements.length?<p>Nenhuma movimentação registrada.</p>:data.movements.map(m=><div key={m.id} className="gerencia-row"><span><strong>{m.name}</strong><small>{m.reason}{m.order_id?' · Pedido #'+m.order_id:''}</small></span><strong>{Number(m.quantity_milli)>0?'+':''}{quantity(m.quantity_milli)} {m.unit}</strong></div>)}

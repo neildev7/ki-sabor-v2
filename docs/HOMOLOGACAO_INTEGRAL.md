@@ -1,5 +1,13 @@
 # Homologação operacional da V2
 
+## Complemento da Missão 3
+
+Os builds locais de frontend e das duas imagens Docker passaram. Migração em banco MySQL isolado e sua reexecução passaram. Os testes de integração passaram com 4, 5 e 3 casos nos arquivos `operacao.mysql.test.js`, `homologacao-operacional.mysql.test.js` e `estoque-insuficiente.mysql.test.js`. Também passaram 14 testes unitários selecionados.
+
+A nova cobertura exige fichas explícitas e verifica saldo exato, ficha ausente e concorrência. Os testes usam fichas vazias sintéticas para produtos sem consumo controlado. O fluxo de navegador da M2 não foi repetido após a alteração de estoque.
+
+A inicialização completa do Compose, a recuperação após queda do banco, a revisão independente e as validações físicas seguem pendentes. A falha de migração registrada na M2 permanece aberta. Classificação atual **NÃO APROVADO PARA PRODUÇÃO**.
+
 ## Resultado
 
 **Ainda não liberada para produção.** O fluxo de salão foi exercitado em navegador e MySQL isolados. A inicialização Docker em configuração de produção parou na migração. Pagamento parcial de uma mesma venda, indisponibilidade do banco e equipamentos físicos continuam pendentes. A revisão de segurança não foi realizada, conforme registrado em [Auditoria de segurança](AUDITORIA_SEGURANCA.md).

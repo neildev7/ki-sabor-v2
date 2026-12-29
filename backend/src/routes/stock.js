@@ -1,7 +1,7 @@
 import {Router} from 'express';
 import {pool,tx} from '../db/pool.js';
 import {fail} from '../core/errors.js';
-import {quantityMilli} from '../services/ingredientStock.js';
+import {quantityMilli,assertStockAvailable} from '../services/ingredientStock.js';
 
 function id(value){
  const n=Number(value);
@@ -75,6 +75,7 @@ export function stockRouter(){
     if(Number(existing.ingredient_id)!==ingredient||Number(existing.quantity_milli)!==signed||existing.kind!==kind||existing.reason!==reason)fail('INVALID_INPUT',409);
     return existing.id;
    }
+   if(signed<0)await assertStockAvailable(c,ingredient,-signed);
    const [created]=await c.execute('INSERT INTO stock_movements(ingredient_id,quantity_milli,kind,reason,request_key) VALUES(?,?,?,?,?)',[ingredient,signed,kind,reason,key]);
    return created.insertId;
   });
