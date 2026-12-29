@@ -159,7 +159,7 @@ test('segundo pagamento parcial quita o pedido, cobra a tarifa e baixa o estoque
       parts: [{method: 'CASH', amountCents: primeiro}], includeService: false, key: randomUUID()});
   });
   const saldo = ordem.totalCents - primeiro;
-  const tarifa = Math.round(saldo / 10);
+  const tarifa = Math.round(ordem.totalCents / 10);
   return comCaixa('UPPER', async (caixa) => {
     const pagamento = await payOrders({register: 'UPPER', expectedShift: caixa.shiftId, userId: usuarioId, orderIds: [ordem.id],
       parts: [{method: 'CASH', amountCents: Math.floor((saldo + tarifa) / 2)}, {method: 'PIX', amountCents: Math.ceil((saldo + tarifa) / 2)}], includeService: true, key: randomUUID()});
@@ -172,6 +172,23 @@ test('segundo pagamento parcial quita o pedido, cobra a tarifa e baixa o estoque
     assert.equal(Number(mov.quantity_milli), -220000);
     const [alocs] = await pool.execute('SELECT SUM(amount_cents) s FROM receipt_allocations WHERE order_id=?',[ordem.id]);
     assert.equal(Number(alocs[0].s), ordem.totalCents);
+  });
+});
+
+test('saldo de serviço pode ser quitado após receber todo o consumo', async () => {
+  await estabelecerEstoque('Calabresa', 220000);
+  const ordem = await prepararPedido({numeroMesa: 31, canal: 'ASSISTED', itens: itensCalabresa});
+  return comCaixa('UPPER', async (caixa) => {
+    const base = {register: 'UPPER', expectedShift: caixa.shiftId, userId: usuarioId, orderIds: [ordem.id]};
+    const parcial = await payOrders({...base, parts: [{method: 'CASH', amountCents: ordem.totalCents}], includeService: true, key: randomUUID()});
+    assert.equal(parcial.quitacao, false);
+    assert.equal(parcial.serviceCents, 0);
+    const tarifa = Math.round(ordem.totalCents / 10);
+    const final = await payOrders({...base, parts: [{method: 'PIX', amountCents: tarifa}], includeService: true, key: randomUUID()});
+    assert.equal(final.quitacao, true);
+    assert.equal(final.serviceCents, tarifa);
+    const [[estado]] = await pool.execute('SELECT status FROM orders WHERE id=?',[ordem.id]);
+    assert.equal(estado.status, 'FINALIZED');
   });
 });
 

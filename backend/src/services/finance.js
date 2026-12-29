@@ -45,7 +45,9 @@ async function receberPedidos(
         AND o.service_declined=1 LIMIT 1 FOR UPDATE`,[pedidos[0].table_id,pedidos[0].group_id]);
       if(refused.length)falhar('ACCOUNT_CHANGED',409);
     }
-    const tarifa=incluirServico?servicoEmCentavos(subtotal):0;
+    // A tarifa incide sobre o consumo original e só é cobrada na quitação.
+    const consumoOriginal=pedidos.reduce((s,o)=>s+Number(o.total_cents),0);
+    const tarifa=incluirServico?servicoEmCentavos(consumoOriginal):0;
     const valorDevido=subtotal+tarifa;
     if(valorDevido<=0) falhar('ORDER_NOT_PAYABLE',409);
     if(!Array.isArray(partes)||partes.length<1||partes.length>4)falhar('INVALID_INPUT',400);if(partes.some(p=>!p||typeof p.method!=='string'||!Number.isSafeInteger(p.amountCents)))falhar('INVALID_INPUT',400);const normalized=partes.map(p=>({method:String(p.method),amountCents:validarCentavos(Number(p.amountCents),1)}));

@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
+import { reconcileOrderStock } from '../../src/services/stockReconciliation.js';
 import { configureSyntheticStock } from './stock-fixture.js';
 
 // Critério de aceitação. A implementação atual pode falhar neste cenário.
@@ -100,4 +101,32 @@ test('vendas simultâneas disputam o último saldo sem consumo duplicado', async
     'SELECT SUM(quantity_milli) balance FROM stock_movements WHERE ingredient_id=?', [ingredient.insertId]);
   assert.equal(Number(balance.balance), 0);
 });
+
+test('conciliação exige prévia atual e preserva pedidos pagos', async () => {
+  const [[product]] = await pool.execute("SELECT id FROM products WHERE name='Napolitana'");
+  await pool.execute(`DELETE r FROM stock_recipes r LEFT JOIN stock_recipe_lines l ON l.recipe_id=r.id
+    WHERE r.product_id=? AND r.size_code='G' AND l.recipe_id IS NULL`, [product.id]);
+  const order = await delivered(product.id, 42);
+  const missing = await reconcileOrderStock({orderId: order.orderId});
+  assert.equal(missing.missing, 1);
+  const [ingredient] = await pool.execute(
+    "INSERT INTO stock_ingredients(name,unit,minimum_milli) VALUES(?,'G',0)", ['Conciliação ' + randomUUID()]);
+  const [recipe] = await pool.execute("INSERT INTO stock_recipes(product_id,size_code) VALUES(?,'G')", [product.id]);
+  await pool.execute('INSERT INTO stock_recipe_lines(recipe_id,ingredient_id,quantity_milli) VALUES(?,?,100000)',
+    [recipe.insertId, ingredient.insertId]);
+  await pool.execute("INSERT INTO stock_movements(ingredient_id,quantity_milli,kind,reason) VALUES(?,100000,'ENTRY','Entrada de teste')",
+    [ingredient.insertId]);
+  await assert.rejects(() => reconcileOrderStock({orderId:order.orderId,apply:true,
+    expectedDigest:missing.digest,operatorId:1,reason:'Conferência de teste'}), e=>e.code==='INVALID_INPUT');
+  const preview = await reconcileOrderStock({orderId:order.orderId});
+  assert.equal(preview.missing, 0);
+  const applied = await reconcileOrderStock({orderId:order.orderId,apply:true,
+    expectedDigest:preview.digest,operatorId:1,reason:'Conferência de teste'});
+  assert.equal(applied.applied, true);
+  await payOrders(await paymentFor(order));
+  await assert.rejects(() => reconcileOrderStock({orderId:order.orderId}), e=>e.code==='ORDER_NOT_PAYABLE');
+  const [[balance]] = await pool.execute('SELECT SUM(quantity_milli) balance FROM stock_movements WHERE ingredient_id=?', [ingredient.insertId]);
+  assert.equal(Number(balance.balance), 0);
+});
+
 test.after(async () => { await pool.end(); });

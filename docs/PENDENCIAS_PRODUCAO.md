@@ -1,5 +1,21 @@
 # Pendências para produção
 
+## Continuação do Codex — critérios de liberação
+
+**NÃO APROVADO PARA PRODUÇÃO.** Evidências e limitações em [Continuação operacional](CONTINUACAO_OPERACIONAL_CODEX.md).
+
+| Item | Condição para concluir |
+| --- | --- |
+| P1 Inicialização | Repetir a inicialização completa do Compose em ambiente isolado. Builds backend e Caddy passaram. A tentativa adicional com MySQL 8.4 não conectou no prazo. A evidência anterior de Claude permanece registrada abaixo. |
+| P2 Revisão independente | Obter revisão independente documentada antes da liberação. |
+| P3 Pagamentos | Confirmar a regra comercial dos 10% e validar o fluxo parcial no navegador do balcão. Mesas e integração foram testadas localmente. |
+| P4 Recuperação | Revalidar a recuperação com a implantação completa isolada. Os testes anteriores de Claude constam abaixo. |
+| P5 Estoque | Conferir receitas, unidades e saldos reais. A ferramenta de conciliação foi testada em banco isolado. Revisar a prévia antes de aplicar a pedidos antigos. |
+| P6 Rede | Testar QR impresso e celulares físicos na rede da pizzaria. |
+| P7 Impressão e fiscal | Validar PrintID e fluxo fiscal com responsáveis e equipamentos autorizados. Nenhuma emissão fiscal real foi feita. |
+| P8 Pedidos enviados | Definir com a produção o procedimento de alteração e validar o histórico. Alteração silenciosa permanece desabilitada. |
+
+
 ## Missão 3 — situação atual
 
 **NÃO APROVADO PARA PRODUÇÃO.** Os oito itens abaixo mantêm a referência oficial da Missão 2.

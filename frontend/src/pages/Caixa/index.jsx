@@ -1,5 +1,6 @@
 import AcessoAMesa from '../../components/TableAccess.jsx';
 import PostoDeComprovantes from './ReceiptDesk';
+import {parseMoneyToCents} from '../../lib/money';
 import ServiceLine,{feeFor} from '../../components/ServiceLine';
 import {belongs as pertenceAoPosto,currentDesk as postoAtual,desks as postos} from '../../lib/desk';
 import Cozinha from '../Cozinha';
@@ -44,6 +45,8 @@ function Register({desk: posto,changeDesk,user: usuario,seenQR}){
   const bebidas=usarRotulosDeBebidas();
   const [lastReceipt,setLastReceipt]=useState(null);
   const [revisao,setReview]=useState(null);
+  const [valorRecebimento,setValorRecebimento]=useState('');
+  const counterPaymentKey=useRef(null);
   const [serviceError,setServiceError]=useState('');
   const [syncing,setSyncing]=useState(false);
   const deliveryId=useRef(0);
@@ -120,7 +123,7 @@ function Register({desk: posto,changeDesk,user: usuario,seenQR}){
   }
   function closeDrawer(){
     detailRequest.current++;
-    setDetalhe(null);setReview(null);
+    setDetalhe(null);setReview(null);setValorRecebimento('');
     setSelecionada(null);
   }
   useEffect(()=>{
@@ -146,15 +149,32 @@ function Register({desk: posto,changeDesk,user: usuario,seenQR}){
     try{const {data}=await api.post(`/staff/pdv/receipts/${id}/print-conference`,{},{headers:cabecalhos});return data.printed?' Conferência enviada à impressora.':' '+data.message;}
     catch{return ' Não foi possível confirmar a impressão. Confira a fila antes de reimprimir.';}
   }
-  async function receberBalcao(pedido){if(!caixa.open)return setErro('Abra o caixa para receber.');if(!window.confirm(`Receber ${formatarReais(pedido.total_cents)} do pedido #${pedido.id} via ${metodo}?`))return;definirOcupado(true);setErro('');try{const {data: dados}=await api.post('/staff/pdv/pay',{orderIds:[pedido.id],parts:[{method:metodo,amountCents:Number(pedido.total_cents)}]},cashHeaders());setLastReceipt(dados.receiptId);setMessage(`Pagamento do pedido #${pedido.id} registrado.`+await imprimirConferencia(dados.receiptId));await carregar()}catch(e){setErro(e.message)}finally{definirOcupado(false)}}
+  async function receberBalcao(pedido){
+    if(!caixa.open)return setErro('Abra o caixa para receber.');
+    const saldo=Number(pedido.total_cents)-Number(pedido.paid_cents||0);
+    const entrada=window.prompt('Saldo '+formatarReais(saldo)+'. Informe o valor a receber (R$).',(saldo/100).toFixed(2).replace('.',','));
+    if(entrada===null)return;
+    const valor=parseMoneyToCents(entrada);
+    if(!Number.isSafeInteger(valor)||valor<=0||valor>saldo)return setErro('Informe um valor positivo até o saldo.');
+    if(!window.confirm('Receber '+formatarReais(valor)+' do pedido #'+pedido.id+' via '+metodo+'?'))return;
+    const payload=JSON.stringify([pedido.id,valor,metodo]);
+    if(counterPaymentKey.current?.payload!==payload)counterPaymentKey.current={payload,key:crypto.randomUUID()};
+    definirOcupado(true);setErro('');
+    try{
+      const {data:dados}=await api.post('/staff/pdv/pay',{orderIds:[pedido.id],parts:[{method:metodo,amountCents:valor}]},cashHeaders(counterPaymentKey.current.key));
+      counterPaymentKey.current=null;setLastReceipt(dados.receiptId);
+      setMessage((dados.quitacao?'Quitação':'Recebimento parcial')+' do pedido #'+pedido.id+' registrado.'+await imprimirConferencia(dados.receiptId));
+      await carregar();
+    }catch(e){setErro(e.message)}finally{definirOcupado(false)}
+  }
   async function pagar(){
-    if(ocupado||!revisao||!caixa.open||!payable.length||syncError)return;
+    if(ocupado||!revisao||!caixa.open||!payable.length||syncError||!valorValido)return;
     if(revisao.snapshot!==snapshot){setReview(null);setErro('A comanda mudou. Confira os valores novamente.');return}
     definirOcupado(true);setErro('');
     try{
-      const {data: dados}=await api.post('/staff/pdv/pay',{includeService: incluirServico,orderIds:payable.map(o=>o.id),parts:[{method:metodo,amountCents:payableTotal}]},cashHeaders(revisao.key));
+      const {data: dados}=await api.post('/staff/pdv/pay',{includeService: incluirServico,orderIds:payable.map(o=>o.id),parts:[{method:metodo,amountCents:valorAtual}]},cashHeaders(revisao.key));
       setLastReceipt(dados.receiptId);
-      setMessage('Mesa '+selecionada+' · Recebimento de '+formatarReais(payableTotal)+' registrado em '+methodLabel+'.'+await imprimirConferencia(dados.receiptId));
+      setMessage('Mesa '+selecionada+' · '+(dados.quitacao?'Quitação':'Recebimento parcial')+' de '+formatarReais(valorAtual)+' registrado em '+methodLabel+'.'+await imprimirConferencia(dados.receiptId));
       closeDrawer();
       await Promise.all([carregar(),loadDeliveries()]);
     }catch(e){await refreshDetail();setErro(e.message)}
@@ -168,13 +188,17 @@ function Register({desk: posto,changeDesk,user: usuario,seenQR}){
     ...(front?[['riders','Motoboys',routeCount]]:[]),['receipts','Documentos'],['shift','Turno']];
   const payable=detalhe?.orders?.filter(o=>o.status==='DELIVERED')||[];
   const incluirServico=detalhe?.includeService===true;
-  const subtotal=payable.reduce((s,o)=>s+Number(o.total_cents),0);
+  const consumoOriginal=payable.reduce((s,o)=>s+Number(o.total_cents),0);
+  const recebido=payable.reduce((s,o)=>s+Number(o.paid_cents||0),0);
+  const subtotal=consumoOriginal-recebido;
 
-  const payableTotal=subtotal+feeFor(subtotal,incluirServico);
+  const payableTotal=subtotal+feeFor(consumoOriginal,incluirServico);
+  const valorAtual=valorRecebimento.trim()?parseMoneyToCents(valorRecebimento):payableTotal;
+  const valorValido=Number.isSafeInteger(valorAtual)&&valorAtual>0&&(valorAtual<=subtotal||valorAtual===payableTotal);
   function changeService(habilitado){
     return mutar('/staff/pdv/table/'+selecionada+'/service',{includeService:habilitado,orderIds:detalhe.orders.map(o=>o.id)}, {headers: cabecalhos});
   }
-  const snapshot=JSON.stringify([incluirServico,posto,caixa.shift?.id,selecionada,metodo,detalhe?.orders.map(o=>[o.id,o.status,o.total_cents])]);
+  const snapshot=JSON.stringify([incluirServico,posto,caixa.shift?.id,selecionada,metodo,valorAtual,detalhe?.orders.map(o=>[o.id,o.status,o.total_cents,o.paid_cents])]);
   const reviewing=revisao?.snapshot===snapshot;
   const methodLabel={PIX:'Pix',CARD:'cartão',CASH:'dinheiro'}[metodo];
   const accountTotal=detalhe?.orders.reduce((soma,o)=>soma+Number(o.total_cents),0)||0;
@@ -230,7 +254,7 @@ function Register({desk: posto,changeDesk,user: usuario,seenQR}){
         </section>}
         <p>Pedidos liberados para pagamento.</p>
         <div className="caixa-financeiro-actions">{[['PIX','PIX'],['CASH','Dinheiro'],['CARD','Cartão']].map(([id,titulo])=><button key={id} aria-pressed={metodo===id} className={metodo===id?'caixa-payment-active':''} onClick={()=>setMetodo(id)}>{titulo}</button>)}</div>
-        {balcao.length?balcao.map(o=><div className="caixa-movement" key={o.id}><span><strong>#{o.id}</strong> · {o.entry_source==='WHATSAPP'?'WhatsApp · ':''}{o.customer_name||o.channel}{o.customer_phone&&<> · <a href={'tel:'+o.customer_phone}>{o.customer_phone}</a></>}</span><div><strong>{formatarReais(o.total_cents)}</strong> <button onClick={()=>receberBalcao(o)} disabled={!caixa.open||ocupado}>Receber</button></div></div>):<p>Não há pedidos de balcão aguardando pagamento.</p>}
+        {balcao.length?balcao.map(o=><div className="caixa-movement" key={o.id}><span><strong>#{o.id}</strong> · {o.entry_source==='WHATSAPP'?'WhatsApp · ':''}{o.customer_name||o.channel}{o.customer_phone&&<> · <a href={'tel:'+o.customer_phone}>{o.customer_phone}</a></>}</span><div><strong>Saldo {formatarReais(Number(o.total_cents)-Number(o.paid_cents||0))}</strong> <button onClick={()=>receberBalcao(o)} disabled={!caixa.open||ocupado}>Receber</button></div></div>):<p>Não há pedidos de balcão aguardando pagamento.</p>}
       </section>
       :<Salao desk={posto} tables={mesas} calls={chamadas} deliveries={entregas}
         newOrders={novosPedidos} drinks={bebidas} loadingNumber={!detalhe&&!erro?selecionada:null}
@@ -257,18 +281,25 @@ function Register({desk: posto,changeDesk,user: usuario,seenQR}){
         </footer>}
         {payable.length>0&&<footer className="drawer-footer">
           {payable.length<detalhe.orders.length&&<p>Somente os pedidos entregues entram neste pagamento.</p>}
-          <ServiceLine subtotal={subtotal} enabled={incluirServico} busy={ocupado||!!syncError} onChange={changeService}/>
-          <div className="linha-total" aria-live="polite"><span>Para receber</span><strong>{formatarReais(payableTotal)}</strong></div>
+          <ServiceLine subtotal={consumoOriginal} enabled={incluirServico} busy={ocupado||!!syncError} onChange={changeService}/>
+          <div className="linha-total"><span>Já recebido</span><strong>{formatarReais(recebido)}</strong></div>
+          <div className="linha-total" aria-live="polite"><span>Saldo para quitar</span><strong>{formatarReais(payableTotal)}</strong></div>
           {syncError?<p role="alert">Caixa sem atualização. Confira a conexão.</p>:!caixa.open?
            <button className="btn-encerrar-conta" onClick={()=>{closeDrawer();abrirCaixa()}}>Abrir caixa para receber</button>
           :reviewing?<div className="pos-confirm">
             <p>Mesa {selecionada} · {postos[posto]} · {methodLabel}</p>
+            <p>{valorAtual===payableTotal?'Quitação':'Recebimento parcial'}</p>
             <button disabled={ocupado} className="house-link" onClick={()=>setReview(null)}>Voltar</button>
-            <button disabled={ocupado} className="house-action" onClick={pagar}>{ocupado?'Registrando…':'Confirmar '+formatarReais(payableTotal)}</button>
+            <button disabled={ocupado} className="house-action" onClick={pagar}>{ocupado?'Registrando…':'Confirmar '+formatarReais(valorAtual)}</button>
           </div>:<>
             <div className="pagamento-opcoes">{[['PIX','Pix'],['CASH','Dinheiro'],['CARD','Cartão']].map(([id,rotulo])=>
               <button key={id} aria-pressed={metodo===id} className={'btn-pagamento '+(metodo===id?'ativo':'')} onClick={()=>{setMetodo(id);setReview(null)}}>{rotulo}</button>)}</div>
-            <button disabled={ocupado} className="btn-encerrar-conta" onClick={()=>setReview({snapshot,key:crypto.randomUUID()})}>Conferir pagamento</button>
+            <label>Valor a receber (R$)
+              <input inputMode="decimal" value={valorRecebimento} placeholder={(payableTotal/100).toFixed(2).replace('.',',')} onChange={e=>{setValorRecebimento(e.target.value);setReview(null)}}/>
+            </label>
+            <small>Deixe vazio para quitar. Em pagamento parcial, o serviço é cobrado na quitação.</small>
+            {!valorValido&&<p role="alert">Informe um valor válido até o saldo de consumo ou o total de quitação.</p>}
+            <button disabled={ocupado||!valorValido} className="btn-encerrar-conta" onClick={()=>setReview({snapshot,key:crypto.randomUUID()})}>Conferir pagamento</button>
           </>}
         </footer>}
       </>}</div></dialog>
