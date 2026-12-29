@@ -105,6 +105,7 @@ function PostoDeComprovantes({desk: posto,initialId}) {
      <pre className="ticket-preview">{lines.join('\n')}</pre>
      <div className="receipt-controls">
       <button className="primary" onClick={()=>window.print()}>Imprimir comprovante</button>
+      <button disabled={ocupado} onClick={()=>run(async()=>{const {data}=await api.post(base+'/'+selecionado+'/print-conference',{},{headers:cabecalhos});if(!data.printed)definirErro(data.message);})}>Imprimir conferência na PRINTID</button>
       <button onClick={()=>download(gerarPdfDoComprovante(lines,largura),'comprovante-'+venda.id+'-'+largura+'mm.pdf')}>Baixar PDF</button>
      </div>
      <section className="receipt-fiscal">

@@ -29,6 +29,7 @@ function interpretarDdlDaMigracao(sql) {
       .replace(/ADD\s+(?:UNIQUE\s+)?(?:KEY|INDEX)\s+`?[a-zA-Z0-9_]+`?\s*\([^)]*\)/gi,'')
       .replace(/ADD\s+CONSTRAINT\s+`?[a-zA-Z0-9_]+`?\s+FOREIGN\s+KEY\s*\([^)]*\)\s+REFERENCES\s+`?[a-zA-Z0-9_]+`?\s*\([^)]*\)/gi,'')
       .replace(/MODIFY\s+(?:COLUMN\s+)?`?[a-zA-Z0-9_]+`?\s+(?:BIGINT|INT|TINYINT|VARCHAR|CHAR|TEXT|DATETIME|DECIMAL|ENUM|JSON)\b[\s\S]*?(?=,\s*MODIFY\s+|$)/gi,'')
+      .replace(/MODIFY\s+(?:COLUMN\s+)?`?[a-zA-Z0-9_]+`?\s+(?:BIGINT|INT|TINYINT|VARCHAR|CHAR|TEXT|DATETIME|DECIMAL|ENUM|JSON)\b[\s\S]*?(?=,\s*MODIFY\s+|$)/gi,'')
       .replace(/[\s,]+/g,'');
     if(stripped)throw new Error(`DDL ALTER não suportada pelo preflight em ${mesa}: ${stripped.slice(0,120)}`);
   }

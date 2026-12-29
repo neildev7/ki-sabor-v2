@@ -42,6 +42,7 @@ async function encerrarVisitaLiquidada(c, mesaId) {
  const ids=grupo.map(t=>t.id);
  const [pendente]=await c.query("SELECT id FROM orders WHERE table_id IN (?) AND status NOT IN ('FINALIZED','CANCELLED') LIMIT 1 FOR UPDATE",[ids]);
  if(pendente.length)return;
+ await c.query('UPDATE table_visits SET closed_at=NOW() WHERE table_id IN (?) AND closed_at IS NULL',[ids]);
  await c.query('DELETE FROM table_admissions WHERE table_id IN (?)',[ids]);
  await c.query('DELETE FROM table_sessions WHERE table_id IN (?)',[ids]);
 }

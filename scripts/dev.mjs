@@ -75,7 +75,7 @@ try{
   await waitBackend();
 
   console.log('[dev] Iniciando frontend...');
-  frontend=child('npm',['run','dev'],{cwd:caminho.join(raiz,'frontend'),env:process.env});
+  frontend=child('npm',['run','dev','--','--host','0.0.0.0'],{cwd:caminho.join(raiz,'frontend'),env:process.env});
   frontend.on('exit',codigo=>{if(!closing){console.error(`[dev] Frontend encerrou com código ${codigo}.`);fechar(codigo||1)}});
 
   console.log('\n============================================================');

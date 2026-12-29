@@ -26,7 +26,7 @@ function limiteGlobalDeRequisicoes(requisicao, resposta, proximo) {const hit=glo
 export { limiteGlobalDeRequisicoes as globalRateLimit };
 function limitePorUsuario(requisicao, resposta, proximo) {const chave=requisicao.user?.id?`user:${requisicao.user.id}`:`ip:${requisicao.ip}`;const hit=userLimiter.hit(chave);if(!hit.allowed)return proximo(Object.assign(new Error(),{status:429,code:'RATE_LIMITED'}));proximo();}
 export { limitePorUsuario as userRateLimit };
-function validarMesmaOrigem(origem) {return function(requisicao,resposta,proximo){if(['GET','HEAD','OPTIONS'].includes(requisicao.method))return proximo();if(requisicao.headers.origin!==origem)return proximo(Object.assign(new Error(),{status:403,code:'FORBIDDEN'}));proximo();};}
+function validarMesmaOrigem(origem,permitirHostLocal=false) {return function(requisicao,resposta,proximo){if(['GET','HEAD','OPTIONS'].includes(requisicao.method))return proximo();const hostDaRequisicao=`${requisicao.protocol}://${requisicao.get('host')}`;if(requisicao.headers.origin!==origem&&!(permitirHostLocal&&requisicao.headers.origin===hostDaRequisicao))return proximo(Object.assign(new Error(),{status:403,code:'FORBIDDEN'}));proximo();};}
 export { validarMesmaOrigem as sameOrigin };
 
 function erroDoLeitor(falha) {

@@ -100,6 +100,22 @@ function Queue({orders: pedidos}){
   );
 }
 
+function Production({data}){
+  if(!data)return null;
+  return <section aria-labelledby="production-title">
+    <h2 id="production-title">Produção no período selecionado</h2>
+    {!data.stations.length?<p>Sem tarefas com horários completos no período.</p>:data.stations.map(s=><div key={s.station}>
+      <h3>{s.station==='KITCHEN'?'Cozinha':s.station==='PIZZAIOLO'?'Pizzaiolos':s.station}</h3>
+      <dl><Row label="Espera média">{mins(s.waitSeconds)}</Row>
+        <Row label="Preparo médio">{mins(s.prepSeconds)}</Row>
+        <Row label="Tarefas medidas">{s.samples}</Row></dl>
+    </div>)}
+    <dl><Row label="Pedido até entrega">{mins(data.totalSeconds)}</Row>
+      <Row label="Liberação até entrega">{mins(data.deliverySeconds)}</Row>
+      <Row label="Pedidos entregues medidos">{data.orderSamples}</Row></dl>
+  </section>;
+}
+
 function PainelDeIndicadores() {
   const [dados,setData]=useState(null),[erro,definirErro]=useState(''),[refreshing,setRefreshing]=useState(false);
   const [period,setPeriod]=useState('today'),[origem,setFrom]=useState(''),[destino,setTo]=useState('');
@@ -153,6 +169,7 @@ function PainelDeIndicadores() {
             {invalid&&<p role="status">Escolha o início e o fim do período. Os valores exibidos são da última consulta.</p>}
             {dados?<Sales data={dados}/>:!erro&&<p role="status">Carregando vendas…</p>}
           </section>
+          {dados&&<Production data={dados.production}/>}
           {dados&&<Queue orders={dados.oldestOrders}/>}
         </div>
         {dados&&<Live data={dados}/>}

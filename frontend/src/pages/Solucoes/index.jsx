@@ -24,7 +24,7 @@ const modules = [
   { id:'scale', name:'Balança', description:'Venda de produtos por peso.', type:'Integração', key:'Driver e configuração da balança' },
 ];
 
-const initiallyActive = ['waiter', 'courier', 'pdv', 'kds', 'finance', 'reports'];
+const routes = {waiter:'/garcom',courier:'/motoboy',pdv:'/caixa',kds:'/cozinha',finance:'/caixa',reports:'/dashboard'};
 
 export default function Solucoes() {
   const [menu,definirCardapio]=useState({products:[]});
@@ -44,15 +44,8 @@ export default function Solucoes() {
     system.current.scrollIntoView({block:'start'});
   }
   const navegar = useNavigate();
-  const [ativo, setActive] = useState(initiallyActive);
   const [filtro, definirFiltro] = useState('Todos');
-  const [aviso, definirAviso] = useState('');
   const shown = useMemo(() => modules.filter((item) => filtro === 'Todos' || item.type === filtro), [filtro]);
-  const habilitado = ativo.length;
-  function toggle(item) {
-    setActive((atual) => atual.includes(item.id) ? atual.filter((id) => id !== item.id) : [...atual, item.id]);
-    definirAviso(ativo.includes(item.id) ? `${item.name} removido da seleção.` : `${item.name} adicionado à seleção.`);
-  }
 
   return (
     <div className="casa">
@@ -66,7 +59,7 @@ export default function Solucoes() {
         <button className="casa-team" onClick={()=>navegar('/login')}>Equipe</button>
       </header>
       {carregando?<div className="oven-loading" role="status">Carregando cardápio…</div>:<>
-      <div className="menu-entry"><button className="forno-table" onClick={()=>navegar('/')}>Fazer pedido <Icone name="arrow"/></button></div>
+      <div className="menu-entry"><h1>Cardápio Ki-Sabor</h1><button className="forno-table" onClick={()=>navegar('/')}>Fazer pedido <Icone name="arrow"/></button></div>
       <LivroDoCardapio preview assisted menu={menu} error={erro} loading={carregando} onRetry={()=>location.reload()} onSelect={selecionar}>
         {detalhe&&<CaixaDeDialogo className="menu-dialog consultation" label={detalhe.name} onClose={()=>selecionar(null)}>
           <div className="ks-menu-details">
@@ -93,15 +86,13 @@ export default function Solucoes() {
           <div role="group" aria-label="Filtrar recursos">
             {['Todos','Disponível','Integração','Indisponível'].map(tipo=><button key={tipo} aria-pressed={filtro===tipo} onClick={()=>definirFiltro(tipo)}>{tipo}</button>)}
           </div>
-          <strong>{habilitado} na seleção</strong>
+          <strong>{shown.length} recursos</strong>
         </div>
-        <p className="show-summary" role="status">{aviso||'Escolha os recursos para a apresentação.'} A seleção não ativa serviços.</p>
+        <p className="show-summary">Consulte os recursos disponíveis e os que dependem de configuração.</p>
         {shown.map(item=><article key={item.id}>
           <div><h3>{item.name}</h3><p>{item.description}</p></div>
           <div><strong>{item.type}</strong>{item.key&&<small>{item.key}</small>}</div>
-          <button aria-label={'Selecionar '+item.name} aria-pressed={ativo.includes(item.id)} onClick={()=>toggle(item)}>
-            <Icone name={ativo.includes(item.id)?'check':'plus'}/>{ativo.includes(item.id)?'Selecionado':'Selecionar'}
-          </button>
+          {routes[item.id]?<button onClick={()=>navegar(routes[item.id])}>Abrir <Icone name="arrow"/></button>:<small>Indisponível para uso nesta tela</small>}
         </article>)}
       </section>
       <section id="integracoes">

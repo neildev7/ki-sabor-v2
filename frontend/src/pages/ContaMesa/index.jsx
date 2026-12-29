@@ -33,8 +33,12 @@ export default function ContaMesa() {
     const atualizar=async()=>{
       const id=++seq.current;
       try{
-        const {data: dados}=await api.get('/public/table/account',{headers:{'X-Table-Session':sessaoMesa}});
-        if(id===seq.current)setConta(dados);
+        const headers={'X-Table-Session':sessaoMesa};
+        const [{data: dados},{data: participantes}]=await Promise.all([
+          api.get('/public/table/account',{headers}),
+          api.get('/public/table/members',{headers})
+        ]);
+        if(id===seq.current)setConta({...dados,members:participantes.members});
       }catch(e){if(id===seq.current)setErro(e.message)}
     };
     atualizar();
@@ -50,7 +54,8 @@ export default function ContaMesa() {
       {!conta && !erro ? <main className="lista-pedidos-conta"><CarregamentoForno>Carregando comanda…</CarregamentoForno></main> : conta && (
         <>
           <main className="lista-pedidos-conta">
-            {conta.orders.some(p=>p.memberName)&&<section className="bloco-pedido"><div className="bloco-pedido-header"><strong>Subtotais por pessoa</strong></div>{[...conta.orders.reduce((m,p)=>m.set(p.memberName,(m.get(p.memberName)||0)+p.totalCents),new Map())].map(([nome,total])=><div className="item-conta" key={nome}><span>{nome}</span><strong>{formatarReais(total)}</strong></div>)}<p className="conta-pagamento-info">Cada valor soma os pedidos em aberto feitos com esse nome.</p></section>}
+            {!!conta.members?.length&&<section className="bloco-pedido"><div className="bloco-pedido-header"><strong>Subtotais por pessoa</strong></div>{conta.members.map(m=><div className="item-conta" key={m.id}><span>{m.name} · #{m.id}</span><strong>{formatarReais(m.totalCents)}</strong></div>)}<p className="conta-pagamento-info">Cada valor soma os pedidos em aberto atribuídos à pessoa.</p></section>}
+            {conta.orders.some(p=>p.memberId==null)&&<section className="bloco-pedido"><div className="bloco-pedido-header"><strong>Pedidos sem participante vinculado</strong></div>{conta.orders.filter(p=>p.memberId==null).map(p=><div className="item-conta" key={p.id}><span>#{p.id} · {p.memberName}</span><strong>{formatarReais(p.totalCents)}</strong></div>)}</section>}
             {!conta.orders.length ? <p className="conta-vazia"><Icone name="receipt"/>A mesa ainda não tem pedidos.</p> : conta.orders.map((pedido) => (
               <section key={pedido.id} className="bloco-pedido">
                 <div className="bloco-pedido-header"><span>Pedido #{pedido.id}</span><span>{rotulos[pedido.status] || 'Em andamento'}</span></div>

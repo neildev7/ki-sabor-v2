@@ -198,6 +198,7 @@ footer.casa-bar :is(a,button) {font-size:14px}
  .casa-entry .casa-room:not(:has(.casa-picture)) section {padding-inline:0}
 }
 .menu-entry{width:min(90%,1180px);margin:0 auto 12px;border-top:3px double var(--deep);padding-top:16px}
+.menu-entry h1{font:650 clamp(28px,4vw,48px)/1.12 var(--display);letter-spacing:-.04em;margin:0 0 12px;color:var(--deep)}
 .menu-entry button{display:flex;align-items:center;justify-content:center;gap:18px}
 .menu-entry svg{width:19px;height:19px}
 @media(max-width:760px){.menu-entry{width:calc(100% - 32px);padding-top:12px;margin-bottom:0}.menu-entry button{width:100%}}

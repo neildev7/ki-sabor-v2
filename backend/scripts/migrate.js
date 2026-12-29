@@ -6,7 +6,7 @@ import { loadEnv as carregarAmbiente } from '../src/config/env.js';
 import { preflightMigrationSequence as verificarSequenciaDeMigracoes } from '../src/core/migrationPreflight.js';
 
 const ambiente=carregarAmbiente();
-const c=await mysql.createConnection({...ambiente.db,multipleStatements:true});
+const c=await mysql.createConnection({...ambiente.db,multipleStatements:true,allowPublicKeyRetrieval:process.env.NODE_ENV!=='production',ssl:process.env.NODE_ENV==='production'?{rejectUnauthorized:false}:undefined});
 let bloqueado=false;
 try{
   await c.query(`CREATE TABLE IF NOT EXISTS schema_migrations(name VARCHAR(255) PRIMARY KEY,checksum CHAR(64) NOT NULL,state ENUM('RUNNING','APPLIED','FAILED') NOT NULL,applied_at DATETIME NULL,error_text TEXT NULL) ENGINE=InnoDB`);

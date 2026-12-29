@@ -10,12 +10,14 @@ import { normalizeOrderItemInput as normalizarItemDoPedido } from '../core/order
 import { asObject as comoObjeto,positiveInteger as inteiroPositivo } from '../core/input.js';
 import { verifyDeliveryQuoteToken,tableDeliveryChannel } from '../core/deliveryQuote.js';
 import {validarIdentificacaoDoPedido,protegerCpfNaIdempotencia,lerIdentificacaoParaMesa} from '../core/identificacaoPedido.js';
+import {memberForOrder} from './tableMembers.js';
+import {planOrderStock} from './ingredientStock.js';
 
 async function criarPedidoDaMesa(
  {tableSession: sessaoMesa,payload: dadosPedido,idempotencyKey: chaveIdempotencia,dataKey: chaveDosDados,previousDataKey: chaveAnteriorDosDados=''}
 ) {
  dadosPedido=comoObjeto(dadosPedido);
- return transacao(async c=>comIdempotencia(c,{scope:'ORDER_CREATE',key:chaveIdempotencia,payload:{tableSessionHash:sha256(String(sessaoMesa||'')),items:dadosPedido.items,dineContactToken:dadosPedido.dineContactToken,tableMemberName:dadosPedido.tableMemberName},...orderIdempotencyPolicy(chaveDosDados,chaveAnteriorDosDados)},async()=>{
+ return transacao(async c=>comIdempotencia(c,{scope:'ORDER_CREATE',key:chaveIdempotencia,payload:{tableSessionHash:sha256(String(sessaoMesa||'')),items:dadosPedido.items,dineContactToken:dadosPedido.dineContactToken,tableMemberName:dadosPedido.tableMemberName,tableMemberId:dadosPedido.tableMemberId},...orderIdempotencyPolicy(chaveDosDados,chaveAnteriorDosDados)},async()=>{
   const [[mesa]]=await c.execute("SELECT t.id,t.number,t.active,s.expires_at FROM table_sessions s JOIN tables t ON t.id=s.table_id WHERE s.token_hash=? FOR UPDATE",[sha256(sessaoMesa)]);
   if(!mesa||!mesa.active||new Date(mesa.expires_at)<=new Date())falhar('TABLE_NOT_FOUND',404);
   const [[pause]]=await c.execute("SELECT value_json FROM settings WHERE setting_key='operation'");
@@ -24,12 +26,14 @@ async function criarPedidoDaMesa(
   if(operacao.tableOrderEnabled!==true)falhar('TABLE_ORDER_DISABLED',409);
   await assertChannelOpen(c,'QR');
   const identificacao=dadosPedido.dineContactToken===undefined?null:lerIdentificacaoParaMesa(dadosPedido.dineContactToken,chaveDosDados,chaveAnteriorDosDados);
-  const nomePessoa=typeof dadosPedido.tableMemberName==='string'?dadosPedido.tableMemberName.trim():'';
+  const membro=dadosPedido.tableMemberId!=null?await memberForOrder(c,mesa.id,dadosPedido.tableMemberId):null;
+  const nomePessoa=membro?.name||(typeof dadosPedido.tableMemberName==='string'?dadosPedido.tableMemberName.trim():'');
   if(nomePessoa.length<2||nomePessoa.length>60||!/[^\s]/u.test(nomePessoa)||/[\p{Cc}]/u.test(nomePessoa))falhar('INVALID_INPUT',400);
   const itensCalculados=await calcularItens(c,dadosPedido.items),total=calcularTotalDoPedido(itensCalculados.items);
   if(dadosPedido.expectedTotalCents!=null&&dadosPedido.expectedTotalCents!==total)falhar('PRICE_CHANGED',409);
   const rastreio=gerarTokenAleatorio(32),hashRastreio=sha256(rastreio),rastreioCifrado=cifrarJson({token:rastreio},chaveDosDados);
   const [r]=await c.execute("INSERT INTO orders(channel,table_id,status,total_cents,customer_name,customer_phone,tracking_hash,tracking_cipher,created_at) VALUES('TABLE',?,'CONFIRMED',?,?,?,?,?,NOW())",[mesa.id,total,nomePessoa,identificacao?.telefone??null,hashRastreio,rastreioCifrado]);
+  if(membro)await c.execute('UPDATE orders SET table_member_id=? WHERE id=?',[membro.id,r.insertId]);
   await guardarCpf(c,r.insertId,identificacao,chaveDosDados);
   await persistItems(c,r.insertId,itensCalculados.items);
   await registrarAuditoria(c,null,'ORDER_CREATED','ORDER',r.insertId,{channel:'TABLE',tableNumber:mesa.number,total});
@@ -190,11 +194,14 @@ async function criarPedidoDeBalcao(
 export { criarPedidoDeBalcao as createCounterOrder };
 
 async function persistItems(c,pedidoId,itens){
+ const [[pedido]]=await c.execute('SELECT channel FROM orders WHERE id=?',[pedidoId]);
  for(const item of itens){
-  const [ir]=await c.execute("INSERT INTO order_items(order_id,quantity,size_code,crust_option_id,unit_cents,crust_cents,total_cents,notes,service_timing,service_status) VALUES(?,?,?,?,?,?,?,?,?,'WAITING')",[pedidoId,item.quantity,item.sizeCode,item.crust?.id||null,item.unitCents,item.crust?.priceCents||0,item.totalCents,item.notes||null,item.serviceTiming]);
+  const bebidaNaMesa=['TABLE','ASSISTED'].includes(pedido.channel)&&item.flavors.every(f=>f.station==='CASHIER');
+  const [ir]=await c.execute("INSERT INTO order_items(order_id,quantity,size_code,crust_option_id,unit_cents,crust_cents,total_cents,notes,service_timing,service_status,service_ready_at) VALUES(?,?,?,?,?,?,?,?,?,?,IF(?,NOW(),NULL))",[pedidoId,item.quantity,item.sizeCode,item.crust?.id||null,item.unitCents,item.crust?.priceCents||0,item.totalCents,item.notes||null,bebidaNaMesa?'NOW':item.serviceTiming,bebidaNaMesa?'READY':'WAITING',bebidaNaMesa]);
   for(const f of item.flavors)await c.execute('INSERT INTO order_item_flavors(order_item_id,product_id,position,slice_count) VALUES(?,?,?,?)',[ir.insertId,f.id,f.position,f.sliceCount]);
-  await createTasks(c,pedidoId,ir.insertId,item);
+  if(!bebidaNaMesa)await createTasks(c,pedidoId,ir.insertId,item);
  }
+ await planOrderStock(c,pedidoId);
 }
 
 async function createTasks(c,pedidoId,itemId,item){

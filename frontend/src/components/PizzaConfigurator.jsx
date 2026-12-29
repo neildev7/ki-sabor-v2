@@ -39,7 +39,8 @@ function ConfiguradorDePizza(
   const foto=imagemIlustrativaDoProduto(produto);
   const pizza=ehPizza(produto);
   const canMix=pizza&&!!Number(produto.half_half_enabled);
-  const showServiceTiming=allowTiming&&mode!=='cashier'&&produto.station==='CASHIER';
+  const isTableDrink=allowTiming&&produto.station==='CASHIER';
+  const showServiceTiming=false;
   const sabores=ids.map(id=>menu.products.find(p=>Number(p.id)===Number(id))).filter(Boolean);
   const eligible=menu.products.filter(p=>p.half_half_enabled && p.kind===produto.kind && p.station===produto.station && p.category!=='Bebidas');
   const tamanhos=tamanhosDisponiveis(menu,sabores);
@@ -62,9 +63,9 @@ function ConfiguradorDePizza(
   }
   function add(){if(!pronto)return;onAdd({
     key:crypto.randomUUID(),id:crypto.randomUUID(),flavorIds:ids.slice(),flavorNames:sabores.map(f=>f.name),
-    sliceCounts:portions.slice(),sizeCode:activeSize.code,sizeName:pizza?activeSize.name:'Unidade',isPizza:pizza,isDrink:showServiceTiming,
+    sliceCounts:portions.slice(),sizeCode:activeSize.code,sizeName:pizza?activeSize.name:'Unidade',isPizza:pizza,isDrink:isTableDrink,
     quantity: quantidade,notes:observacoes.trim(),crustId:borda?.id||null,crustName:borda?.name||null,
-    crustCents:Number(borda?.price_cents||0),unitEstimateCents:unidade,estimateCents:unidade*quantidade,serviceTiming:showServiceTiming?momentoDeServir:'WITH_PIZZA',
+    crustCents:Number(borda?.price_cents||0),unitEstimateCents:unidade,estimateCents:unidade*quantidade,serviceTiming:isTableDrink?'NOW':'WITH_PIZZA',
   });}
   const consulta=termos(busca);
   const matches=eligible.filter(p=>activeSize&&!ids.includes(Number(p.id))&&regraDoTamanho(p.id,activeSize,menu.overrides).available&&precoDosSabores([p],activeSize,menu.overrides)>0&&produtoCorresponde(p,consulta));

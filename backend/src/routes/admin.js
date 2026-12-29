@@ -1,5 +1,7 @@
 import { numericParams as parametrosNumericos } from '../middleware/http.js';
 import express,{ Router } from 'express';
+import {stockRouter} from './stock.js';
+import {loyaltyRouter} from './loyalty.js';
 import fs from 'node:fs/promises';
 import caminho from 'node:path';
 import { pool as conexoes,tx as transacao } from '../db/pool.js';
@@ -14,6 +16,8 @@ import { deliveryConfigurationReady } from '../core/operationPolicy.js';
 import { assertCents as validarCentavos } from '../core/money.js';
 
 function roteadorDaGerencia(ambiente) {const r=Router();parametrosNumericos(r);r.use(papeis('MANAGER'));
+ r.use('/stock',stockRouter());
+ r.use('/loyalty',loyaltyRouter());
  if(ambiente.publicDemo)r.use((requisicao,resposta,proximo)=>{
    if(!['GET','HEAD'].includes(requisicao.method)&&/^\/(team|tables|products\/\d+\/image)(\/|$)/i.test(requisicao.path))falhar('FORBIDDEN',403);
    proximo();
