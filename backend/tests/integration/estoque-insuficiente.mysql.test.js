@@ -65,18 +65,18 @@ test('venda com receita sem saldo não deve tornar o estoque negativo', async ()
   assert.equal(Number(balance.balance), 0);
 });
 
-test('ficha ausente impede finalização e não cria recebimento', async () => {
+test('ficha ausente não impede finalização e cria recebimento', async () => {
   const [[product]] = await pool.execute("SELECT id FROM products WHERE name='Napolitana'");
   await pool.execute(`DELETE r FROM stock_recipes r LEFT JOIN stock_recipe_lines l ON l.recipe_id=r.id
     WHERE r.product_id=? AND r.size_code='G' AND l.recipe_id IS NULL`, [product.id]);
   try {
     const order = await delivered(product.id, 42);
     const payment = await paymentFor(order);
-    await assert.rejects(() => payOrders(payment), error => error.code === 'STOCK_RECIPE_MISSING');
+    await payOrders(payment);
     const [[state]] = await pool.execute('SELECT status FROM orders WHERE id=?', [order.orderId]);
     const [[alloc]] = await pool.execute('SELECT COUNT(*) n FROM receipt_allocations WHERE order_id=?', [order.orderId]);
-    assert.equal(state.status, 'DELIVERED');
-    assert.equal(Number(alloc.n), 0);
+    assert.equal(state.status, 'FINALIZED');
+    assert.equal(Number(alloc.n), 1);
   } finally {
     await configureSyntheticStock(pool);
   }

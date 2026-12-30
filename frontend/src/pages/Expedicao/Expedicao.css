@@ -1,1 +1,85 @@
-.dispatch-pizza-mark{width:24px;height:24px;display:grid;place-items:center;flex:0 0 auto;border:1px solid #8a9c82;border-radius:50%;color:#dce9d2;font-size:10px;font-weight:900}
+/* KI SABOR · Tela de Expedição / Conferência
+   Camada visual da estação de expedição. Sem alterar lógica de negócio nem dados da API. */
+.dispatch-app{display:flex;flex-direction:column;min-height:100vh;background:var(--fundo-app,#f6f8f5);color:var(--texto-principal,#263428);font-family:'Inter','Poppins',system-ui,-apple-system,sans-serif}
+.dispatch-app a,.dispatch-app button{font-family:inherit}
+:root{--dispatch-verde:#5c7936;--dispatch-verde-escuro:#4f672d;--dispatch-fundo:#f6f8f5;--dispatch-borda:#e1e7dc;--dispatch-texto:#263428;--dispatch-texto-sec:#7c8a7b;--dispatch-ok:#698845;--dispatch-atencao:#ce9a48;--dispatch-atrasado:#c46d55;--dispatch-sombra:0 1px 3px #00000012}
+
+/* Cabeçalho (apenas quando não envolto pelo StationShell/ AdminShell) */
+.dispatch-header{display:flex;align-items:center;gap:16px;padding:14px 20px;background:#fff;border-bottom:1px solid var(--dispatch-borda)}
+.dispatch-header-info{display:flex;align-items:center;gap:12px;flex:1}
+.dispatch-live{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--dispatch-ok)}
+.dispatch-live i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--dispatch-ok);animation:dispatch-piscar 1.6s infinite}
+@keyframes dispatch-piscar{0%,100%{opacity:1}50%{opacity:.45}}
+.dispatch-app time{font-size:12px;color:var(--dispatch-texto-sec);margin-left:8px}
+.dispatch-header .worker-logout{height:34px}
+
+/* Toolbar de título */
+.dispatch-toolbar{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;background:#fff;border-bottom:1px solid var(--dispatch-borda)}
+.dispatch-toolbar>div{display:flex;flex-direction:column;gap:4px}
+.dispatch-toolbar span{font-size:10px;letter-spacing:.2em;color:var(--dispatch-verde);font-weight:850;text-transform:uppercase}
+.dispatch-toolbar h1{font-size:21px;color:var(--dispatch-texto);margin:0;letter-spacing:-.02em;font-weight:830}
+.dispatch-toolbar p{font-size:12px;color:var(--dispatch-texto-sec);margin:4px 0 0;line-height:1.5}
+.dispatch-counts{display:flex;align-items:center;gap:10px}
+.dispatch-counts span{font-size:12px;color:var(--dispatch-texto-sec)}
+.dispatch-counts span b{color:var(--dispatch-texto);font-size:15px}
+.dispatch-counts button{height:34px;border:1px solid var(--dispatch-borda);background:#fff;color:var(--dispatch-texto-sec);border-radius:7px;padding:0 14px;font-size:11px;font-weight:760;cursor:pointer}
+.dispatch-counts button:hover:not(:disabled){background:#edf4e7;color:var(--dispatch-verde-escuro);border-color:#d8e7cc}
+.dispatch-counts button:disabled{opacity:.6;cursor:default}
+
+/* Mensagens de erro / aviso */
+.dispatch-messages{padding:10px 20px;display:flex;flex-direction:column;gap:8px}
+.dispatch-message{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:7px;font-size:12px;font-weight:750;background:#fff;border:1px solid}
+.dispatch-message.error{color:#8a4b42;background:#fff6f5;border-color:#eadede}
+.dispatch-message.notice{color:#7a5a1c;background:#fffbf3;border-color:#efe2c9}
+.dispatch-message button{background:none;border:0;color:currentColor;font-size:16px;line-height:1;cursor:pointer;padding:0 2px;opacity:.7}
+.dispatch-message button:hover{opacity:1}
+
+/* Board de pedidos */
+.dispatch-board{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;padding:20px}
+.dispatch-empty{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 20px;color:var(--dispatch-texto-sec)}
+.dispatch-empty strong{display:block;font-size:16px;color:var(--dispatch-texto);margin-bottom:6px;font-weight:830}
+.dispatch-empty span{font-size:12px}
+
+/* Ticket de pedido */
+.dispatch-ticket{display:flex;flex-direction:column;background:#fff;border:1px solid var(--dispatch-borda);border-radius:10px;overflow:hidden;box-shadow:var(--dispatch-sombra);position:relative}
+.dispatch-ticket::before{content:"";position:absolute;inset:0 0 0 4px;background:var(--dispatch-verde);border-radius:10px 0 0 10px;pointer-events:none}
+.dispatch-ticket.ready{animation:dispatch-entrar .45s ease both}
+@keyframes dispatch-entrar{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.dispatch-ticket header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--dispatch-borda);background:#f8faf6}
+.dispatch-ticket header>div{display:flex;flex-direction:column;gap:4px}
+.dispatch-overline{font-size:9px;letter-spacing:.16em;color:var(--dispatch-verde);font-weight:850;text-transform:uppercase}
+.dispatch-ticket h2{font-size:16px;color:var(--dispatch-texto);margin:0;font-weight:830;letter-spacing:-.02em}
+.dispatch-ticket small{font-size:11px;color:var(--dispatch-texto-sec)}
+.dispatch-age{font-size:11px;font-weight:850;padding:5px 10px;border-radius:999px;background:#edf3e7;color:var(--dispatch-ok);white-space:nowrap}
+.dispatch-age.attention{background:#fff9ec;color:#9a6f1a}
+.dispatch-age.late{background:#fff5f3;color:#a64d3f}
+
+/* Itens (pizzas) */
+.dispatch-items{display:flex;flex-direction:column;gap:9px;padding:12px 16px;border-bottom:1px solid var(--dispatch-borda)}
+.dispatch-items li{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--dispatch-texto)}
+.dispatch-items li span{color:var(--dispatch-texto-sec);font-weight:750}
+.dispatch-items li strong{color:var(--dispatch-texto);font-size:13px;font-weight:820}
+.dispatch-items li small{font-size:10.5px;color:#8c9a88;font-weight:700;line-height:1.4}
+.dispatch-pizza-mark{width:24px;height:24px;display:grid;place-items:center;flex:0 0 auto;border:1px solid #8a9c82;border-radius:50%;color:#dce9d2;font-size:10px;font-weight:900;background:#fff}
+
+/* Rodapé do ticket */
+.dispatch-ticket footer{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;background:#fcfdfc}
+.dispatch-ticket footer span{font-size:11.5px;color:var(--dispatch-texto-sec)}
+.dispatch-ticket button{height:36px;border:0;border-radius:8px;background:var(--dispatch-verde);color:#fff;font-size:12px;font-weight:800;letter-spacing:.02em;padding:0 16px;cursor:pointer}
+.dispatch-ticket button:hover:not(:disabled){background:var(--dispatch-verde-escuro)}
+.dispatch-ticket button:disabled{opacity:.65;background:#c9d4b6;color:#fff;cursor:default}
+.dispatch-ticket button:focus-visible{outline:3px solid #b6d28e;outline-offset:2px}
+
+/* Estados ocupados (loader sutil no botão) */
+.dispatch-ticket button[disabled]{position:relative;overflow:hidden}
+.dispatch-ticket button[disabled]::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);background-size:200% 100%;animation:dispatch-brilho 1.2s infinite}
+@keyframes dispatch-brilho{100%{background-position:200% 0}}
+
+/* Responsivo */
+@media(max-width:640px){
+  .dispatch-app{padding:0}
+  .dispatch-header,.dispatch-toolbar{padding:12px 16px}
+  .dispatch-board{grid-template-columns:1fr;padding:16px}
+  .dispatch-toolbar{flex-direction:column;align-items:flex-start;gap:10px}
+  .dispatch-counts{width:100%;justify-content:space-between}
+}

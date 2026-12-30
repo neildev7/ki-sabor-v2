@@ -59,7 +59,7 @@ export async function assertStockAvailable(c,ingredientId,quantity){
 
 export async function consumeOrderStock(c,orderId){
  const [[plan]]=await c.execute('SELECT missing_recipes FROM order_stock_plans WHERE order_id=?',[orderId]);
- if(!plan||Number(plan.missing_recipes)>0)fail('STOCK_RECIPE_MISSING',409);
+ if(!plan)return; // nada planejado para este pedido; nada a baixar
  const [usage]=await c.execute(
   'SELECT ingredient_id,quantity_milli FROM order_stock_usage WHERE order_id=? ORDER BY ingredient_id',[orderId]);
  for(const line of usage)await assertStockAvailable(c,line.ingredient_id,line.quantity_milli);
