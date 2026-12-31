@@ -16,7 +16,7 @@ const formatarReais=(c)=>(Number(c||0)/100).toLocaleString('pt-BR',{style:'curre
 const emptyProduct=()=>({name:'',category:'Pizzas',description:'',price:'',kind:'SAVORY',station:'PIZZAIOLO',ingredients:'',allergens:'',halfHalfEnabled:false,requiresPrep:false,featured:false,available:true,foodInfoReviewed:false});
 
 
-const sections=[['overview','Operação'],['motoboys','Motoboys e entregas'],['products','Cardápio'],['stock','Estoque'],['loyalty','Fidelidade'],['team','Equipe e permissões'],['tables','QR das mesas']];
+const sections=[['overview','Operação'],['motoboys','Motoboys e entregas'],['products','Cardápio'],['stock','Estoque'],['loyalty','Fidelidade'],['team','Equipe e permissões'],['tables','QR das mesas'],['freight','Fretes por bairro']];
 const roleLabels={WAITER:'Garçom',CASHIER:'Caixa e bebidas',MANAGER:'Gerente',KITCHEN:'Cozinha',PIZZAIOLO:'Pizzaiolo',EXPEDITION:'Expedição',COURIER:'Entregador'};
 
 export default function Gerencia({ user: usuario }){
@@ -24,6 +24,7 @@ export default function Gerencia({ user: usuario }){
  const [params,setParams]=useSearchParams();
  const [operacao,setOp]=useState(null),[team,setTeam]=useState([]),[produtos,setProducts]=useState([]),[mesas,setTables]=useState([]),[pronto,setReady]=useState([]),[couriers,setCouriers]=useState([]),[selecionado,definirSelecao]=useState([]),[motoboy,setCourier]=useState(''),[novo,setNovo]=useState({code:'',name:'',role:'COURIER',pin:''}),[erro,setErro]=useState(''),[mensagem,setMsg]=useState(''),[editor,setEditor]=useState(null),[productFilter,setProductFilter]=useState(''),[savingProduct,setSavingProduct]=useState(false),[aba,definirAba]=useState(()=>params.get('aba')==='motoboys'?'motoboys':'overview'),[activeDeliveries,setActiveDeliveries]=useState([]),[tamanhos,setSizes]=useState([]),[draftSizes,setDraftSizes]=useState([]),[savingSizes,setSavingSizes]=useState(false);
  const [disponivel,setAvailable]=useState(null);
+ const [zonasFrete,setZonasFrete]=useState([]);
  const editBox=useRef(null);
  const previousButton=useRef(null);
  const alertBox=useRef(null);
@@ -47,7 +48,7 @@ export default function Gerencia({ user: usuario }){
  }
  const filterText=termos(productFilter);
  const filtered=produtos.filter(p=>produtoCorresponde(p,filterText));
- const carregar=useCallback(async()=>{const resultado=await Promise.allSettled([api.get('/staff/admin/operation'),api.get('/staff/admin/team'),api.get('/staff/admin/products'),api.get('/staff/admin/tables'),api.get('/staff/delivery/ready'),api.get('/staff/delivery/couriers'),api.get('/staff/delivery/active')]);const ok=i=>resultado[i].status==='fulfilled'?resultado[i].value.data:null;const [a,b,c,d,e,f,g]=[0,1,2,3,4,5,6].map(i=>ok(i));if(a)setOp(a);if(b)setTeam(b.users||[]);if(c){setProducts(c.products||[]);setSizes(c.sizes||[]);setDraftSizes(c.sizes||[]);}if(d)setTables(d.tables||[]);if(e)setReady(e.deliveries||[]);if(f)setCouriers(f.couriers||[]);if(g)setActiveDeliveries(g.deliveries||[]);setAvailable({products:!!c,team:!!b,tables:!!d,ready:!!e});const failed=resultado.find(r=>r.status==='rejected');setErro(failed?'Parte dos dados não pôde ser carregada. Confira a conexão e atualize. '+(failed.reason?.message||''):'');},[]);
+ const carregar=useCallback(async()=>{const resultado=await Promise.allSettled([api.get('/staff/admin/operation'),api.get('/staff/admin/team'),api.get('/staff/admin/products'),api.get('/staff/admin/tables'),api.get('/staff/delivery/ready'),api.get('/staff/delivery/couriers'),api.get('/staff/delivery/active'),api.get('/staff/freight')]);const ok=i=>resultado[i].status==='fulfilled'?resultado[i].value.data:null;const [a,b,c,d,e,f,g,h]=[0,1,2,3,4,5,6,7].map(i=>ok(i));if(a)setOp(a);if(b)setTeam(b.users||[]);if(c){setProducts(c.products||[]);setSizes(c.sizes||[]);setDraftSizes(c.sizes||[]);}if(d)setTables(d.tables||[]);if(e)setReady(e.deliveries||[]);if(f)setCouriers(f.couriers||[]);if(g)setActiveDeliveries(g.deliveries||[]);if(h)setZonasFrete(h.zonas||[]);setAvailable({products:!!c,team:!!b,tables:!!d,ready:!!e,freight:!!h});const failed=resultado.find(r=>r.status==='rejected');setErro(failed?'Parte dos dados não pôde ser carregada. Confira a conexão e atualize. '+(failed.reason?.message||''):'');},[]);
  useEffect(()=>{carregar()},[carregar]);
  async function saveOperation(){try{const {data: dados}=await api.put('/staff/admin/operation',operacao);setOp(dados);setMsg('Configuração operacional salva.');setErro('');}catch(e){setErro(e.message)}}
  async function toggleProduct(p){const motivo=window.prompt(`${p.available?'Pausar':'Reativar'} ${p.name}. Informe o motivo:`);if(!motivo)return;try{await api.post(`/staff/admin/products/${p.id}/availability`,{available:!p.available,reason: motivo});await carregar()}catch(e){setErro(e.message)}}
@@ -66,6 +67,29 @@ export default function Gerencia({ user: usuario }){
  async function criarUsuario(e){e.preventDefault();setErro('');setMsg('');try{await api.post('/staff/admin/team',novo);setNovo({code:'',name:'',role:'COURIER',pin:''});setMsg('Usuário criado.');await carregar()}catch(e){setErro(e.message)}}
  function toggleDelivery(id){definirSelecao(s=>s.includes(id)?s.filter(x=>x!==id):s.length>=3?s:[...s,id])}
  async function despachar(){if(!selecionado.length||!motoboy)return;try{await api.post('/staff/delivery/batch',{deliveryIds:selecionado,courierUserId:Number(motoboy)});definirSelecao([]);setCourier('');setMsg('Rota atribuída ao motoboy.');await carregar()}catch(e){setErro(e.message)}}
+// ---------- Fretes por bairro ----------
+ const [novoFrete,definirNovoFrete]=useState({bairro:'',cidade:'Lorena',estado:'SP',cep:'',taxa:'',ativo:true});
+ const [editFrete,definirEditFrete]=useState(null);
+ async function salvarFrete(){
+   setErro('');setMsg('');
+   try{
+     const corpo={bairro:novoFrete.bairro,cidade:novoFrete.cidade,estado:novoFrete.estado,cep_referencia:novoFrete.cep,taxa_cents:Number(novoFrete.taxa||0),ativo:novoFrete.ativo};
+     if(!corpo.bairro)throw new Error('Informe o bairro.');
+     if(isNaN(corpo.taxa_cents)||corpo.taxa_cents<0)throw new Error('Informe uma taxa válida.');
+     if(editFrete)await api.put(`/staff/freight/${editFrete.id}`,corpo);else await api.post('/staff/freight',corpo);
+     definirNovoFrete({bairro:'',cidade:'Lorena',estado:'SP',cep:'',taxa:'',ativo:true});
+     definirEditFrete(null);await carregar();setMsg('Frete salvo.');
+   }catch(e){setErro(e.message)}
+ }
+ async function alternarFrete(z){
+   setErro('');setMsg('');
+   try{await api.post(`/staff/freight/${z.id}/active`,{active:!z.ativo});await carregar();setMsg('Status do frete atualizado.')}catch(e){setErro(e.message)}
+ }
+ async function excluirFrete(z){
+   if(!window.confirm(`Excluir frete de ${z.bairro}, ${z.cidade}?`))return;
+   setErro('');setMsg('');
+   try{await api.delete(`/staff/freight/${z.id}`);await carregar();setMsg('Frete excluído.')}catch(e){setErro(e.message)}
+ }
  if(!disponivel)return <CarregamentoForno>Carregando dados da unidade…</CarregamentoForno>;
  return (
   <div className="gerencia-screen">
@@ -130,6 +154,40 @@ export default function Gerencia({ user: usuario }){
      </article>
     <article className="gerencia-card gerencia-tables" hidden={aba!=='tables'}><h3>QR das mesas</h3><PlacasDeMesa tables={mesas}/></article>
     <article className="gerencia-card gerencia-delivery" hidden={aba!=='motoboys'}><div className="gerencia-active-panel"><div><h3>Entregas em andamento</h3><p className="gerencia-muted">Dados reais do sistema. Somente pedidos atribuídos a entregadores cadastrados.</p></div><strong>{activeDeliveries.length} {activeDeliveries.length===1?'ativa':'ativas'}</strong></div>{activeDeliveries.length?<div className="gerencia-active-list">{activeDeliveries.map(d=><div className="gerencia-active-row" key={d.deliveryId}><span><strong>{d.courierName}</strong><small>Pedido #{d.orderId} · Parada {d.stopOrder||1}</small></span><b>{d.status==='IN_ROUTE'?'Em rota':'Atribuído'}</b></div>)}</div>:<div className="gerencia-empty">Sem entregas atribuídas no momento.</div>}<hr className="gerencia-section-divider"/><span className="gerencia-live-marker">DADOS DO SISTEMA</span><h3>Despacho de entregas</h3><p className="gerencia-muted">Selecione até 3 pedidos e um motoboy.</p>{pronto.length?pronto.map(d=><label className={`gerencia-delivery-row ${selecionado.includes(d.deliveryId)?'selected':''}`} key={d.deliveryId}><input type="checkbox" checked={selecionado.includes(d.deliveryId)} onChange={()=>toggleDelivery(d.deliveryId)}/><span><strong>Pedido #{d.orderId} · {d.customerName}</strong><small>{d.address?.street}, {d.address?.number} · {d.address?.neighborhood}</small></span><b>{formatarReais(d.totalCents)}</b></label>):<p className="gerencia-muted">Nenhuma entrega aguardando despacho.</p>}<div className="gerencia-dispatch-actions"><select value={motoboy} onChange={e=>setCourier(e.target.value)}><option value="">Selecione o motoboy</option>{couriers.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select><button className="gerencia-primary" disabled={!selecionado.length||!motoboy} onClick={despachar}>Atribuir rota ({selecionado.length})</button></div></article>
+ <article className="gerencia-card gerencia-freight" hidden={aba!=='freight'}>
+   <div className="gerencia-card-title">
+     <div><h3>Fretes por bairro</h3><p className="gerencia-muted">Valores de entrega por bairro de Lorena-SP e região.</p></div>
+     <button className="gerencia-primary" onClick={()=>{definirEditFrete(null);definirNovoFrete({bairro:'',cidade:'Lorena',estado:'SP',cep:'',taxa:'',ativo:true});}}>Novo frete</button>
+   </div>
+   {editFrete&&<form className="gerencia-freight-form" onSubmit={salvarFrete}>
+     <h4>{editFrete.id?`Editar frete #${editFrete.id}`:'Novo frete'}</h4>
+     <label>Bairro<input value={novoFrete.bairro} required onChange={e=>definirNovoFrete({...novoFrete,bairro:e.target.value})}/></label>
+     <label>Cidade<input value={novoFrete.cidade} required onChange={e=>definirNovoFrete({...novoFrete,cidade:e.target.value})}/></label>
+     <label>Estado<input value={novoFrete.estado} maxLength="2" onChange={e=>definirNovoFrete({...novoFrete,estado:e.target.value.toUpperCase()})}/></label>
+     <label>CEP referência<input value={novoFrete.cep} onChange={e=>definirNovoFrete({...novoFrete,cep:e.target.value})}/></label>
+     <label>Taxa (R$)<input value={novoFrete.taxa} inputMode="decimal" required onChange={e=>definirNovoFrete({...novoFrete,taxa:e.target.value})}/></label>
+     <label className="gerencia-freight-active"><input type="checkbox" checked={novoFrete.ativo} onChange={e=>definirNovoFrete({...novoFrete,ativo:e.target.checked})}/> Ativo</label>
+     <div className="gerencia-form-actions"><button type="submit" className="gerencia-primary">{editFrete?'Salvar':'Cadastrar'}</button><button type="button" onClick={()=>definirEditFrete(null)}>Cancelar</button></div>
+   </form>}
+   <table className="catalog-table" aria-label="Fretes por bairro">
+     <thead><tr><th scope="col">Bairro</th><th scope="col">Cidade · UF</th><th scope="col">CEP ref.</th><th scope="col">Taxa</th><th scope="col">Situação</th><th scope="col">Ações</th></tr></thead>
+     <tbody>
+       {zonasFrete.map(z=>(<tr key={z.id}>
+         <th scope="row">{z.bairro}</th>
+         <td>{z.cidade} · {z.estado}</td>
+         <td>{z.cep_referencia||'—'}</td>
+         <td>{formatarReais(z.taxa_cents)}</td>
+         <td><span className={z.ativo?'catalog-live':'catalog-off'}>{z.ativo?'Ativo':'Inativo'}</span></td>
+         <td><div className="gerencia-row-actions">
+           <button onClick={()=>{definirEditFrete(z);definirNovoFrete({bairro:z.bairro,cidade:z.cidade,estado:z.estado,cep:z.cep_referencia||'',taxa:(z.taxa_cents/100).toFixed(2),ativo:Boolean(z.ativo)});}}>Editar</button>
+           <button className={z.ativo?'danger-soft':'success-soft'} onClick={()=>alternarFrete(z)}>{z.ativo?'Desativar':'Ativar'}</button>
+           <button className="danger-soft" onClick={()=>excluirFrete(z)}>Excluir</button>
+         </div></td>
+       </tr>}))}
+       {!zonasFrete.length&&<tr><td colSpan="6" className="gerencia-muted" role="status">Nenhum frete cadastrado. Adicione o primeiro bairro acima.</td></tr>}
+     </tbody>
+   </table>
+ </article>
    </section>{aba==='stock'&&<IngredientStock/>}{aba==='loyalty'&&<Loyalty/>}{aba==='motoboys'&&<div className="gerencia-riders-area"><div className="gerencia-riders-heading"><h3>Mapa de treinamento</h3><p>Simulação visual para apresentação e testes. Não representa entregas reais. Os despachos acima continuam conectados ao banco.</p></div><SimulacaoEntregas /></div>}</main>
   </div>
  );
