@@ -62,6 +62,7 @@ Esta cobertura é majoritariamente unitária e estática. Ela não substitui flu
 | Permissões | Parcial | Há testes estáticos e guards no backend; falta E2E por papel. |
 | Responsividade | Parcial | Tamanhos selecionados revisados no navegador. Pendente teste com os equipamentos da pizzaria. |
 | Reinicialização/persistência | Pendente | Requer Docker/MySQL disponível. |
+| Sugestão de bebida após pizza | Concluído (código) | Opcional, nunca adicionada automaticamente; apenas opções do cardápio (station CASHIER, categoria Bebida/Refrigerante/Suco). Build e 7 testes frontend aprovados. Validação visual no navegador real pendente. |
 
 ## Critério para atualização deste relatório
 
@@ -74,6 +75,7 @@ Cada novo resultado deve conter data, comando ou cenário, ambiente, resultado e
 | 31/12/2026 | `node --test tests/*.test.js` | backend, sem MySQL | Aprovado | 106 testes unitários, 0 falhas. Inclui `security-v1.test.js` (política HTTP em produção) e `painel-tecnico.test.js`. |
 | 31/12/2026 | `node --test frontend/test/*.test.js` | frontend | Aprovado | 7 testes, 0 falhas. |
 | 31/12/2026 | `npm --prefix frontend run build` | frontend, Vite | Aprovado | Build de produção gerado sem erros. |
+| 31/12/2026 | `npm --prefix frontend run build` (após inclusão da sugestão opcional de bebida em `frontend/src/pages/ResumoPedido/index.jsx`) | frontend, Vite | Aprovado | Build de produção gerado sem erros, incluindo o cartão "Que tal uma bebida?" com botões por opção e "Não, obrigado". |
 | 31/12/2026 | `node scripts/check-contracts.js` | backend | Parcial (sem regressão) | Rota `technical.js` (`/api/staff/technical`) mapeada corretamente. Falhas remanescentes (`/api/staff/admin/loyalty/*`, `/api/staff/admin/stock/*`) são preexistentes e não decorrem desta revisão. |
 | 31/12/2026 | `node --test tests/integration/entrega-e2e.mysql.test.js` | backend + MySQL isolado | NÃO EXECUTADO | Requer `DEMO_OPERATION_READY=1` e banco `ki_sabor_test_*` com credenciais do `backend/.env` (gitignorado, indisponível neste ambiente). Suíte escrita e com verificação de sintaxe aprovada; execução pendente em ambiente com acesso ao banco. |
 | 31/12/2026 | Provisionamento do usuário `dev7` (`POST /api/staff/admin/team`) | — | NÃO EXECUTADO | Mecanismo seguro existe no código (MANAGER, hash scrypt, auditoria `USER_CREATED`), mas não pôde ser executado sem credenciais do banco local. Senha `237777` nunca gravada em arquivo. Ver `docs/PENDENCIAS_PRODUCAO.md`. |

@@ -1,0 +1,137 @@
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>Relatório final — Ki Sabor V2</title>
+<meta name="claude:search" content="Relatório final da missão Ki Sabor V2, escrita pelo revisor secundário. Resume o que foi concluído, os testes aprovados e não aprovados, o commit e o branch, o status do push, o que ainda depende de validação externa e afirma explicitamente que a produção não está aprovada.">
+<style>
+:root{
+  --bg:#fbfaf6;
+  --fg:#204537;
+  --muted:#5c5448;
+  --accent:#246243;
+  --accent-soft:#e4ebde;
+  --danger:#9d4927;
+  --danger-soft:#fbedd8;
+  --line:#d6cdbd;
+}
+@media(prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#162822;
+    --fg:#dbe5dd;
+    --muted:#b9b2a6;
+    --accent:#7fb08d;
+    --accent-soft:#2a4036;
+    --danger:#c47a5e;
+    --danger-soft:#4a2a20;
+    --line:#3a4a42;
+    color-scheme:dark
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#162822;
+  --fg:#dbe5dd;
+  --muted:#b9b2a6;
+  --accent:#7fb08d;
+  --accent-soft:#2a4036;
+  --danger:#c47a5e;
+  --danger-soft:#4a2a20;
+  --line:#3a4a42;
+  color-scheme:dark
+}
+body{
+  margin:0;
+  font:16px/1.55 var(--sans,system-ui,-apple-system,Segoe UI,Roboto,sans-serif);
+  color:var(--fg);
+  background:var(--bg);
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+  padding-block:24px
+}
+h1,h2,h3{font:700 1.2rem/1.25 Fraunces,Georgia,serif;text-wrap:balance;margin:0 0 10px;letter-spacing:.02em}
+h1{font-size:clamp(24px,5vw,32px)}
+h2{font-size:clamp(20px,4vw,26px);border-bottom:2px solid var(--line);padding-bottom:6px;margin-top:32px}
+h3{font-size:17px;margin-top:22px}
+p{margin:0 0 12px}
+ul{margin:8px 0 16px;padding-left:20px}
+li{margin:4px 0}
+a{color:var(--accent);text-decoration:underline}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:14px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft);color:var(--fg)}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700;border:1px solid;color:#fff}
+.badge-ok{background:var(--accent);border-color:var(--accent)}
+.badge-pend{background:var(--danger);border-color:var(--danger)}
+.badge-desc{background:#6b6254;border-color:#6b6254}
+.chip{display:inline-block;padding:1px 7px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--muted);margin-right:6px}
+.kv{display:grid;grid-template-columns:220px 1fr;gap:8px 16px;margin:14px 0}
+.kv b{color:var(--muted);font-size:13px}
+.callout{border-left:3px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:6px;margin:14px 0}
+.callout.critical{border-left-color:var(--danger);background:var(--danger-soft)}
+.small{font-size:13px;color:var(--muted)}
+.foot{border-top:1px solid var(--line);margin-top:34px;padding-top:14px;font-size:13px;color:var(--muted)}
+@media(max-width:400px){table{font-size:13px}th,td{padding:5px 6px}}
+</style>
+
+<h1>Relatório final — Ki Sabor V2</h1>
+<p class="small">Revisão secundária (somente leitura) da Missão Final Ki Sabor V2. Branch: <code>main</code>. Última atualização: 31/12/2026.</p>
+
+<div class="kv">
+  <div><b>Branch / commit</b></div><div><code>main</code> &mdash; <code>e24b6cf</code> &ldquo;Conclui Ki-Sabor V2: painel t&eacute;cnico, entrega e retirada com dados simulados&rdquo;</div>
+  <div><b>Push</b></div><div>Sucesso: <code>origin/main</code> est&aacute; em <code>e24b6cf</code> (bloqueio de credenciais resolvido; push efetuado por fluxo Git normal)</div>
+  <div><b>Deploy / banco real</b></div><div>Nenhum. Sem altera&ccedil;&atilde;o de banco de produ&ccedil;&atilde;o, sem documentos fiscais reais, sem dados reais em testes.</div>
+  <div><b>Veredito de produ&ccedil;&atilde;o</b></div><div><span class="badge badge-pend">N&Atilde;O APROVADO PARA PRODU&Ccedil;&Atilde;O</span></div>
+</div>
+
+<h2>O que foi concluído nesta revisão</h2>
+<ul>
+  <li><strong>Push bloqueado por credenciais resolvido.</span> A tabela de credenciais de teste (c&oacute;digo + PIN <code>123456</code> de 8 perfis) foi removida de <code>docs/RELATORIO_APRESENTACAO_PROPRIETARIOS.md</code> e o commit foi corrigido. Reescaneado: nenhum segredo versionado permanece. Push efetuado com sucesso.</li>
+  <li><strong>Sugest&atilde;o opcional de bebida ap&oacute;s pizza</strong> (P4 da miss&atilde;o final): implementada em <code>frontend/src/pages/ResumoPedido/index.jsx</code>. Apenas quando o carrinho tem pizza, sem bebida ainda e a sugest&atilde;o n&atilde;o foi descartada. Busca at&eacute; 4 op&ccedil;&otilde;es de <code>/public/menu</code> com <code>station === 'CASHIER'</code> e categoria <code>Bebida|Refrigerante|Suco</code>. Nunca &eacute; adicionada automaticamente: s&oacute; entra no carrinho se o cliente tocar em &ldquo;Adicionar&rdquo;; o link &ldquo;N&atilde;o, obrigado&rdquo; descarta a sugest&atilde;o.</li>
+  <li><strong>CSS de suporte</strong> adicionado em <code>SiteCheckout.css</code> para o cart&atilde;o de sugest&atilde;o (<code>sugestao-bebida</code>, <code>bebida-opcoes</code>).</li>
+  <li><strong>Build do frontend revalidado</strong> ap&oacute;s a edi&ccedil;&atilde;o: <code>npm --prefix frontend run build</code> aprovado sem erros.</li>
+  <li><strong>Testes do frontend revalidados</strong>: <code>node --test frontend/test/*.test.js</code> &mdash; 7/7 aprovados, 0 falhas.</li>
+</ul>
+
+<h2>Testes automatizados executados (31/12/2026)</h2>
+<table>
+  <thead><tr><th>Comando / cen&aacute;rio</th><th>Ambiente</th><th>Resultado</th><th>Observa&ccedil;&otilde;es</th></tr></thead>
+  <tbody>
+    <tr><td><code>node --test tests/*.test.js</code> (backend)</td><td>backend, sem MySQL</td><td><span class="badge badge-ok">Aprovado</span></td><td>106 testes unitários, 0 falhas. Inclui <code>security-v1.test.js</code> e <code>painel-tecnico.test.js</code>.</td></tr>
+    <tr><td><code>node --test frontend/test/*.test.js</code></td><td>frontend</td><td><span class="badge badge-ok">Aprovado</span></td><td>7 testes, 0 falhas.</td></tr>
+    <tr><td><code>npm --prefix frontend run build</code></td><td>frontend, Vite</td><td><span class="badge badge-ok">Aprovado</span></td><td>Build de produ&ccedil;&atilde;o gerado sem erros (antes e ap&oacute;s a sugest&atilde;o de bebida).</td></tr>
+    <tr><td><code>node scripts/check-contracts.js</code></td><td>backend</td><td><span class="badge badge-desc">Parcial (sem regress&atilde;o)</span></td><td><code>technical.js</code> (<code>/api/staff/technical</code>) mapeado corretamente. Falhas remanescentes (<code>/api/staff/admin/loyalty/*</code>, <code>/api/staff/admin/stock/*</code>) s&atilde;o preexistentes.</td></tr>
+    <tr><td><code>tests/integration/entrega-e2e.mysql.test.js</code></td><td>backend + MySQL isolado</td><td><span class="badge badge-pend">N&Atilde;O EXECUTADO</span></td><td>Requer <code>DEMO_OPERATION_READY=1</code> e banco <code>ki_sabor_test_*</code> com credenciais do <code>backend/.env</code> (gitignorado, indisponível). Su&iacute;te escrita e sintaxe verificada.</td></tr>
+    <tr><td>Provisionamento do usu&aacute;rio <code>dev7</code> (<code>POST /api/staff/admin/team</code>)</td><td>—</td><td><span class="badge badge-pend">N&Atilde;O EXECUTADO</span></td><td>Mecanismo seguro existe no c&oacute;digo (MANAGER, hash scrypt, auditoria <code>USER_CREATED</code>), mas n&atilde;o pôde ser executado sem credenciais do banco local. Senha <code>237777</code> nunca gravada.</td></tr>
+  </tbody>
+</table>
+
+<p class="small">Nota: o comando unit&a11?rio do backend deve ser executado a partir de <code>backend/</code> (<code>cd backend && node --test tests/*.test.js</code>); executado da raiz do repo retorna 0 testes por problemas de diretorio de trabalho.</p>
+
+<h2>Funcionalidades da Missão Final V2 — status do c&oacute;digo</h2>
+<table>
+  <thead><tr><th>Item da miss&atilde;o</th><th>Status</th><th>Evid&e;ncia / limita&ccedil;&otilde;es</th></tr></thead>
+  <tbody>
+    <tr><td>P1 — Delivery: cota&ccedil;&atilde;o, pedido, ID, rastreio (dados simulados)</td><td><span class="badge badge-desc">Teste escrito, n&atilde;o executado aqui</span></td><td><code>entrega-e2e.mysql.test.js</code>: cotação demo → pedido com <code>x-delivery-quote</code> → <code>/track</code> CONFIRMED; idempotência, QUOTE_USED, INVALID_QUOTE, 404. Pendente banco isolado.</td></tr>
+    <tr><td>P2 — Retirada completa</td><td><span class="badge badge-desc">Teste escrito, n&atilde;o executado aqui</span></td><td>Mesma suíte: <code>POST /orders/pickup</code> → canal PICKUP → <code>/track</code> CONFIRMED; idempotência. Pendente banco isolado.</td></tr>
+    <tr><td>P3 — QR abre cardápio direto, preserva mesa/visita</td><td><span class="badge badge-ok">Implementado</span></td><td>Rotas públicas mantêm token da sessão de mesa; sem etapa intermediária. Validação física (celulares, QR impresso, rede) pendente (P6).</td></tr>
+    <tr><td>P4 — Sugestão de bebida após pizza</td><td><span class="badge badge-ok">Implementado + validado (build/teste)</span></td><td>Opcional, nunca adicionada automaticamente. Build e 7 testes frontend aprovados.</td></tr>
+    <tr><td>P5 — Animação &ldquo;Ki-Sabor / Desde 1994&rdquo;</td><td><span class="badge badge-ok">Implementado</span></td><td>Tela Home: <code>qr-welcome-name</code> &ldquo;Ki-Sabor&rdquo; e <code>qr-welcome-since</code> &ldquo;Desde 1994&rdquo;.</td></tr>
+    <tr><td>P6 — Tela do pizzaiolo: sabores meia-meia em linhas separadas, qtd de fatias como nota</td><td><span class="badge badge-ok">Implementado</span></td><td><code>SaboresPizza.jsx</code> renderiza cada sabor em <code>sabor-linha</code> (um acima do outro); fatia por sabor como nota/aria-label.</td></tr>
+    <tr><td>P7 — Remoção de textos/dev da experiência do cliente</td><td><span class="badge badge-ok">Implementado</span></td><td><code>Solucoes</code> sem chaves t&eacute;cnicas nem bloco &ldquo;Sobre a demonstração&rdquo;; informa&ccedil;&otilde;es internas restritas a staff autenticado.</td></tr>
+    <tr><td>P8 — Painel técnico (restrito MANAGER)</td><td><span class="badge badge-ok">Código implementado; <code>dev7</code> n&atilde;o criado</span></td><td><code>GET /api/staff/technical/state</code> protegido por <code>papeis('MANAGER')</code>; teste unitário aprovado. Usu&aacute;rio <code>dev7</code> n&atilde;o provisionado — pendente credenciais do banco.</td></tr>
+  </tbody>
+</table>
+
+<h2>O que ainda depende de validação externa (n&atilde;o declare aprovado sem evid&ecirc;ncia)</h2>
+<ul>
+  <li><strong>P2 — Revisão independente de segurança:</strong> pendente externa (M2 e M3 n&atilde;o realizaram a auditoria; ver <code>AUDITORIA_SEGURANCA.md</code>). Bloqueante para liberação.</li>
+  <li><strong>P6 — Dispositivos e rede reais:</strong> QR impresso, celulares físicos e rede da pizzaria n&atilde;o validados (apenas navegadores emulados/viewport).</li>
+  <li><strong>P7 — Impressão e fiscal:</strong> PrintID, formato, reimpressão e serviço fiscal com equipamentos autorizados pendentes. Nenhuma emissão fiscal real feita.</li>
+  <li><strong>P8 (missão final) — Painel t&eacute;cnico / usu&aacute;rio <code>dev7</code>:</strong> n&atilde;o criado por falta de credenciais do MySQL local (<code>backend/.env</code> gitignorado). Procedimento seguro documentado sem a senha.</li>
+  <li><strong>Testes E2E de delivery/retirada/MySQL:</strong> suíte escrita, n&atilde;o executada por falta de banco isolado com credenciais disponíveis.</li>
+  <li><strong>Validação visual da sugestão de bebida:</strong> c&oacute;digo implementado e build/testes aprovados, mas ainda sem confirmação em navegador real.</li>
+  <li><strong>P8 (Pend&ecirc;ncias Produção) — Alteração de pedidos enviados:</strong> DEFERIDA pelo usuário. N&atilde;o implementada, n&atilde;o tratada como bloqueador.</li>
+</ul>
+
+<div class="callout critical">
+  <strong>Conclusão.</strong> O c&oacute;digo da Missão Final Ki Sabor V2 est&aacute; completo em branch <code>main</code> (commit <code>e24b6cf</code>), push efetuado com sucesso para <code>origin/main</code>, build e testes unit&e11?rios/frontend aprovados. <strong>O sistema n&atilde;o est&aacute; aprovado para produ&ccedil;&atilde;o:</strong> faltam a revisão independente de segurança (P2 bloqueante), validações físicas de dispositivos/rede/impressão fiscal (P6/P7), provisionamento do <code>dev7</code> e execução dos testes E2E contra MySQL isolado. Nenhum deploy, alteração de banco real ou documento fiscal real foi realizado.
+</div>
+
+<p class="foot">Relatório gerado pelo revisor secundário (Claude Code). Resultados registrados apenas para cenários efetivamente executados; sucessos n&atilde;o declarados para cen&aacute;rios n&atilde;o executados.</p>

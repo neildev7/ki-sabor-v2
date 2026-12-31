@@ -34,6 +34,49 @@ export default function ResumoPedido() {
   const [carrinho, setCarrinho] = useState(() => {
     try { return JSON.parse(sessionStorage.getItem(CART_KEY) || '[]'); } catch { return []; }
   });
+  // Sugestão opcional de bebida após o cliente colocar uma pizza no pedido.
+  // Nunca é adicionada automaticamente: só entra no carrinho se o cliente tocar em "Adicionar".
+  const [bebidas, setBebidas] = useState([]);
+  const [sugestaoDescartada, setSugestaoDescartada] = useState(false);
+
+  useEffect(() => {
+    const temPizza = carrinho.some(i => i.isPizza !== false);
+    const temBebida = carrinho.some(i => i.isDrink);
+    if (!(temPizza && !temBebida && !sugestaoDescartada)) return;
+    if (bebidas.length > 0) return;
+    api.get('/public/menu').then(({data: menu}) => {
+      const opcoes = (menu.products || []).filter(
+        p => p.station === 'CASHIER' && /Bebida|Refrigerante|Suco/i.test(String(p.category || ''))
+      );
+      setBebidas(opcoes.slice(0, 4));
+    }).catch(() => {});
+  }, [carrinho, sugestaoDescartada]);
+
+  function adicionarBebida(produto) {
+    const item = {
+      key: crypto.randomUUID(),
+      id: crypto.randomUUID(),
+      flavorIds: [Number(produto.id)],
+      flavorNames: [produto.name],
+      sliceCounts: null,
+      sizeCode: '',
+      sizeName: 'Unidade',
+      isPizza: false,
+      isDrink: true,
+      quantity: 1,
+      notes: '',
+      crustId: null,
+      crustName: null,
+      crustCents: 0,
+      unitEstimateCents: Number(produto.price_cents || 0),
+      estimateCents: Number(produto.price_cents || 0),
+      serviceTiming: 'WITH_PIZZA',
+    };
+    setCarrinho([...carrinho, item]);
+    setSugestaoDescartada(true);
+    setBebidas([]);
+  }
+
   const [enviando, setEnviando] = useState(false);
   const [erro, setErro] = useState('');
 
@@ -168,6 +211,20 @@ export default function ResumoPedido() {
             </div>
           </article>
         ))}
+        {!!carrinho.length && carrinho.some(i => i.isPizza !== false) && !carrinho.some(i => i.isDrink) && !sugestaoDescartada && bebidas.length > 0 && (
+          <section className="site-details sugestao-bebida">
+            <h2>Que tal uma bebida?</h2>
+            <p>Sugestão para acompanhar sua pizza. Nada é adicionado automaticamente — escolha apenas se quiser.</p>
+            <div className="bebida-opcoes">
+              {bebidas.map(b => (
+                <button key={b.id} type="button" className="house-action" onClick={() => adicionarBebida(b)} disabled={enviando}>
+                  {b.name} · {formatarReais(b.price_cents)}
+                </button>
+              ))}
+              <button type="button" className="house-link" onClick={() => setSugestaoDescartada(true)}>Não, obrigado</button>
+            </div>
+          </section>
+        )}
         {!!carrinho.length&&mesa&&<section className="site-details"><h2>Pedir por pessoa</h2><p>Os nomes e valores são compartilhados com os celulares da mesa.</p><div className="member-add"><label htmlFor="nome-pessoa">Nome da pessoa</label><div><input id="nome-pessoa" value={novaPessoa} maxLength={60} onChange={e=>setNovaPessoa(e.target.value)} onKeyDown={e=>{if(e.key==='Enter'){e.preventDefault();adicionarPessoa()}}}/><button type="button" className="house-link" onClick={adicionarPessoa}>Adicionar</button></div></div>{erroPessoas&&<p role="alert">{erroPessoas}</p>}{pessoas.length>0&&<label>Quem está fazendo este pedido<select value={pessoa} onChange={e=>setPessoa(e.target.value)} required><option value="">Escolha uma pessoa</option>{pessoas.map(m=><option key={m.id} value={String(m.id)}>{m.name} · {formatarReais(m.totalCents)} · #{m.id}</option>)}</select></label>}</section>}
         {!!carrinho.length&&(site||dine||(mesa&&tokenMesa===''))&&<IdentificacaoPedido contato={contato} aoAlterar={dados=>{edited();setContact(dados)}} ocupado={enviando||saved}/>}
         {!!carrinho.length&&site&&<DadosDoPedidoOnline delivery={entrega} onEdit={edited} busy={enviando} quote={cotacao} setQuote={setQuote} setBlocked={setBlocked}/>}
