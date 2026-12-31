@@ -7,21 +7,21 @@ import {Brand as Marca,Icon as Icone,Dialog as CaixaDeDialogo} from '../../compo
 import './Solucoes.css';
 
 const modules = [
-  { id:'whatsapp', name:'WhatsApp com IA', description:'Pedidos e avisos pelo WhatsApp.', type:'Integração', key:'Token da API oficial do WhatsApp' },
+  { id:'whatsapp', name:'WhatsApp com IA', description:'Pedidos e avisos pelo WhatsApp.', type:'Integração' },
   { id:'waiter', name:'App Garçom', description:'Pedidos e entregas por mesa, com filtro para cada salão.', type:'Disponível' },
-  { id:'stone', name:'App Garçom Stone', description:'Pedidos e pagamentos pela maquininha.', type:'Integração', key:'Credenciais Stone' },
+  { id:'stone', name:'App Garçom Stone', description:'Pedidos e pagamentos pela maquininha.', type:'Integração' },
   { id:'courier', name:'App Entregador', description:'Paradas da rota e acertos com o caixa da frente.', type:'Disponível' },
   { id:'pdv', name:'PDV / Caixa', description:'Vendas por mesa e fechamento de cada caixa.', type:'Disponível' },
   { id:'kds', name:'Monitor de Cozinha (KDS)', description:'Filas de preparo para cozinha e pizzaiolo.', type:'Disponível' },
-  { id:'fiscal', name:'Emissão Fiscal', description:'Comprovante em PDF e impressão. NFC-e depende de emissor configurado.', type:'Integração', key:'Certificado e credencial fiscal' },
+  { id:'fiscal', name:'Emissão Fiscal', description:'Comprovante em PDF e impressão. NFC-e depende de emissor configurado.', type:'Integração' },
   { id:'finance', name:'Financeiro', description:'Abertura, sangrias, suprimentos e fechamento.', type:'Disponível' },
   { id:'stock', name:'Estoque', description:'Saldo e consumo dos ingredientes.', type:'Indisponível' },
-  { id:'online', name:'Pagamento online', description:'Pix ou cartão antes do preparo.', type:'Integração', key:'Chaves do provedor de pagamento' },
-  { id:'tef', name:'Pagamento TEF', description:'Pagamento na maquininha ligado ao caixa.', type:'Integração', key:'Credenciais do adquirente / TEF' },
+  { id:'online', name:'Pagamento online', description:'Pix ou cartão antes do preparo.', type:'Integração' },
+  { id:'tef', name:'Pagamento TEF', description:'Pagamento na maquininha ligado ao caixa.', type:'Integração' },
   { id:'loyalty', name:'Programa de fidelidade', description:'Cashback e cupons.', type:'Indisponível' },
   { id:'marketing', name:'Marketing', description:'Campanhas e promoções.', type:'Indisponível' },
   { id:'reports', name:'Relatórios avançados', description:'Vendas por período e tempo de preparo.', type:'Disponível' },
-  { id:'scale', name:'Balança', description:'Venda de produtos por peso.', type:'Integração', key:'Driver e configuração da balança' },
+  { id:'scale', name:'Balança', description:'Venda de produtos por peso.', type:'Integração' },
 ];
 
 const routes = {waiter:'/garcom',courier:'/motoboy',pdv:'/caixa',kds:'/cozinha',finance:'/caixa',reports:'/dashboard'};
@@ -94,12 +94,6 @@ export default function Solucoes() {
           <div><strong>{item.type}</strong>{item.key&&<small>{item.key}</small>}</div>
           {routes[item.id]?<button onClick={()=>navegar(routes[item.id])}>Abrir <Icone name="arrow"/></button>:<small>Indisponível para uso nesta tela</small>}
         </article>)}
-      </section>
-      <section id="integracoes">
-        <h2>Sobre a demonstração</h2>
-        <p>Os pedidos de teste aparecem na cozinha, no caixa do salão e nos relatórios. A frente cuida das retiradas e dos motoboys.</p>
-        <p>WhatsApp, Stone, emissão fiscal, pagamento online, TEF e balança dependem de integração com os fornecedores.</p>
-        <button className="house-action" onClick={()=>navegar('/login')}>Entrar na operação <Icone name="arrow"/></button>
       </section>
       </details>
       <footer className="casa-bar"><Marca/><button className="house-link" onClick={()=>window.scrollTo({top:0})}>Voltar ao topo</button></footer>

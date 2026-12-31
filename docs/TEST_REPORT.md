@@ -66,3 +66,14 @@ Esta cobertura é majoritariamente unitária e estática. Ela não substitui flu
 ## Critério para atualização deste relatório
 
 Cada novo resultado deve conter data, comando ou cenário, ambiente, resultado e qualquer falha observada. Não registrar sucesso para cenário que não foi executado.
+
+## Execuções de 31/12/2026 (Ki Sabor V2 — ambiente de revisão, sem banco real)
+
+| Data | Comando / cenário | Ambiente | Resultado | Observações |
+|---|---|---|---|---|
+| 31/12/2026 | `node --test tests/*.test.js` | backend, sem MySQL | Aprovado | 106 testes unitários, 0 falhas. Inclui `security-v1.test.js` (política HTTP em produção) e `painel-tecnico.test.js`. |
+| 31/12/2026 | `node --test frontend/test/*.test.js` | frontend | Aprovado | 7 testes, 0 falhas. |
+| 31/12/2026 | `npm --prefix frontend run build` | frontend, Vite | Aprovado | Build de produção gerado sem erros. |
+| 31/12/2026 | `node scripts/check-contracts.js` | backend | Parcial (sem regressão) | Rota `technical.js` (`/api/staff/technical`) mapeada corretamente. Falhas remanescentes (`/api/staff/admin/loyalty/*`, `/api/staff/admin/stock/*`) são preexistentes e não decorrem desta revisão. |
+| 31/12/2026 | `node --test tests/integration/entrega-e2e.mysql.test.js` | backend + MySQL isolado | NÃO EXECUTADO | Requer `DEMO_OPERATION_READY=1` e banco `ki_sabor_test_*` com credenciais do `backend/.env` (gitignorado, indisponível neste ambiente). Suíte escrita e com verificação de sintaxe aprovada; execução pendente em ambiente com acesso ao banco. |
+| 31/12/2026 | Provisionamento do usuário `dev7` (`POST /api/staff/admin/team`) | — | NÃO EXECUTADO | Mecanismo seguro existe no código (MANAGER, hash scrypt, auditoria `USER_CREATED`), mas não pôde ser executado sem credenciais do banco local. Senha `237777` nunca gravada em arquivo. Ver `docs/PENDENCIAS_PRODUCAO.md`. |

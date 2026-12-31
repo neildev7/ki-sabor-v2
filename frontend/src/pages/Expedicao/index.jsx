@@ -1,5 +1,6 @@
 import {pizzaSizeName as nomeDoTamanhoDaPizza} from '../../lib/pizzaSizes.js';
 import {Brand as Marca} from '../../components/House';
+import SaboresPizza from '../../components/SaboresPizza';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../../services/api';
@@ -11,7 +12,7 @@ import {minutesSince,waitLabel} from '../../lib/serviceTime';
 function groupOrders(itens) {
   const byOrder = new Map();
   for (const item of itens || []) {
-    const pedidoId = Number(item.order_id ?? item.id);
+    const pedidoId = Number(item.order_id ?? item.id ?? 0);
     if (!byOrder.has(pedidoId)) {
       byOrder.set(pedidoId, {
         id: pedidoId,
@@ -106,7 +107,7 @@ export default function Expedicao({ user: usuario,desk: posto,onCount,onChange: 
           return (
             <article className="dispatch-ticket ready" key={pedido.id}>
               <header><div><span className="dispatch-overline">{{TABLE:'Mesa · QR',ASSISTED:'Salão',COUNTER:'Balcão',DELIVERY:'Entrega',PICKUP:'Retirada'}[pedido.channel] || 'Atendimento'}</span><h2>{orderLabel(pedido)}</h2><small>Pedido #{pedido.id}</small></div><span className={`dispatch-age ${age >= 25 ? 'late' : age >= 15 ? 'attention' : ''}`}>{waitLabel(age)}</span></header>
-              <ul className="dispatch-items">{pizzas.length?pizzas.map((item) => <li key={item.item_id}><span className="dispatch-pizza-mark" aria-hidden="true">P</span><span><strong>{item.quantity}× {item.flavors}</strong><small>{nomeDoTamanhoDaPizza(item.size_code)}{item.crust_name ? ` · Borda: ${item.crust_name}` : ''}{item.notes ? ` · ${item.notes}` : ''}</small></span></li>):<li><span><strong>Sem pizza neste pedido</strong><small>Confira o pedido e libere para o atendimento.</small></span></li>}</ul>
+              <ul className="dispatch-items">{pizzas.length?pizzas.map((item) => <li key={item.item_id}><span className="dispatch-pizza-mark" aria-hidden="true">P</span><span><strong>{item.quantity}×</strong><SaboresPizza flavors={item.flavors} className="dispatch-sabores"/><small>{nomeDoTamanhoDaPizza(item.size_code)}{item.crust_name ? ` · Borda: ${item.crust_name}` : ''}{item.notes ? ` · ${item.notes}` : ''}</small></span></li>):<li><span><strong>Sem pizza neste pedido</strong><small>Confira o pedido e libere para o atendimento.</small></span></li>}</ul>
               <footer><span>{posto==='FRONT'?'Confirme que o pedido está pronto para sair.':'Anote a identificação no papel e deixe junto da pizza.'}</span><button type="button" disabled={busyOrder !== null} onClick={() => release(pedido)}>{busyOrder === pedido.id ? 'Liberando…' : pedido.tableNumber ? 'Liberar para garçons' : 'Liberar pedido'}</button></footer>
             </article>
           );

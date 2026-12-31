@@ -11,6 +11,7 @@ import { kdsRouter as roteadorDoKds } from './src/routes/kds.js';
 import { pdvRouter as roteadorDoPdv } from './src/routes/pdv.js';
 import { adminRouter as roteadorDaGerencia } from './src/routes/admin.js';
 import { dashboardRouter as roteadorDoPainel } from './src/routes/dashboard.js';
+import { technicalRouter as roteadorTecnico } from './src/routes/technical.js';
 import { operationsRouter as roteadorDeOperacoes } from './src/routes/operations.js';
 import { goLiveRouter as roteadorDeImplantacao } from './src/routes/golive.js';
 import { deliveryRouter as roteadorDeEntregas } from './src/routes/delivery.js';
@@ -45,6 +46,7 @@ app.use('/api/staff/pdv',roteadorDoPdv());
 app.use('/api/staff/admin',roteadorDaGerencia(ambiente));
 app.use('/api/staff/customers',roteadorDeClientes(ambiente));
 app.use('/api/staff/dashboard',roteadorDoPainel());
+app.use('/api/staff/technical',roteadorTecnico());
 app.use('/api/staff/operations',roteadorDeOperacoes());
 app.use('/api/staff/delivery',roteadorDeEntregas(ambiente));
 app.use('/api/staff/golive',roteadorDeImplantacao(ambiente));
@@ -52,7 +54,7 @@ app.use('/api',(requisicao,resposta)=>resposta.status(404).json({error:'NOT_FOUN
 app.use(tratarErro);
 export default app;
 if(import.meta.main){
-  const host=ambiente.nodeEnv==='production'?'0.0.0.0':'127.0.0.1';
+  const host=ambiente.host||(ambiente.nodeEnv==='production'?'0.0.0.0':'127.0.0.1');
   const servidor=configurarLimitesDoServidor(app.listen(ambiente.port,host,()=>console.log(`API Ki-Sabor na porta ${ambiente.port}`)));
   const stopWhatsApp=ambiente.whatsapp.enabled ? iniciarFilaDoWhatsApp(ambiente) : null;
   process.on('SIGTERM',()=>{stopWhatsApp?.();servidor.close(()=>process.exit(0));});

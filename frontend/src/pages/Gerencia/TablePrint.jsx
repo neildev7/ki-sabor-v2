@@ -2,7 +2,7 @@ import {useMemo, useState} from 'react';
 import {Brand as Marca,Dialog as CaixaDeDialogo,Icon as Icone} from '../../components/House';
 import './TablePrint.css';
 
-const qrUrl = numero => `/api/staff/admin/tables/${numero}/qr.svg`;
+const qrUrl = numero => `/api/staff/admin/tables/${numero}/qr.svg?origin=${encodeURIComponent(window.location.origin)}`;
 
 function TablePrint({number: numero,onClose: aoFechar}) {
  const [estado,definirEstado]=useState('loading');

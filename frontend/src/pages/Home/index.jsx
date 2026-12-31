@@ -13,8 +13,6 @@ function Inicio() {
    window.addEventListener('hashchange',onHash);
    return ()=>window.removeEventListener('hashchange',onHash);
  },[]);
- const [proof,setProof]=useState(null);
- const [codigo,setCode]=useState('');
  const [ocupado,definirOcupado]=useState(false);
  const [erro,definirErro]=useState('');
  const [entrada,setEntry]=useState(null);
@@ -29,10 +27,6 @@ function Inicio() {
    definirErro('');
    try{
      const {data: dados}=await api.post('/public/table/session',dadosPedido);
-     if(dados.needsPresence){
-       setProof({token:dadosPedido.token,number:dados.tableNumber});
-       return;
-     }
      iniciarAtendimentoNaMesa(dados);
      const selection=await lerRascunho();
      if(selection.items.length){setDraft(selection);setEntry(dados.tableNumber)}
@@ -53,7 +47,7 @@ function Inicio() {
    if(bruto.startsWith('visita='))verify({pass:bruto.slice(7)});
    else verify({token:bruto.replace(/^token=/,'')});
  },[]);
- useEffect(()=>{if(!boasVindas)return;const timer=setTimeout(()=>setBoasVindas(false),2600);return()=>clearTimeout(timer)},[boasVindas]);
+ useEffect(()=>{if(!boasVindas)return;const timer=setTimeout(()=>setBoasVindas(false),3100);return()=>clearTimeout(timer)},[boasVindas]);
  function escolher(canal){
    escolherCanal(canal);
    go('/cardapio?modo=celular');
@@ -77,21 +71,14 @@ function Inicio() {
       <p>Você já escolheu {rascunho.items.reduce((n,p)=>n+p.quantity,0)} {rascunho.items.reduce((n,p)=>n+p.quantity,0)===1?'item':'itens'} neste aparelho. Confira antes de enviar.</p>
       <button className="house-action" onClick={()=>resume(true)}>Revisar pedido</button>
       <button className="house-link" onClick={()=>resume(false)}>Começar de novo</button>
-     </div>:proof?<form className="entry-form" onSubmit={e=>{e.preventDefault();verify({token:proof.token,code: codigo})}}>
-      <span className="house-label">Mesa {proof.number}</span><h1>Confirme sua mesa</h1>
-      <p>Peça ao garçom a liberação deste celular. Digite os seis números que ele mostrar aqui na mesa.</p>
-      <label>Liberação da mesa<input className="entry-pin" inputMode="numeric" autoComplete="off" pattern="[0-9]{6}" maxLength={6} required value={codigo} onChange={e=>setCode(e.target.value.replace(/\D/g,''))}/></label>
-      {mensagem}
-      <button className="house-action" disabled={ocupado||codigo.length!==6}>{ocupado?'Conferindo…':'Abrir mesa'}</button>
-      <button type="button" className="house-link" onClick={()=>{setProof(null);definirErro('')}} disabled={ocupado}>Voltar ao site</button>
-     </form>:ocupado?<p role="status">Conferindo sua mesa…</p>:<>
+     </div>:ocupado?<p role="status">Liberando sua mesa…</p>:<>
       <span className="house-label">Pedir pelo site</span>
       <h1>Como vai ser hoje?</h1>
       {mensagem}
       {hasVisit&&<Link className="entry-visit" to="/atendimento-mesa" onClick={()=>escolherCanal('TABLE')}>Voltar à mesa {mesa}<Icone name="arrow"/></Link>}
       <div className="entry-choices">
        <Opcao title="Retirar no balcão" icon="bag" onClick={()=>escolher('PICKUP')}>Acompanhe o preparo e pague ao retirar.</Opcao>
-       <Opcao title="Comer na pizzaria" icon="slice" onClick={()=>escolher('DINE_IN')}>Escolha agora. Na mesa, leia o QR e confirme com a equipe.</Opcao>
+       <Opcao title="Comer na pizzaria" icon="slice" onClick={()=>escolher('DINE_IN')}>Escolha agora. Leia o QR da mesa e peça direto pelo celular.</Opcao>
        <Opcao title="Delivery" icon="pin" onClick={()=>escolher('DELIVERY')}>Consulte o frete para Lorena ou Canas.</Opcao>
       </div>
       {ultimo&&sessionStorage.getItem('ks_tracking')&&<Link to={'/status/'+ultimo} className="house-link entry-track">Acompanhar pedido #{ultimo}<Icone name="arrow"/></Link>}

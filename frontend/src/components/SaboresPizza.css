@@ -1,0 +1,3 @@
+.sabores-pizza { display: flex; flex-direction: column; gap: 2px; line-height: 1.35; }
+.sabor-linha { display: flex; align-items: baseline; gap: 6px; }
+.sabor-vazio { font-size: 0.85rem; color: #6b7280; font-style: italic; }

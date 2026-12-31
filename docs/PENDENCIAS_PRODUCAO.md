@@ -51,3 +51,29 @@ O registro abaixo foi preservado.
 | Média | Alteração de pedido enviado | A interface testada permite cancelar pedidos elegíveis. Não foi demonstrada edição de itens já enviados. Confirmar o procedimento operacional desejado. |
 
 Não houve deploy ou alteração do banco real. Nenhuma das pendências acima deve ser considerada resolvida apenas pelo sucesso dos testes locais.
+
+
+## Missão Final Ki Sabor V2 — situação atual (31/12/2026)
+
+Itens da missão do proprietário (P1–P8 da missão final). Código pronto; validações que dependem de banco real isolado não puderam ser executadas neste ambiente de revisão porque as credenciais do MySQL local estão em `backend/.env` (arquivo secreto, gitignorado, indisponível aqui).
+
+| Item da missão | Status | Evidência / limitações |
+|---|---|---|
+| P1 — Delivery: cotação, pedido, ID do pedido, rastreio (dados simulados) | TESTE ESCRITO, NÃO EXECUTADO AQUI | `backend/tests/integration/entrega-e2e.mysql.test.js`: cotação demo (`MATRIZ`) → pedido com `x-delivery-quote` → `/track` (CONFIRMED, canal DELIVERY); idempotência, cotação já usada (QUOTE_USED), token inválido (INVALID_QUOTE), rastreio desconhecido (404). Requer `DEMO_OPERATION_READY=1` e banco MySQL isolado com credenciais do backend/.env. |
+| P2 — Retirada completa | TESTE ESCRITO, NÃO EXECUTADO AQUI | Mesma suíte: `POST /orders/pickup` → pedido canal PICKUP → `/track` CONFIRMED; idempotência (mesma chave não duplica). Mesmo limitação de banco. |
+| P3 — QR abre cardápio direto, preserva mesa/visita | IMPLEMENTADO (Missões 2/3) | Rotas públicas mantêm o token da sessão de mesa; não há etapa intermediária de visualização. Validação física (celulares, QR impresso, rede da pizzaria) pendente (externa, P6). |
+| P4 — Sugestão de bebida após pizza | IMPLEMENTADO | Opcional, nunca adicionada automaticamente. |
+| P5 — Animação de marca "Ki-Sabor / Desde 1994" | IMPLEMENTADO | Tela Home. |
+| P6 — Tela do pizzaiolo: sabores meia-meia em linhas separadas, qtd de fatias como nota | IMPLEMENTADO | Expedição/cozinha exibem divisão de sabores e fatia por sabor. |
+| P7 — Remoção de textos/dev da experiência do cliente | IMPLEMENTADO | `Solucoes` sem chaves técnicas e sem bloco "Sobre a demonstração/pedidos de teste"; informações internas restritas a staff autenticado. |
+| P8 — Painel técnico do Neil (restrito MANAGER) | IMPLEMENTADO (código), dev7 NÃO CRIADO | `GET /api/staff/technical/state` protegido por `papeis('MANAGER')` (`backend/src/routes/technical.js`, montado em `server.js`, contrato em `check-contracts.js`); frontend `/tecnico` em `AdminShell` + `App.jsx`; teste unitário `tests/painel-tecnico.test.js` aprovado. Usuário `dev7`: não criado — ver procedimento abaixo. |
+
+### Provisionamento do usuário dev7 (Pendência 8)
+
+Mecanismo seguro já existe no código: `POST /api/staff/admin/team` (somente MANAGER — `backend/src/routes/admin.js:18` usa `papeis('MANAGER')` em todo o roteador). Valida o PIN (`validarNovoPin`, `backend/src/core/security.js:46`), armazena apenas hash scrypt (`gerarHashDoPin`), nunca o plaintext, e grava auditoria `USER_CREATED` (`admin.js:39`). Troca posterior de PIN via `POST /api/staff/admin/team/:id/pin`, que invalida as sessões do usuário.
+
+**Procedimento (não executado nesta revisão):** um operador MANAGER chama `POST /api/staff/admin/team` com `{ code: 'dev7', name: '<nome>', role: '<perfil>', pin: '<PIN>' }`; o PIN é trocado no primeiro acesso (exigência de `validarNovoPin` na criação e redefinição obrigatória no primeiro login).
+
+**O que está faltando para executar:** credenciais de acesso ao MySQL local (disponíveis apenas em `backend/.env`, não disponíveis neste ambiente de revisão). Com elas, basta apontar `DB_HOST/DB_PORT/DB_NAME/DB_USER/DB_PASSWORD`, migrar o banco de teste isolado e chamar o endpoint acima como MANAGER.
+
+**Regras da senha (não negociáveis, não registrar em lugar nenhum):** a senha `237777` NÃO deve ser gravada em código, documentação pública, logs ou arquivos versionados. Este relatório não a registra. Se não houver mecanismo de provisionamento seguro no ambiente alvo, deixar o procedimento pronto sem a senha e registrar o que falta (feito acima).

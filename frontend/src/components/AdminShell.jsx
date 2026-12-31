@@ -34,12 +34,13 @@ export function Ico({name: nome, size: tamanho=19, ...rest}) { return <svg viewB
 const itens = [
   {label:'Visão geral',path:'/dashboard',icon:'dashboard',roles:['MANAGER'],group:'GERÊNCIA'},
   {label:'Gerenciar pizzaria',path:'/gerencia',icon:'settings',roles:['MANAGER'],group:'GERÊNCIA'},
+  {label:'Técnico',path:'/tecnico',icon:'grid',roles:['MANAGER'],group:'GERÊNCIA'},
   {label:'Clientes',path:'/clientes',icon:'users',roles:['MANAGER'],group:'GERÊNCIA'},
   {label:'Cardápio público',path:'/solucoes',icon:'receipt',roles:['MANAGER','CASHIER'],group:'PIZZARIA'},
   {label:'Caixa',path:'/caixa',icon:'wallet',roles:['CASHIER'],group:'CAIXA'},
   {label:'Registrar pedido',path:'/novo-pedido',icon:'plus',roles:['CASHIER'],group:'CAIXA'},
 ];
-const nomes = {'/dashboard':['Visão geral','Indicadores e desempenho'], '/novo-pedido':['Novo pedido','Atendimento e vendas'], '/caixa':['Caixa','Operação e turnos'], '/cozinha':['Produção','Painel de cozinha'], '/pizzaiolos':['Pizzaiolos','Estação de montagem'], '/clientes':['Clientes','Relacionamento'], '/gerencia':['Gerência','Configurações e equipe'], '/simulacao-entregas':['Entregas','Simulação de mapa • Lorena/SP'], '/motoboy':['Minhas entregas','Rota do entregador']};
+const nomes = {'/dashboard':['Visão geral','Indicadores e desempenho'], '/tecnico':['Técnico','Estado, integrações e erros'], '/novo-pedido':['Novo pedido','Atendimento e vendas'], '/caixa':['Caixa','Operação e turnos'], '/cozinha':['Produção','Painel de cozinha'], '/pizzaiolos':['Pizzaiolos','Estação de montagem'], '/clientes':['Clientes','Relacionamento'], '/gerencia':['Gerência','Configurações e equipe'], '/simulacao-entregas':['Entregas','Simulação de mapa • Lorena/SP'], '/motoboy':['Minhas entregas','Rota do entregador']};
 const roleNames = {MANAGER:'Administrador', CASHIER:'Operador de caixa', KITCHEN:'Cozinha', PIZZAIOLO:'Pizzaiolo', COURIER:'Entregador'};
 
 function EstruturaAdministrativa({user: usuario,children: filhos}) {

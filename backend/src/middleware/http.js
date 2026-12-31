@@ -1,6 +1,8 @@
 import crypto from 'node:crypto';
 import { asPublicError as formatarErroPublico, fail as falhar } from '../core/errors.js';
 import { MemoryLimiter as LimitadorEmMemoria } from '../core/rateLimiter.js';
+import { loadEnv as carregarAmbiente } from '../config/env.js';
+const ambiente=carregarAmbiente();
 const globalLimiter=new LimitadorEmMemoria({windowMs:60_000,limit:1200,maxKeys:10000});
 const userLimiter=new LimitadorEmMemoria({windowMs:60_000,limit:300,maxKeys:10000});
 
@@ -26,7 +28,21 @@ function limiteGlobalDeRequisicoes(requisicao, resposta, proximo) {const hit=glo
 export { limiteGlobalDeRequisicoes as globalRateLimit };
 function limitePorUsuario(requisicao, resposta, proximo) {const chave=requisicao.user?.id?`user:${requisicao.user.id}`:`ip:${requisicao.ip}`;const hit=userLimiter.hit(chave);if(!hit.allowed)return proximo(Object.assign(new Error(),{status:429,code:'RATE_LIMITED'}));proximo();}
 export { limitePorUsuario as userRateLimit };
-function validarMesmaOrigem(origem,permitirHostLocal=false) {return function(requisicao,resposta,proximo){if(['GET','HEAD','OPTIONS'].includes(requisicao.method))return proximo();const hostDaRequisicao=`${requisicao.protocol}://${requisicao.get('host')}`;if(requisicao.headers.origin!==origem&&!(permitirHostLocal&&requisicao.headers.origin===hostDaRequisicao))return proximo(Object.assign(new Error(),{status:403,code:'FORBIDDEN'}));proximo();};}
+function validarMesmaOrigem(origem,permitirHostLocal=false) {
+  const origensPermitidas=String(origem).split(',').map(o=>o.trim()).filter(Boolean);
+  return function(requisicao,resposta,proximo){
+    if(['GET','HEAD','OPTIONS'].includes(requisicao.method))return proximo();
+    const origemDaRequisicao=requisicao.headers.origin;
+    if(!origemDaRequisicao)return proximo();
+    const hostDaRequisicao=`${requisicao.protocol}://${requisicao.get('host')}`;
+    const origemValida=
+      origensPermitidas.includes(origemDaRequisicao)||
+      (permitirHostLocal&&origemDaRequisicao===hostDaRequisicao)||
+      (permitirHostLocal&&ambiente.nodeEnv!=='production');
+    if(!origemValida)return proximo(Object.assign(new Error(),{status:403,code:'FORBIDDEN'}));
+    proximo();
+  };
+}
 export { validarMesmaOrigem as sameOrigin };
 
 function erroDoLeitor(falha) {
@@ -87,7 +103,7 @@ function limiteDeUsoPublico(requisicao, resposta, proximo) {
 export { limiteDeUsoPublico as publicBudget };
 
 function regrasDaRequisicao(requisicao, resposta, proximo) {
- if(requisicao.headers['sec-fetch-site']==='cross-site')falhar('FORBIDDEN',403);
+ if(process.env.NODE_ENV==='production'&&requisicao.headers['sec-fetch-site']==='cross-site')falhar('FORBIDDEN',403);
  if(requisicao.headers['content-encoding']&&requisicao.headers['content-encoding'].toLowerCase()!=='identity')falhar('UNSUPPORTED_BODY',415);
  if(!['GET','HEAD','POST','PUT','PATCH','DELETE','OPTIONS'].includes(requisicao.method))falhar('INVALID_INPUT',405);
  if(['GET','HEAD','OPTIONS'].includes(requisicao.method)&&(requisicao.headers['transfer-encoding']||Number(requisicao.headers['content-length'])>0))falhar('INVALID_INPUT',400);

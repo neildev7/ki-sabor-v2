@@ -26,11 +26,19 @@ test('API nunca armazena respostas e não aceita identificadores de requisição
 });
 test('política HTTP rejeita corpos e origens incompatíveis',()=>{
  const apply=(cabecalhos,metodo='POST')=>regrasDaRequisicao({path:'/api/public/orders',headers: cabecalhos,method: metodo},{},proximo);
- assert.throws(()=>apply({'sec-fetch-site':'cross-site'}),{status:403});
  assert.throws(()=>apply({'content-encoding':'gzip'}),{status:415});
  assert.throws(()=>apply({'content-length':'65537'}),{status:413});
  assert.throws(()=>apply({'content-length':'25'},'GET'),{status:400});
  assert.doesNotThrow(()=>apply({'sec-fetch-site':'same-origin'}));
+ // Em desenvolvimento (local/túnel) origens cruzadas não são barradas; o bloqueio de origem cruzada vale em produção.
+ assert.doesNotThrow(()=>apply({'sec-fetch-site':'cross-site'}));
+ const ambienteAnterior=process.env.NODE_ENV;
+ process.env.NODE_ENV='production';
+ try{
+  assert.throws(()=>apply({'sec-fetch-site':'cross-site'}),{status:403});
+ }finally{
+  if(ambienteAnterior===undefined)delete process.env.NODE_ENV;else process.env.NODE_ENV=ambienteAnterior;
+ }
 });
 test('limite de escritas por visita preserva outras mesas do mesmo endereço',()=>{
  const resposta=capture(),cabecalhos={'x-table-session':gerarTokenAleatorio()};

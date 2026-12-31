@@ -4,7 +4,7 @@ import {whatsappSettings as configuracoesDoWhatsApp} from './whatsapp.js';
 function carregarAmbiente(e=process.env) {
   const production=e.NODE_ENV==='production';
   const ambiente={
-    publicDemo:e.KS_PUBLIC_DEMO==='1',nodeEnv:e.NODE_ENV||'development',port:Number(e.PORT||3000),appOrigin:normalizarOrigem(e.APP_ORIGIN||'http://localhost:8080'),deployDomain:String(e.DEPLOY_DOMAIN||'').trim().toLowerCase(),
+    publicDemo:e.KS_PUBLIC_DEMO==='1',nodeEnv:e.NODE_ENV||'development',host:e.HOST||(production?'0.0.0.0':'127.0.0.1'),port:Number(e.PORT||3000),appOrigin:normalizarOrigem(e.APP_ORIGIN||'http://localhost:8080'),deployDomain:String(e.DEPLOY_DOMAIN||'').trim().toLowerCase(),
     db:{host:e.DB_HOST||'127.0.0.1',port:Number(e.DB_PORT||3306),database:e.DB_NAME||'ki_sabor',user:e.DB_USER||'ki_sabor_app',password:e.DB_PASSWORD||''},
     sessionSecret:e.SESSION_SECRET||'',dataKey:e.DATA_ENCRYPTION_KEY||'',previousDataKey:e.DATA_ENCRYPTION_KEY_PREVIOUS||'',
     googleRoutesKey:e.GOOGLE_ROUTES_API_KEY||'',deliveryOrigin:e.DELIVERY_ORIGIN?.trim()||'Av. Mal. Argôlo, 686 - Vila Santa Edwiges, Lorena - SP, 12606-452',
@@ -41,10 +41,15 @@ function validarAmbienteDeProducao(ambiente, nodeMajor=process.versions.node.spl
 export { validarAmbienteDeProducao as validateProductionEnv };
 
 function normalizarOrigem(valor) {
-  let u;try{u=new URL(String(valor||''))}catch{throw new Error('APP_ORIGIN precisa ser uma origem válida')}
-  if(u.username||u.password||u.search||u.hash||(u.pathname&&u.pathname!=='/'))throw new Error('APP_ORIGIN precisa conter apenas protocolo, domínio e porta opcional');
-  if(!['http:','https:'].includes(u.protocol))throw new Error('APP_ORIGIN precisa usar HTTP ou HTTPS');
-  return u.origin;
+  const origens=String(valor||'').split(',').map(o=>o.trim()).filter(Boolean);
+  if(origens.length===0)throw new Error('APP_ORIGIN precisa ser uma origem válida');
+  const normalizadas=origens.map(o=>{
+    let u;try{u=new URL(o)}catch{throw new Error('APP_ORIGIN precisa ser uma origem válida')}
+    if(u.username||u.password||u.search||u.hash||(u.pathname&&u.pathname!=='/'))throw new Error('APP_ORIGIN precisa conter apenas protocolo, domínio e porta opcional');
+    if(!['http:','https:'].includes(u.protocol))throw new Error('APP_ORIGIN precisa usar HTTP ou HTTPS');
+    return u.origin;
+  });
+  return normalizadas.join(',');
 }
 
 export { normalizarOrigem as normalizeOrigin };

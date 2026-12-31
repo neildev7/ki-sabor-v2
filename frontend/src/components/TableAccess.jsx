@@ -17,7 +17,7 @@ function AcessoAMesa({number: numero}) {
    if(ocupado)return;
    definirOcupado(true);definirErro('');
    try{
-     const {data: dados}=await api.post('/staff/pdv/tables/'+numero+'/admission',{});
+     const {data: dados}=await api.post('/staff/pdv/tables/'+numero+'/admission',{origin: window.location.origin});
      setSeconds(dados.expiresIn);
      setTicket({...dados,end:Date.now()+dados.expiresIn*1000});
    }catch(e){setTicket(null);definirErro(e.message)}

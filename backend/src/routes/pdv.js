@@ -32,7 +32,10 @@ async function checkDeskOrder(c,requisicao,pedido){
 
 function roteadorDoPdv() {const r=Router();parametrosNumericos(r);
  r.post('/tables/:number/admission',papeis('MANAGER','CASHIER','WAITER'),async(requisicao,resposta,proximo)=>{
-   try{resposta.json(await emitirLiberacao({number:Number(requisicao.params.number),operator:requisicao.user.id,desk:deskOf(requisicao),env:requisicao.app.locals.env}))}
+   try{
+	     const origem = requisicao.body?.origin || requisicao.headers.origin || `${requisicao.protocol}://${requisicao.get('host')}`;
+	     resposta.json(await emitirLiberacao({number:Number(requisicao.params.number),operator:requisicao.user.id,desk:deskOf(requisicao),env:requisicao.app.locals.env,origin:origem}))
+	   }
    catch(e){proximo(e)}
  });
  const access=papeis('MANAGER','CASHIER');

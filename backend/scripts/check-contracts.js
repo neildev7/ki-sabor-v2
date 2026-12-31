@@ -1,7 +1,7 @@
 import fs from 'node:fs';import caminho from 'node:path';import {fileURLToPath} from 'node:url';
 const raiz=fileURLToPath(new URL('../../',import.meta.url));
 const routesDir=caminho.join(raiz,'backend/src/routes');
-const prefixes={'auth.js':'/api/auth','public.js':'/api/public','kds.js':'/api/staff','pdv.js':'/api/staff/pdv','admin.js':'/api/staff/admin','dashboard.js':'/api/staff/dashboard','operations.js':'/api/staff/operations','delivery.js':'/api/staff/delivery','golive.js':'/api/staff/golive','customers.js':'/api/staff/customers','health.js':'/api/health'};
+const prefixes={'auth.js':'/api/auth','public.js':'/api/public','kds.js':'/api/staff','pdv.js':'/api/staff/pdv','admin.js':'/api/staff/admin','dashboard.js':'/api/staff/dashboard','technical.js':'/api/staff/technical','operations.js':'/api/staff/operations','delivery.js':'/api/staff/delivery','golive.js':'/api/staff/golive','customers.js':'/api/staff/customers','health.js':'/api/health'};
 const routes=[];
 for(const [arquivo,prefix] of Object.entries(prefixes)){const fonte=fs.readFileSync(caminho.join(routesDir,arquivo),'utf8');for(const m of fonte.matchAll(/r\.(?:get|post|put|patch|delete)\(\s*['"]([^'"]+)['"]/g))routes.push(prefix+m[1]);}
 function segs(x){return x.replace(/\/$/,'').split('/').filter(Boolean)}

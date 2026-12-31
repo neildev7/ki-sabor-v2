@@ -1,0 +1,61 @@
+.ks-tecnico-page {
+  padding: 16px;
+  max-width: 1000px;
+}
+.tecnico-aviso, .tec-aviso {
+  font-size: 0.9rem;
+  color: #5b6b7a;
+  margin-bottom: 16px;
+}
+.tec-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.tec-card {
+  border: 1px solid #d7dee5;
+  border-radius: 10px;
+  padding: 16px;
+  background: #fff;
+}
+.tec-card h2 {
+  font-size: 1rem;
+  margin: 0 0 10px;
+  color: #1f3a5c;
+}
+.tec-card dl {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 6px 12px;
+  margin: 0;
+  font-size: 0.9rem;
+}
+.tec-card dt { color: #475b6c; }
+.tec-card dd { margin: 0; color: #223; }
+.tec-sim { color: #2f7d4f; font-weight: 600; }
+.tec-nao { color: #a33; font-weight: 600; }
+.tec-alerta {
+  background: #fdecec;
+  border: 1px solid #e28;
+  color: #800;
+  padding: 10px 14px;
+  border-radius: 8px;
+  margin-bottom: 14px;
+}
+.tec-card table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+}
+.tec-card th {
+  text-align: left;
+  border-bottom: 1px solid #d7dee5;
+  padding: 6px 8px;
+  color: #475b6c;
+}
+.tec-card td {
+  border-bottom: 1px solid #eef2f5;
+  padding: 6px 8px;
+  color: #223;
+}

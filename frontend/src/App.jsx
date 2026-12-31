@@ -13,6 +13,7 @@ import Situacao from './pages/Status';
 import ContaMesa from './pages/ContaMesa';
 import Solucoes from './pages/Solucoes';
 import Privacidade from './pages/Privacidade';
+import PainelTecnico from './pages/PainelTecnico';
 
 const Cozinha=lazy(()=>import('./pages/Cozinha'));
 const Caixa=lazy(()=>import('./pages/Caixa'));
@@ -82,7 +83,7 @@ const pageTitles={
   '/atendimento-mesa':'Atendimento à mesa', '/resumo-pedido':'Seu pedido', '/conta':'Conta da mesa',
   '/privacidade':'Privacidade', '/login':'Área da equipe', '/caixa':'Caixa', '/garcom':'Garçom',
   '/cozinha':'Cozinha', '/pizzaiolos':'Pizzaiolos', '/expedicao':'Expedição',
-  '/dashboard':'Painel', '/gerencia':'Gerência', '/clientes':'Clientes', '/novo-pedido':'Novo pedido',
+  '/dashboard':'Painel', '/gerencia':'Gerência', '/tecnico':'Painel técnico', '/clientes':'Clientes', '/novo-pedido':'Novo pedido',
   '/motoboy':'Entregas', '/rastreio-motoboy':'Rastreio do motoboy',
 };
 
@@ -158,6 +159,11 @@ function App() {
         <Route path="/gerencia" element={
           <RotaProtegida roles={['MANAGER']}>
             {(usuario) => <Gerencia user={usuario} />}
+          </RotaProtegida>
+        } />
+        <Route path="/tecnico" element={
+          <RotaProtegida roles={['MANAGER']}>
+            {() => <PainelTecnico />}
           </RotaProtegida>
         } />
         <Route path="/novo-pedido" element={

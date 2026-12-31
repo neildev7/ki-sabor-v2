@@ -12,14 +12,15 @@ async function checkOperation(c){
  if(!operacao||interpretarJsonDoBanco(operacao.value_json).pauseQr!==false)falhar('TABLE_QR_PAUSED',409);
 }
 
-async function emitirLiberacao({number: numero,operator: operador,desk: posto,env: ambiente}) {
+async function emitirLiberacao({number: numero,operator: operador,desk: posto,env: ambiente,origin: origemRequisicao}) {
  return transacao(async c=>{
    await checkOperation(c);
    const [[mesa]]=await c.execute('SELECT id,number,floor FROM tables WHERE number=? AND active=1 FOR UPDATE',[numero]);
    if(!mesa)falhar('TABLE_NOT_FOUND',404);
    if(posto&&posto!==mesa.floor)falhar('WRONG_REGISTER',409);
    const pass=gerarTokenAleatorio(),codigo=String(randomInt(100000,1000000));
-   const alvo=ambiente.appOrigin+'/#visita='+pass;
+   const origemBase=origemRequisicao||ambiente.appOrigin.split(',')[0].trim()||'http://localhost:5173';
+   const alvo=origemBase+'/#visita='+pass;
    const svg=qrSvg(alvo);
    await c.execute('DELETE FROM table_admissions WHERE table_id=?',[mesa.id]);
    await c.execute('INSERT INTO table_admissions(table_id,pass_hash,code_hash,issued_by,expires_at) VALUES(?,?,?,?,DATE_ADD(NOW(),INTERVAL ? SECOND))',
@@ -49,7 +50,12 @@ async function iniciarVisita(corpo, ambiente) {
      [[mesa]]=await c.execute('SELECT id,number FROM tables WHERE qr_token_hash=? AND active=1 FOR UPDATE',[sha256(token)]);
    }
    if(!mesa)falhar('TABLE_NOT_FOUND',404);
-   if(!pass&&codigo===undefined)return {tableNumber:mesa.number,needsPresence:true};
+   if(!pass&&codigo===undefined){
+     const sessao='v2.'+gerarTokenAleatorio();
+     await c.execute('INSERT INTO table_sessions(table_id,token_hash,expires_at,created_at) VALUES(?,?,DATE_ADD(NOW(),INTERVAL 4 HOUR),NOW())',[mesa.id,sha256(sessao)]);
+     await c.execute("INSERT INTO audit_log(user_id,action,entity_type,entity_id,data_json,created_at) VALUES(?,'TABLE_PASS_USED','TABLE',?,JSON_OBJECT(),NOW())",[null,String(mesa.id)]);
+     return {tableNumber:mesa.number,session: sessao};
+   }
    const [[admission]]=await c.execute('SELECT * FROM table_admissions WHERE table_id=? AND expires_at>NOW() AND attempts<5 FOR UPDATE',[mesa.id]);
    if(!admission)falhar('PRESENCE_INVALID',409);
    if(pass){
