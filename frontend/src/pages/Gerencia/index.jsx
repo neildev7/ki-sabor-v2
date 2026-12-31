@@ -172,7 +172,8 @@ export default function Gerencia({ user: usuario }){
    <table className="catalog-table" aria-label="Fretes por bairro">
      <thead><tr><th scope="col">Bairro</th><th scope="col">Cidade · UF</th><th scope="col">CEP ref.</th><th scope="col">Taxa</th><th scope="col">Situação</th><th scope="col">Ações</th></tr></thead>
      <tbody>
-       {zonasFrete.map(z=>(<tr key={z.id}>
+       {zonasFrete.map(z => (
+        <tr key={z.id}>
          <th scope="row">{z.bairro}</th>
          <td>{z.cidade} · {z.estado}</td>
          <td>{z.cep_referencia||'—'}</td>
@@ -183,7 +184,8 @@ export default function Gerencia({ user: usuario }){
            <button className={z.ativo?'danger-soft':'success-soft'} onClick={()=>alternarFrete(z)}>{z.ativo?'Desativar':'Ativar'}</button>
            <button className="danger-soft" onClick={()=>excluirFrete(z)}>Excluir</button>
          </div></td>
-       </tr>}))}
+       </tr>
+      ))}
        {!zonasFrete.length&&<tr><td colSpan="6" className="gerencia-muted" role="status">Nenhum frete cadastrado. Adicione o primeiro bairro acima.</td></tr>}
      </tbody>
    </table>
